@@ -8,8 +8,8 @@
 	<key>CFBundleExecutable</key><string>DrivePinner</string>
 	<key>CFBundleIconFile</key><string>DrivePinner</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>0.9.1</string>
-	<key>CFBundleVersion</key><string>3</string>
+	<key>CFBundleShortVersionString</key><string>0.9.2</string>
+	<key>CFBundleVersion</key><string>4</string>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
 	<key>CFBundleLocalizations</key><array><string>en</string><string>tr</string></array>
 	<key>LSMinimumSystemVersion</key><string>13.0</string>

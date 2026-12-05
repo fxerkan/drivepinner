@@ -1,0 +1,66 @@
+# Changelog
+
+All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
+(`fxerkan/drivepinner:<version>`). Documentation: https://fxerkan.github.io/drivepinner/
+
+## 0.9.2 — 2026-12-05
+
+Add-drive wizard and Google Drive reliability, from the first real-world Docker test.
+
+### Fixed
+- **No more rclone questions in the normal Google Drive sign-in.** rclone 1.76 asks whether to keep using its
+  shared Google client ID (default "No", which then asked for `client_id` / `client_secret`). The wizard now
+  answers the questions it can decide itself: shared client ID, Shared Drive (only when you tick "This is a
+  Shared Drive"), token replacement, advanced options. Dropbox, Box, pCloud, WebDAV, S3 and SFTP ask nothing;
+  OneDrive work accounts still choose what to connect (own OneDrive or a SharePoint site).
+- **Provider rate limits are not errors anymore.** Google's `403 rateLimitExceeded` / `userRateLimitExceeded`,
+  quota-per-minute and HTTP 429 answers are treated as temporary: the drive stays "Connecting" and the service
+  retries the cloud mount after 15 s, 30 s, 60 s … at most every 5 minutes, instead of switching to the offline
+  view or showing an error. The wizard's last step waits up to 3 minutes and shows the countdown.
+- **Readable error messages everywhere.** Overview banner, drive cards, Drives page, health details, Issues and
+  the wizard show one plain sentence (TR/EN) — rate limit, storage full, sign-in expired, access refused, no
+  connection — with the raw provider text under "Technical details". Multi-line provider errors are logged on
+  one line.
+
+### Added
+- **Your own Google client ID** (recommended): an optional, guided step in the wizard (create project → enable
+  Drive API → consent screen → OAuth client "Desktop app" → paste ID and secret), so the drive does not depend
+  on rclone's shared, rate-limited client ID that rclone retires during 2026. Existing Google drives get a
+  "Use my own client ID" action on the Drives page (and in the rate-limit hint): it signs in again with your
+  client and reconnects the drive; files and offline copies stay.
+- **Back and Next on every wizard step**, with Cancel separate. Back on a question re-asks the previous
+  question with your earlier answer selected; before the first question it returns to the sign-in / form step.
+- "Learn more" links open the HTML documentation on GitHub Pages in the UI language.
+
+## 0.9.1 — 2026-12-05
+
+First public release. Docker / Linux edition and fixes from its first test on a Raspberry Pi with CasaOS.
+
+### Added
+- **Docker / Linux edition** (`fxerkan/drivepinner`, linux/arm64 + linux/amd64, rclone 1.76.0 pinned by SHA256):
+  container supervisor (service, web UI, queue, daily job, sync jobs, clean unmount on stop), kernel FUSE mounts
+  shared with the host (`rshared`), compose file with CasaOS metadata.
+- **Web UI account**: username + password (PBKDF2-HMAC-SHA256), server-side 30-day sessions, rate-limited
+  logins, change password; the first visit creates the account or `DRIVEPINNER_USER` / `DRIVEPINNER_PASSWORD`
+  preseed it; the access token stays as recovery/API method; `drivepinner reset-account`.
+- **Headless provider sign-in**: when the browser is on another device, the wizard shows what the expected
+  "can't be reached" page looks like, per-device copy help and a Paste-address button, and forwards the address
+  to rclone in the container.
+
+### Changed
+- Accessible switches (role=switch, focus ring), stacked on phones.
+- Removing a drive purges its history, ignored files, scan/size/listing/quota caches and index.
+
+## 0.9.0 — 2026-12-04
+
+### Added
+- **Add-drive wizard** with in-app sign-in for Google Drive, OneDrive, Dropbox, Box and pCloud, forms for iCloud
+  Drive, S3, WebDAV and SFTP, any other rclone backend, and existing rclone remotes; account chooser and e-mail
+  hint for Google / Microsoft; friendly OneDrive drive names (unusable drives hidden, own drive preselected);
+  error explanations with recovery (Back, Retry, switch account).
+- Per-file actions for missing offline files, provider badges drawn natively, TR/EN server messages.
+- **Sync jobs** (copy, mirror, two-way) with dry-run preview and schedules; **WebDAV shares** for phones on the
+  LAN; encrypted folders; analyze (space, large files and junk, duplicates, search, compare).
+- Daily prune of cache copies of files deleted on the provider.
+- Offline guarantee: when a provider is unreachable each drive switches to a read-only view of its completely
+  downloaded files; pending uploads continue after reconnect.

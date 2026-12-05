@@ -611,6 +611,7 @@ def drive_record(d, st, mt):
     rec = {"id": d["id"], "name": d["name"], "remote": d["remote"], "provider": d.get("provider", ""),
            "providerName": p["name"], "color": p["color"], "mount": d["mount"], "enabled": d.get("enabled", True),
            "onlineOnly": bool(d.get("onlineOnly")), "mode": mode, "error": s.get("error", ""), "since": s.get("since"),
+           "errorKind": C.error_kind(s.get("error", "")), "retryAt": s.get("retryAt"), "tries": s.get("tries"),
            "offlineFiles": s.get("files"), "mountType": mt.get(os.path.realpath(C.mount_path(d)), ""),
            "quota": ABOUT.get(d["id"])}
     if mode == "offline":
@@ -2137,7 +2138,9 @@ class Handler(BaseHTTPRequestHandler):
                 # localhost:53682 fails there; the page then asks for that address (wizard.forward)
                 return self._send(200, {"ok": True, "id": wizard.start_auth(str(body.get("type", "")), str(body.get("email", "")),
                                                                          body.get("pick", True) is not False,
-                                                                         remote=not self._local())})
+                                                                         remote=not self._local(),
+                                                                         client_id=str(body.get("clientId", "")),
+                                                                         client_secret=str(body.get("clientSecret", "")))})
             if op == "forward":
                 try:
                     return self._send(200, wizard.forward(str(body.get("id", "")), str(body.get("url", ""))))
@@ -2152,6 +2155,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, wizard.create(body))
                 if op == "answer":
                     return self._send(200, wizard.answer(body))
+                if op == "reclient":  # Drives page: own Google client ID for an existing drive, then reconnect it
+                    r = wizard.reclient(body)
+                    for d in C.drives(False):
+                        if d["remote"].split(":")[0] == r["remote"] and d["id"] not in C.lines(C.REMOUNT):
+                            C.add_line(C.REMOUNT, d["id"])
+                    return self._send(200, r)
             except ValueError as e:  # the page explains the code; the raw text goes under "Technical details"
                 return self._send(400, {"error": str(e)[:600], "code": wizard.error_code(str(e))})
         if path.startswith("/api/drives/"):

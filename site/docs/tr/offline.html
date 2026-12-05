@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr" data-version="0.9.2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offline dosyalar — DrivePinner Belgeleri</title>
+<meta name="description" content="Bulut klasörleri tüm dosyaları gösterir, ama bir dosya yalnızca onu açtığınızda indirilir. Bir klasörü offline kullanılabilir yapın; DrivePinner bu Mac&#x27;te…">
+<link rel="canonical" href="https://fxerkan.github.io/drivepinner/docs/tr/offline.html">
+<link rel="alternate" hreflang="tr" href="https://fxerkan.github.io/drivepinner/docs/tr/offline.html">
+<link rel="alternate" hreflang="en" href="https://fxerkan.github.io/drivepinner/docs/en/offline.html">
+<link rel="alternate" hreflang="x-default" href="https://fxerkan.github.io/drivepinner/docs/en/offline.html">
+<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c18" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="DrivePinner">
+<meta property="og:title" content="Offline dosyalar — DrivePinner Belgeleri">
+<meta property="og:description" content="Bulut klasörleri tüm dosyaları gösterir, ama bir dosya yalnızca onu açtığınızda indirilir. Bir klasörü offline kullanılabilir yapın; DrivePinner bu Mac&#x27;te…">
+<meta property="og:url" content="https://fxerkan.github.io/drivepinner/docs/tr/offline.html">
+<meta property="og:image" content="https://fxerkan.github.io/drivepinner/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Offline dosyalar — DrivePinner Belgeleri">
+<meta name="twitter:description" content="Bulut klasörleri tüm dosyaları gösterir, ama bir dosya yalnızca onu açtığınızda indirilir. Bir klasörü offline kullanılabilir yapın; DrivePinner bu Mac&#x27;te…">
+<meta name="twitter:image" content="https://fxerkan.github.io/drivepinner/og.png">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('dp-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;}catch(e){d.dataset.theme='light';}})();</script>
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../docs.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Offline dosyalar", "description": "Bulut klasörleri tüm dosyaları gösterir, ama bir dosya yalnızca onu açtığınızda indirilir. Bir klasörü offline kullanılabilir yapın; DrivePinner bu Mac'te…", "inLanguage": "tr", "url": "https://fxerkan.github.io/drivepinner/docs/tr/offline.html", "image": "https://fxerkan.github.io/drivepinner/og.png", "isPartOf": {"@type": "WebSite", "name": "DrivePinner", "url": "https://fxerkan.github.io/drivepinner/"}, "about": {"@type": "SoftwareApplication", "name": "DrivePinner", "softwareVersion": "0.9.2"}, "author": {"@type": "Person", "name": "fxerkan", "url": "https://github.com/fxerkan"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DrivePinner", "item": "https://fxerkan.github.io/drivepinner/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://fxerkan.github.io/drivepinner/docs/tr/index.html"}, {"@type": "ListItem", "position": 3, "name": "Offline dosyalar", "item": "https://fxerkan.github.io/drivepinner/docs/tr/offline.html"}]}]}</script>
+</head>
+<body class="docs" data-page="offline">
+<a class="skip" href="#content">İçeriğe geç</a>
+<svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false"><defs><linearGradient id="g-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#5b3df5"/></linearGradient><linearGradient id="g-pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#f43f5e"/></linearGradient></defs>
+<symbol id="logo" viewBox="0 0 512 512"><rect x="24" y="24" width="464" height="464" rx="112" fill="url(#g-bg)"/><path fill="#fff" d="M150 352h214a74 74 0 0 0 10-147 106 106 0 0 0-203-24 84 84 0 0 0-21 171z"/><path fill="url(#g-pin)" d="M300 150a62 62 0 0 0-62 62c0 46 62 112 62 112s62-66 62-112a62 62 0 0 0-62-62z"/><circle cx="300" cy="211" r="22" fill="#fff"/></symbol>
+<symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+<symbol id="i-docker" viewBox="0 0 24 24"><path fill="currentColor" d="M13.98 11.08h2.12a.19.19 0 0 0 .19-.19V9.01a.19.19 0 0 0-.19-.19h-2.12a.19.19 0 0 0-.19.19v1.88c0 .1.09.19.19.19m-2.95-5.43h2.12a.19.19 0 0 0 .19-.19V3.58a.19.19 0 0 0-.19-.19h-2.12a.19.19 0 0 0-.19.19v1.88c0 .1.08.19.19.19m0 2.71h2.12a.19.19 0 0 0 .19-.18V6.29a.19.19 0 0 0-.19-.18h-2.12a.19.19 0 0 0-.19.18v1.89c0 .1.08.18.19.18m-2.93 0h2.12a.19.19 0 0 0 .19-.18V6.29a.18.18 0 0 0-.19-.18H8.1a.18.18 0 0 0-.18.18v1.89c0 .1.08.18.18.18m-2.96 0h2.11a.19.19 0 0 0 .19-.18V6.29a.18.18 0 0 0-.19-.18H5.14a.19.19 0 0 0-.19.18v1.89c0 .1.09.18.19.18m5.89 2.72h2.12a.19.19 0 0 0 .19-.19V9.01a.19.19 0 0 0-.19-.19h-2.12a.19.19 0 0 0-.19.19v1.88c0 .1.08.19.19.19m-2.93 0h2.12a.19.19 0 0 0 .19-.19V9.01a.19.19 0 0 0-.19-.19H8.1a.18.18 0 0 0-.18.19v1.88c0 .1.08.19.18.19m-2.96 0h2.11a.19.19 0 0 0 .19-.19V9.01a.19.19 0 0 0-.19-.19H5.14a.19.19 0 0 0-.19.19v1.88c0 .1.09.19.19.19m-2.92 0h2.12a.19.19 0 0 0 .18-.19V9.01a.19.19 0 0 0-.18-.19H2.22a.19.19 0 0 0-.19.19v1.88c0 .1.08.19.19.19m21.54-1.19c-.06-.05-.67-.51-1.95-.51-.34 0-.68.03-1.01.09-.25-1.7-1.65-2.53-1.71-2.56l-.34-.2-.23.33c-.28.44-.49.92-.61 1.43-.23.97-.09 1.88.4 2.66-.59.33-1.55.41-1.74.42H.75a.75.75 0 0 0-.75.75c-.01 1.4.22 2.79.69 4.11.54 1.43 1.35 2.48 2.4 3.12 1.18.72 3.1 1.13 5.27 1.13.98 0 1.96-.09 2.93-.27a12.25 12.25 0 0 0 3.82-1.39c.98-.57 1.87-1.29 2.62-2.15 1.26-1.42 2.01-3.01 2.56-4.42h.22c1.37 0 2.22-.55 2.69-1.01.31-.3.55-.66.71-1.06l.1-.29z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6.5 6.5l11 11m0-11-11 11"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></g></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></g></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zm9-13 4 4"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 4 2.8 19.5h18.4L12 4zm0 6v4.5m0 2.6v.1"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 2v5m6-5v5M6 7h12v4a6 6 0 0 1-12 0V7zm6 10v5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21s6-6 6-11a6 6 0 0 0-12 0c0 5 6 11 6 11z"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5z"/></g></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14.3-4.9L4 8m0-4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16m0 4v-4h-4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path stroke-linecap="round" d="M10.5 18.5h3"/></g></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path stroke-linecap="round" d="M7 7.5h.01M7 16.5h.01"/></g></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6l-7-3z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></symbol>
+</svg>
+<header class="top dtop" id="top">
+  <div class="dtop-in">
+    <button type="button" class="icon-btn side-btn" id="sideBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Belge menüsü"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="brand" href="index.html" aria-label="DrivePinner — Belgeler"><svg class="brand-logo" aria-hidden="true"><use href="#logo"/></svg><span class="wordmark" aria-hidden="true"><b class="wm-d">Drive</b><b class="wm-p">Pinn</b><b class="wm-e">er</b></span><span class="brand-docs">Belgeler</span></a>
+    <nav class="dnav" aria-label="Belgeler">
+      <a href="index.html" aria-current="true">Belgeler</a>
+      <a href="../../index.html?lang=tr">Ana sayfa</a>
+      <a href="https://github.com/fxerkan/drivepinner" rel="noopener">GitHub</a>
+      <a href="https://hub.docker.com/r/fxerkan/drivepinner" rel="noopener">Docker Hub</a>
+    </nav>
+    <div class="top-tools">
+      <button type="button" class="search-btn" id="searchBtn" aria-haspopup="dialog" aria-label="Belgelerde ara"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sb-label">Ara</span><kbd class="sb-kbd" aria-hidden="true">⌘K</kbd></button>
+      <div class="lang" role="group" aria-label="Dil">
+        <a href="../tr/offline.html" hreflang="tr" lang="tr" data-lang="tr" aria-current="true" aria-label="Türkçe">TR</a><a href="../en/offline.html" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a>
+      </div>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Koyu temaya geç"><svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="dlayout">
+  <aside class="sidebar" id="sidebar" aria-label="Belgeler">
+    <div class="side-head"><span>Belgeler</span><button type="button" class="icon-btn side-close" id="sideClose" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <nav aria-label="Belgeler"><div class="side-group"><p class="side-title" id="sg0">Başlarken</p><ul aria-labelledby="sg0"><li><a href="index.html"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Genel bakış</a></li><li><a href="getting-started.html"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>Başlangıç</a></li><li><a href="add-drive.html"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg>Sürücü ekleme</a></li></ul></div><div class="side-group"><p class="side-title" id="sg1">Özellikler</p><ul aria-labelledby="sg1"><li><a href="offline.html" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Offline dosyalar</a></li><li><a href="encrypted-folders.html"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Şifreli klasörler</a></li><li><a href="analyze.html"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Analiz</a></li><li><a href="copy-move-compare.html"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg>Kopyalama, taşıma ve karşılaştırma</a></li><li><a href="mobile-lan.html"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Telefon ve yerel ağ erişimi</a></li></ul></div><div class="side-group"><p class="side-title" id="sg2">Kurulum ve sorunlar</p><ul aria-labelledby="sg2"><li><a href="docker.html"><svg class="ic" aria-hidden="true"><use href="#i-server"/></svg>Docker / Linux / CasaOS</a></li><li><a href="troubleshooting.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Sorun giderme</a></li></ul></div></nav>
+    <ul class="side-ext"><li><a href="../../index.html?lang=tr">Ana sayfa</a></li><li><a href="https://github.com/fxerkan/drivepinner" rel="noopener">GitHub</a></li><li><a href="https://hub.docker.com/r/fxerkan/drivepinner" rel="noopener">Docker Hub</a></li></ul>
+  </aside>
+  <div class="side-backdrop" id="sideBackdrop" hidden></div>
+  <main class="dmain" id="content" tabindex="-1">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="index.html">Belgeler</a></li><li><span aria-current="page">Offline dosyalar</span></li></ol></nav>
+    <article class="prose">
+<h1>Offline dosyalar</h1><p>Bulut klasörleri tüm dosyaları gösterir, ama bir dosya yalnızca onu açtığınızda indirilir. Bir klasörü <strong>offline kullanılabilir</strong> yapın; DrivePinner bu Mac'te internetsiz açılan, eksiksiz ve güncel bir kopyasını tutar.</p><h2 id="make-a-folder-available-offline">Bir klasörü offline kullanılabilir yapın<a class="anchor" href="#make-a-folder-available-offline" aria-label="Bu bölümün bağlantısı: Bir klasörü offline kullanılabilir yapın">#</a></h2><ol><li><strong>Gezgin</strong>'i açıp klasöre gidin (ya da Finder'da klasöre sağ tıklayıp › <strong>Make available offline</strong>).</li><li>Klasörün yanındaki <strong>Offline yap</strong>'a tıklayın.</li></ol><figure class="shot"><a class="zoom" href="../../img/explorer-folder.webp" aria-label="Ekran görüntüsünü tam boyutta aç: Gezgin"><img src="../../img/explorer-folder.webp" srcset="../../img/explorer-folder-sm.webp 720w, ../../img/explorer-folder.webp 1440w" sizes="(max-width: 900px) 100vw, 780px" width="1440" height="900" alt="Gezgin" fetchpriority="high" decoding="async"></a><figcaption>Gezgin</figcaption></figure><p>DrivePinner tüm dosyaları arka planda indirir; <strong>Offline</strong> sayfası her öğenin ilerlemesini gösterir.</p><figure class="shot"><a class="zoom" href="../../img/offline.webp" aria-label="Ekran görüntüsünü tam boyutta aç: Offline"><img src="../../img/offline.webp" srcset="../../img/offline-sm.webp 720w, ../../img/offline.webp 1440w" sizes="(max-width: 900px) 100vw, 780px" width="1440" height="900" alt="Offline" loading="lazy" decoding="async"></a><figcaption>Offline</figcaption></figure><ul><li><strong>Offline</strong> (yeşil): her dosya en yeni sürümüyle bu Mac'te.</li><li><strong>N eksik</strong>: bazı dosyalar henüz indirilmedi ya da bulutta değişti. Hangileri olduğunu görmek için tıklayın. Her dosyada <strong>Yeniden indir</strong>, <strong>Yok say</strong> (artık eksik sayılmaz), <strong>Önbellekteki kopyayı sil</strong> (yalnızca eski ya da yarım inmiş bir kopya için; yüklenmeyi bekleyen değişiklikleri olan dosyalara asla dokunulmaz), <strong>Konumu aç</strong> (Gezgin) ve <strong>Finder'da göster</strong> bulunur. <strong>Tümünü indir</strong> ve <strong>Tümünü yok say</strong> öğenin tüm eksik dosyalarına uygulanır; <strong>N yok sayıldı — göster</strong> yok sayılan dosyaları listeler; buradan bir dosyayı yok saymayı bırakabilir ya da listeyi temizleyebilirsiniz.</li><li>Geçici ve kilit dosyaları (<code>~$x.docx</code>, <code>.~lock.x#</code>, <code>x.tmp.123.ab12</code>, <code>.swp</code>, <code>.DS_Store</code>, <code>._x</code>) asla eksik sayılmaz.</li><li><strong>Kaldır</strong> öğeyi yeniden yalnız çevrimiçi yapar; kopyalar zamanla önbellekten çıkar.</li></ul><h3 id="badges-in-finder">Finder'daki rozetler<a class="anchor" href="#badges-in-finder" aria-label="Bu bölümün bağlantısı: Finder&#x27;daki rozetler">#</a></h3><ul><li>Bir sürücünün kendi klasörü (bağlama noktası ve <code>~/DrivePinner</code> içindeki girdisi) <strong>sağlayıcı rozetini</strong> taşır: sağlayıcının renginde, beyaz simgeli yuvarlatılmış bir kare (Google Drive üçgeni, OneDrive bulutu, Dropbox kutusu, diğer sürücüler için sade bir bulut).</li><li>Offline kullanılabilir yaptığınız öğeler <strong>offline rozetini</strong> taşır: beyaz onay işaretli yeşil bir daire.</li><li>Finder her öğede tek bir rozet gösterir: bir sürücünün kendi klasöründe, sürücünün tamamı offline olsa bile sağlayıcı rozeti öncelik kazanır; içindeki klasör ve dosyalar yeşil onay işaretini gösterir.</li></ul><aside class="callout tip" role="note" aria-label="İpucu"><p class="callout-title"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>İpucu</p><p>DrivePinner her gece (Ayarlar › Önbellek ve senkron › Günlük offline tazeleme) offline öğeleri yeniden kontrol eder; değişmemiş dosyalar yeniden indirilmez.</p></aside><h2 id="without-internet">İnternet yokken<a class="anchor" href="#without-internet" aria-label="Bu bölümün bağlantısı: İnternet yokken">#</a></h2><p>Bir sağlayıcıya ulaşılamazsa (ağ yoksa ya da bağlama başarısız olursa) sürücünün klasörü yaklaşık 10 saniye içinde <strong>tamamen indirilmiş dosyaların salt okunur görünümüne</strong> geçer. Yarım inmiş dosyalar asla boş dosya olarak gösterilmez. Bağlantı geri geldiğinde bulut klasörü geri döner ve ağ kesilmeden hemen önce yapılan değişiklikler yüklenir.</p><h2 id="online-only-drives">Yalnız çevrimiçi sürücüler<a class="anchor" href="#online-only-drives" aria-label="Bu bölümün bağlantısı: Yalnız çevrimiçi sürücüler">#</a></h2><p>Bir sürücü için <strong>Yalnız çevrimiçi</strong>'yi açın (sürücü ekleme sihirbazında ya da Sürücüler sayfasında); DrivePinner bu sürücünün offline kopyalarını asla tutmaz — büyük bir iş sürücüsü ya da paylaşılan bir Mac için kullanışlıdır. Çevrimiçiyken dosyalar yine normal şekilde açılır.</p><figure class="shot"><a class="zoom" href="../../img/drives.webp" aria-label="Ekran görüntüsünü tam boyutta aç: Sürücüler"><img src="../../img/drives.webp" srcset="../../img/drives-sm.webp 720w, ../../img/drives.webp 1440w" sizes="(max-width: 900px) 100vw, 780px" width="1440" height="900" alt="Sürücüler" loading="lazy" decoding="async"></a><figcaption>Sürücüler</figcaption></figure>
+    </article>
+    <div class="doc-meta"><a class="edit" href="https://github.com/fxerkan/drivepinner/edit/main/site/docs/_tr/offline.md" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Bu sayfayı GitHub’da düzenle</a></div>
+    <nav class="prevnext" aria-label="Önceki / Sonraki"><a class="pn prev" href="add-drive.html" rel="prev"><small>Önceki</small><span>Sürücü ekleme</span></a><a class="pn next" href="encrypted-folders.html" rel="next"><small>Sonraki</small><span>Şifreli klasörler</span></a></nav>
+    <footer class="dfoot">
+      <p><span class="wordmark" aria-hidden="true"><b class="wm-d">Drive</b><b class="wm-p">Pinn</b><b class="wm-e">er</b></span> <span>· Her sürücü elinizde, internetsiz bile.</span></p>
+      <p><a href="../../index.html?lang=tr">Ana sayfa</a> · <a href="https://github.com/fxerkan/drivepinner" rel="noopener">GitHub</a> · <a href="https://hub.docker.com/r/fxerkan/drivepinner" rel="noopener">Docker Hub</a> · <a href="https://github.com/fxerkan/drivepinner/issues" rel="noopener">Sorun bildir</a> · <a href="https://github.com/fxerkan/drivepinner/blob/main/LICENSE" rel="noopener">MIT lisansı</a> · v0.9.2</p>
+    </footer>
+  </main>
+  <nav class="toc" aria-labelledby="toc-title"><p class="toc-title" id="toc-title">Bu sayfada</p><ul><li class="l2"><a href="#make-a-folder-available-offline">Bir klasörü offline kullanılabilir yapın</a></li><li class="l3"><a href="#badges-in-finder">Finder&#x27;daki rozetler</a></li><li class="l2"><a href="#without-internet">İnternet yokken</a></li><li class="l2"><a href="#online-only-drives">Yalnız çevrimiçi sürücüler</a></li></ul></nav>
+</div>
+<dialog class="search-dlg" id="searchDlg" aria-label="Belgelerde ara">
+  <div class="search-box">
+    <div class="search-field"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="searchInput" type="search" role="combobox" aria-expanded="false" aria-controls="searchList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Belgelerde arayın…" aria-label="Belgelerde ara">
+      <button type="button" class="search-esc" id="searchClose" aria-label="Kapat">Esc</button></div>
+    <ul id="searchList" role="listbox" aria-label="Belgelerde ara"></ul>
+    <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot">
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="Önceki"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Sonraki"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+</dialog>
+<script src="../docs.js" defer></script>
+</body>
+</html>

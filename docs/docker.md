@@ -148,7 +148,7 @@ docker exec -e E2E_WRITE=1 -e E2E_PROVIDER=dropbox drivepinner /app/tests/offlin
 ## Building
 
 ```sh
-docker buildx build --platform linux/arm64,linux/amd64 -f docker/Dockerfile -t fxerkan/drivepinner:0.9.1 --push .
+docker buildx build --platform linux/arm64,linux/amd64 -f docker/Dockerfile -t fxerkan/drivepinner:0.9.2 --push .
 ```
 
 The Dockerfile installs the official rclone binary (pinned version, SHA256 checked against rclone's published

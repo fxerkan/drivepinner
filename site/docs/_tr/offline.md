@@ -1,0 +1,54 @@
+# Offline dosyalar
+
+Bulut klasörleri tüm dosyaları gösterir, ama bir dosya yalnızca onu açtığınızda indirilir. Bir klasörü **offline
+kullanılabilir** yapın; DrivePinner bu Mac'te internetsiz açılan, eksiksiz ve güncel bir kopyasını tutar.
+
+## Bir klasörü offline kullanılabilir yapın {#make-a-folder-available-offline}
+
+1. **Gezgin**'i açıp klasöre gidin (ya da Finder'da klasöre sağ tıklayıp › **Make available offline**).
+2. Klasörün yanındaki **Offline yap**'a tıklayın.
+
+![Gezgin](img/explorer-folder.png)
+
+DrivePinner tüm dosyaları arka planda indirir; **Offline** sayfası her öğenin ilerlemesini gösterir.
+
+![Offline](img/offline.png)
+
+- **Offline** (yeşil): her dosya en yeni sürümüyle bu Mac'te.
+- **N eksik**: bazı dosyalar henüz indirilmedi ya da bulutta değişti. Hangileri olduğunu görmek için tıklayın. Her
+  dosyada **Yeniden indir**, **Yok say** (artık eksik sayılmaz), **Önbellekteki kopyayı sil** (yalnızca eski ya da
+  yarım inmiş bir kopya için; yüklenmeyi bekleyen değişiklikleri olan dosyalara asla dokunulmaz), **Konumu aç**
+  (Gezgin) ve **Finder'da göster** bulunur. **Tümünü indir** ve **Tümünü yok say** öğenin tüm eksik dosyalarına
+  uygulanır; **N yok sayıldı — göster** yok sayılan dosyaları listeler; buradan bir dosyayı yok saymayı bırakabilir
+  ya da listeyi temizleyebilirsiniz.
+- Geçici ve kilit dosyaları (`~$x.docx`, `.~lock.x#`, `x.tmp.123.ab12`, `.swp`, `.DS_Store`, `._x`) asla eksik
+  sayılmaz.
+- **Kaldır** öğeyi yeniden yalnız çevrimiçi yapar; kopyalar zamanla önbellekten çıkar.
+
+### Finder'daki rozetler {#badges-in-finder}
+
+- Bir sürücünün kendi klasörü (bağlama noktası ve `~/DrivePinner` içindeki girdisi) **sağlayıcı rozetini** taşır:
+  sağlayıcının renginde, beyaz simgeli yuvarlatılmış bir kare (Google Drive üçgeni, OneDrive bulutu, Dropbox kutusu,
+  diğer sürücüler için sade bir bulut).
+- Offline kullanılabilir yaptığınız öğeler **offline rozetini** taşır: beyaz onay işaretli yeşil bir daire.
+- Finder her öğede tek bir rozet gösterir: bir sürücünün kendi klasöründe, sürücünün tamamı offline olsa bile
+  sağlayıcı rozeti öncelik kazanır; içindeki klasör ve dosyalar yeşil onay işaretini gösterir.
+
+> [!TIP]
+> DrivePinner her gece (Ayarlar › Önbellek ve senkron › Günlük offline tazeleme) offline öğeleri yeniden kontrol
+> eder; değişmemiş dosyalar yeniden indirilmez.
+
+## İnternet yokken {#without-internet}
+
+Bir sağlayıcıya ulaşılamazsa (ağ yoksa ya da bağlama başarısız olursa) sürücünün klasörü yaklaşık 10 saniye içinde
+**tamamen indirilmiş dosyaların salt okunur görünümüne** geçer. Yarım inmiş dosyalar asla boş dosya olarak
+gösterilmez. Bağlantı geri geldiğinde bulut klasörü geri döner ve ağ kesilmeden hemen önce yapılan değişiklikler
+yüklenir.
+
+## Yalnız çevrimiçi sürücüler {#online-only-drives}
+
+Bir sürücü için **Yalnız çevrimiçi**'yi açın (sürücü ekleme sihirbazında ya da Sürücüler sayfasında); DrivePinner bu
+sürücünün offline kopyalarını asla tutmaz — büyük bir iş sürücüsü ya da paylaşılan bir Mac için kullanışlıdır.
+Çevrimiçiyken dosyalar yine normal şekilde açılır.
+
+![Sürücüler](img/drives.png)

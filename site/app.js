@@ -27,7 +27,7 @@
     upUploading: 'yükleniyor…', upDone: 'yüklendi', upWaiting: 'değişiklik korunuyor · bağlanınca yüklenir',
     lbOf: '/',
     skip: 'İçeriğe geç', navLabel: 'Ana menü', langLabel: 'Dil', menu: 'Menü',
-    nProblem: 'Neden', nHow: 'Nasıl çalışır', nFeatures: 'Özellikler', nInstall: 'Kurulum', nGuides: 'Kılavuzlar', nCompare: 'Karşılaştırma', nFaq: 'SSS',
+    nProblem: 'Neden', nHow: 'Nasıl çalışır', nFeatures: 'Özellikler', nInstall: 'Kurulum', nGuides: 'Kılavuzlar', nCompare: 'Karşılaştırma', nFaq: 'SSS', nDocs: 'Belgeler', ctaDocs: 'Belgeler',
     eyebrow: 'Ücretsiz ve açık kaynak · macOS + Docker/Linux',
     slogan: 'Her sürücü elinizde, internetsiz bile.',
     lede: 'Google Drive, OneDrive, Dropbox, iCloud Drive ve her <a href="https://rclone.org">rclone</a> uzak sürücüsü düz klasör olarak — gerçek “çevrimdışı kullanılabilir” sabitleme, garantili çevrimdışı görünüm ve File Provider donmaları olmadan.',
@@ -89,16 +89,16 @@
     m4: 'İlk sürücünüzü ekleyin', m4d: 'Menü çubuğundaki DrivePinner simgesi › <b>DrivePinner’ı Aç</b> (ya da <code>http://127.0.0.1:5590</code> adresini açın), sonra <b>Sürücü ekle</b>: servisi seçin, sitesinde oturum açın, klasörü seçin. Terminal gerekmez.',
     altStep1: 'Adım: servis seçimi', altStep3: 'Adım: sağlayıcının sitesinde oturum açma', altStep7: 'Adım: sürücü hazır',
     m5: 'Bir klasörü sabitleyin', m5d: 'Finder’da <code>~/DrivePinner</code> içindeki bir klasöre sağ tıklayın › <b>Çevrimdışı kullanılabilir yap</b> — ya da Gezgin’de <b>Çevrimdışı yap</b>. Tüm dosyalar yerele inince yeşil onay rozeti görünür.',
-    macAside: '<code>./install.sh --uninstall</code> uygulamayı ve ajanları kaldırır; önbelleğiniz, ayarlarınız ve bulut verileriniz kalır. Sorun mu var? <a href="https://github.com/fxerkan/drivepinner/blob/main/docs/troubleshooting.md">Sorun giderme</a>’ye bakın.',
+    macAside: '<code>./install.sh --uninstall</code> uygulamayı ve ajanları kaldırır; önbelleğiniz, ayarlarınız ve bulut verileriniz kalır. Sorun mu var? <a href="docs/tr/troubleshooting.html" data-doc="troubleshooting.html">Sorun giderme</a>’ye bakın.',
     d1: 'Compose dosyasını alın', d1d: '<code>linux/arm64</code> ve <code>linux/amd64</code> imajları <a href="https://hub.docker.com/r/fxerkan/drivepinner">Docker Hub</a>’da. Konteynerin bağlamalar için <code>/dev/fuse</code> ve <code>SYS_ADMIN</code> yetkisine ihtiyacı var; yalnızca web arayüzü portu yayınlanır.',
     d2: 'Başlatın', d3: 'Web arayüzünü açın ve hesabınızı oluşturun', d3d: '<code>http://&lt;sunucu&gt;:5590</code> adresini açın. İlk ziyarette <b>DrivePinner hesabınızı oluşturun</b> ekranı açılır: bir kullanıcı adı ve parola (en az 8 karakter) seçin. Bundan sonra her tarayıcı bununla oturum açar.',
     d4: 'Herhangi bir tarayıcıdan sürücü ekleyin', d4d: '<b>Sürücü ekle</b>’ye tıklayıp oturum açın. Sunucu, oturum açtığınız bilgisayar olmadığı için sağlayıcı tarayıcınızı en sonda <code>http://127.0.0.1:53682/…</code> (ya da <code>localhost:53682</code>) adresine yönlendirir ve sayfa açılmaz — bu beklenen durumdur. Açılmayan sayfanın adresini kopyalayıp sihirbaza yapıştırın; DrivePinner oturumu konteyner içinde tamamlar.',
     d5: 'Sürücülerinizi kullanın', d5d: 'Her sürücü, bağlanan sunucu klasörü altında bir klasör olarak görünür (burada <code>/srv/drivepinner/&lt;sürücü&gt;</code>). Gezgin’de klasörleri sabitleyin; sağlayıcıya ulaşılamadığında klasör tıpkı Mac’teki gibi çevrimdışı görünüme geçer.',
-    dockerAside: 'Mac sürümünden farklar, güvenlik notları ve çevrimdışı testi: <a href="https://github.com/fxerkan/drivepinner/blob/main/docs/docker.md">docs/docker.md</a>.',
+    dockerAside: 'Mac sürümünden farklar, güvenlik notları ve çevrimdışı testi: <a href="docs/tr/docker.html" data-doc="docker.html">Docker / Linux / CasaOS kılavuzu</a>.',
     c1: 'Uygulamayı içe aktarın', c1d: 'Resmî <a href="https://github.com/fxerkan/drivepinner/blob/main/docker/compose.yaml">docker/compose.yaml</a> CasaOS bilgilerini içerir. <b>CasaOS › App Store › Custom Install › Import</b> ekranına yapıştırın ya da uygulama klasörüne kopyalayıp başlatın:',
     c2: 'Panodan açın', c2d: 'DrivePinner simgesiyle CasaOS panosunda görünür (port 5590). İlk ziyarette kullanıcı adınızı ve parolanızı oluşturursunuz.',
     c3: 'Sürücü ekleyin ve sabitleyin', c3d: 'Sağlayıcıda Docker adımlarındaki gibi oturum açın (açılmayan <code>127.0.0.1:53682</code> adresini yapıştırın). Sürücüler <code>/DATA/DrivePinner</code> altında görünür; veriler <code>/DATA/AppData/drivepinner/{config,cache}</code> içinde durur.',
-    k6: 'Kılavuzlar', guidesTitle: 'Adım adım kılavuzlar.', guidesSub: 'Her özelliğin depoda resimli bir kılavuzu var (İngilizce).',
+    k6: 'Kılavuzlar', guidesTitle: 'Adım adım kılavuzlar.', guidesSub: 'Her özelliğin belgelerde Türkçe ve İngilizce resimli bir kılavuzu var.',
     gu1: 'Başlangıç', gu1d: 'Web sayfası, kenar çubuğu, temalar, dil, bant genişliği ve duraklatma.',
     gu2: 'Sürücü ekleme', gu2d: 'Tüm sağlayıcılar, oturum açma, OneDrive ve SharePoint seçimleri, sık hatalar.',
     gu3: 'Klasörleri çevrimdışı sabitleme', gu3d: 'Çevrimdışı kullanılabilir yapma, eksik dosyalar, internetsizken ne olur.',
@@ -115,13 +115,13 @@
     k8: 'SSS', faqTitle: 'Sorular ve yanıtlar.',
     q1: 'DrivePinner ücretsiz mi?', a1: 'Evet. MIT lisanslı açık kaynak bir yazılım. Yalnızca bulut sağlayıcılarınıza, eskisi gibi ödeme yaparsınız.',
     q2: 'Google Drive masaüstü, OneDrive ya da Dropbox uygulamasının yerini tutar mı?', a2: 'Amaç bu: DrivePinner bu hesapları rclone üzerinden bağlar; dosyalara göz atmak, açmak ve sabitlemek için üretici uygulamalarına ve File Provider eklentilerine artık gerek kalmaz.',
-    q3: 'Çevrimdışı olunca tam olarak ne olur?', a3: 'Yaklaşık 10 saniye içinde sürücünün klasörü tamamen inmiş dosyaların salt okunur görünümüne geçer. Yarım inmiş dosyalar asla boş dosya olarak gösterilmez. Sağlayıcıya yeniden ulaşılınca bulut klasörü geri gelir ve kopmadan hemen önce yapılan değişiklikler yüklenir.',
+    q3: 'Çevrimdışı olunca tam olarak ne olur?', a3: 'Yaklaşık 10 saniye içinde sürücünün klasörü tamamen inmiş dosyaların salt okunur görünümüne geçer. Yarım inmiş dosyalar asla boş dosya olarak gösterilmez. Sağlayıcıya yeniden ulaşılınca bulut klasörü geri gelir ve kopmadan hemen önce yapılan değişiklikler yüklenir. Kılavuz: <a href="docs/tr/offline.html#without-internet" data-doc="offline.html#without-internet">Offline dosyalar</a>',
     q4: 'Çekirdek eklentisi ya da macFUSE gerekiyor mu?', a4: 'Hayır. Çekirdek eklentisi olmadan kullanıcı alanında çalışan FUSE-T’yi kullanır. FUSE-T yoksa DrivePinner rclone’un NFS bağlamasına geçer.',
     q5: 'Oturum bilgilerim nerede saklanıyor?', a5: 'Kendi makinenizdeki rclone yapılandırma dosyasında. DrivePinner bunları başka hiçbir yere göndermez, göstermez ve günlüğe yazmaz. Mac’te dahili rclone parolası Anahtar Zinciri’nde durur.',
-    q6: 'Zaten rclone kullanıyorum. Uzak sürücülerimi koruyabilir miyim?', a6: 'Evet. Sürücü ekleme sihirbazı önceden kurulmuş uzak sürücüleri listeler (“Bu Mac’te zaten kurulu”) ya da <code>drivepinner add-drive &lt;remote:&gt; [ad] [klasör]</code> çalıştırın.',
-    q7: 'Telefonumdan açabilir miyim?', a7: 'Mac’te Ayarlar › Telefon ve yerel ağ erişimi’ni açıp QR kodu okutun. Yalnızca yerel ağınızda çalışır, internetten asla erişilemez. Docker sürümü her zaman oturum açma ekranının arkasındadır.',
-    q8: 'İş OneDrive’ım uygulamanın kurum tarafından onaylanması gerektiğini söylüyor.', a8: 'İş ve okul Microsoft hesapları yeni uygulamaları engelleyebilir. BT ekibinizden Microsoft Entra ID’de “rclone” için yönetici onayı vermesini isteyin ya da kişisel bir hesap kullanın.',
-    q9: 'Raspberry Pi’de ya da NAS’ta çalışır mı?', a9: 'Evet — linux/arm64 (Raspberry Pi 4/5, Pi 5’in 16K sayfa çekirdeği dahil) ve linux/amd64 için Docker konteyneri olarak, ayrıca CasaOS uygulaması olarak.',
+    q6: 'Zaten rclone kullanıyorum. Uzak sürücülerimi koruyabilir miyim?', a6: 'Evet. Sürücü ekleme sihirbazı önceden kurulmuş uzak sürücüleri listeler (“Bu Mac’te zaten kurulu”) ya da <code>drivepinner add-drive &lt;remote:&gt; [ad] [klasör]</code> çalıştırın. Kılavuz: <a href="docs/tr/add-drive.html#2-pick-a-service" data-doc="add-drive.html#2-pick-a-service">Sürücü ekleme</a>',
+    q7: 'Telefonumdan açabilir miyim?', a7: 'Mac’te Ayarlar › Telefon ve yerel ağ erişimi’ni açıp QR kodu okutun. Yalnızca yerel ağınızda çalışır, internetten asla erişilemez. Docker sürümü her zaman oturum açma ekranının arkasındadır. Kılavuz: <a href="docs/tr/mobile-lan.html" data-doc="mobile-lan.html">Telefon ve yerel ağ erişimi</a>',
+    q8: 'İş OneDrive’ım uygulamanın kurum tarafından onaylanması gerektiğini söylüyor.', a8: 'İş ve okul Microsoft hesapları yeni uygulamaları engelleyebilir. BT ekibinizden Microsoft Entra ID’de “rclone” için yönetici onayı vermesini isteyin ya da kişisel bir hesap kullanın. Kılavuz: <a href="docs/tr/add-drive.html#if-something-goes-wrong" data-doc="add-drive.html#if-something-goes-wrong">Sürücü ekleme › Bir şeyler ters giderse</a>',
+    q9: 'Raspberry Pi’de ya da NAS’ta çalışır mı?', a9: 'Evet — linux/arm64 (Raspberry Pi 4/5, Pi 5’in 16K sayfa çekirdeği dahil) ve linux/amd64 için Docker konteyneri olarak, ayrıca CasaOS uygulaması olarak. Kılavuz: <a href="docs/tr/docker.html" data-doc="docker.html">Docker / Linux / CasaOS</a>',
     q10: 'Nasıl kaldırırım?', a10: '<code>./install.sh --uninstall</code> çalıştırın. Uygulamayı ve ajanları kaldırır; önbelleğiniz, ayarlarınız ve bulut verileriniz kalır.',
     footVer: 'Sürüm', mit: 'MIT lisansı', docs: 'Belgeler', issues: 'Sorun bildir',
     disclaimer: 'DrivePinner bağımsız bir açık kaynak projesidir; Google, Microsoft, Dropbox, Apple, Box veya pCloud ile bağlantılı değildir ve onlar tarafından onaylanmamıştır. Ürün adları sahiplerinin ticari markalarıdır. rclone ve FUSE-T üzerine kuruludur.'
@@ -154,6 +154,7 @@
     d.title = t('docTitle');
     var md = d.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', t('docDesc'));
     d.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
+    d.querySelectorAll('[data-doc]').forEach(function (a) { a.setAttribute('href', 'docs/' + l + '/' + a.dataset.doc); });
     labelCompare(); syncThemeLabel();
     if (save) { try { localStorage.setItem('dp-lang', l); } catch (e) {}
       var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); }

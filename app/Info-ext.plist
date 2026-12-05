@@ -7,8 +7,8 @@
 	<key>CFBundleDisplayName</key><string>DrivePinner</string>
 	<key>CFBundleExecutable</key><string>DrivePinnerFinder</string>
 	<key>CFBundlePackageType</key><string>XPC!</string>
-	<key>CFBundleShortVersionString</key><string>0.9.1</string>
-	<key>CFBundleVersion</key><string>3</string>
+	<key>CFBundleShortVersionString</key><string>0.9.2</string>
+	<key>CFBundleVersion</key><string>4</string>
 	<key>LSMinimumSystemVersion</key><string>13.0</string>
 	<key>NSExtension</key>
 	<dict>

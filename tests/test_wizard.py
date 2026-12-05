@@ -61,24 +61,82 @@ class Wizard(unittest.TestCase):
         wizard.discard(r["remote"])  # wizard closed half-way: its remote goes away
         self.assertNotIn(r["remote"], remotes())
 
-    def test_oauth_token_is_used_and_never_returned(self):
-        # a signed-in session as the authorize step leaves it (fake token: the drive questions need no API call)
-        token = json.dumps({"access_token": "dpwz-secret-x", "token_type": "Bearer", "refresh_token": "dpwz-secret-y",
+    def _signed_in(self, sid, btype, client=None, secret="dpwz-secret"):
+        """A finished sign-in as the authorize step leaves it (fake token: no API call is needed)."""
+        token = json.dumps({"access_token": secret + "-x", "token_type": "Bearer", "refresh_token": secret + "-y",
                             "expiry": "2020-01-01T00:00:00Z"})
-        wizard.SESS["t1"] = {"id": "t1", "type": "drive", "proc": None, "state": "done", "url": "", "token": token,
-                             "error": "", "code": "", "at": time.time()}
-        replies = [wizard.create({"type": "drive", "name": "dpwz-test drive", "params": {}, "auth": "t1"})]
+        wizard.SESS[sid] = {"id": sid, "type": btype, "proc": None, "state": "done", "url": "", "token": token,
+                            "error": "", "code": "", "at": time.time(), "client": client}
+        return token
+
+    def test_oauth_token_is_used_and_never_returned(self):
+        # Google Drive with rclone's shared client: rclone 1.76 asks "continue with the shared client_id?" (default
+        # No -> client_id/client_secret questions) and "Shared Drive?": the wizard answers both, the user sees none
+        self._signed_in("t1", "drive")
+        r = wizard.create({"type": "drive", "name": "dpwz-test drive", "params": {}, "auth": "t1"})
         self.assertNotIn("t1", wizard.SESS)  # the session (and the token) is dropped once rclone has it
-        answers = {"config_shared_client_id": "true", "config_change_team_drive": "false"}
-        while not replies[-1]["done"]:
-            q = replies[-1]
-            self.assertNotEqual(q["option"]["name"], "config_refresh_token")  # answered by the wizard itself
-            replies.append(wizard.answer({"remote": q["remote"], "state": q["state"], "result": answers[q["option"]["name"]]}))
-            self.assertLess(len(replies), 6)
-        self.assertNotIn("dpwz-secret", json.dumps(replies))
+        self.assertEqual(r, {"done": True, "remote": "dpwz-test-drive"})
+        self.assertNotIn("dpwz-secret", json.dumps(r))
         conf = C.rc("config/get", name="dpwz-test-drive")
         self.assertEqual(conf.get("type"), "drive")
         self.assertIn("dpwz-secret-y", conf.get("token", ""))
+        self.assertFalse(conf.get("client_id"))
+
+    def test_drive_with_own_client_id(self):
+        self._signed_in("t2", "drive", ("123-abc.apps.googleusercontent.com", "GOCSPX-dpwzSecret"))
+        r = wizard.create({"type": "drive", "name": "dpwz-test own", "params": {}, "auth": "t2"})
+        self.assertTrue(r["done"], r)
+        conf = C.rc("config/get", name=r["remote"])
+        self.assertEqual(conf.get("client_id"), "123-abc.apps.googleusercontent.com")
+        self.assertTrue(conf.get("client_secret"))
+
+    def test_reclient_switches_existing_drive_to_own_client(self):
+        self._signed_in("t3", "drive")
+        name = wizard.create({"type": "drive", "name": "dpwz-test re", "params": {}, "auth": "t3"})["remote"]
+        self._signed_in("t4", "drive", ("456-def.apps.googleusercontent.com", "GOCSPX-dpwzOther"), secret="dpwz-new")
+        self.assertEqual(wizard.reclient({"remote": name + ":", "auth": "t4"}), {"ok": True, "remote": name})
+        conf = C.rc("config/get", name=name)
+        self.assertEqual(conf.get("client_id"), "456-def.apps.googleusercontent.com")
+        self.assertIn("dpwz-new-y", conf.get("token", ""))
+        self.assertNotIn("t4", wizard.SESS)
+        self._signed_in("t5", "onedrive", ("x" * 20, "y" * 20))
+        with self.assertRaises(ValueError):  # a sign-in of another provider never rewrites the remote
+            wizard.reclient({"remote": name, "auth": "t5"})
+
+    def test_other_oauth_providers_ask_nothing(self):
+        for btype in ("dropbox", "box", "pcloud"):
+            self._signed_in("p-" + btype, btype)
+            r = wizard.create({"type": btype, "name": "dpwz-test " + btype, "params": {}, "auth": "p-" + btype})
+            self.assertEqual(r, {"done": True, "remote": "dpwz-test-" + btype}, btype)
+
+    def test_onedrive_asks_only_the_connection_type(self):
+        # fake token: Graph cannot tell a personal account, so "what do you want to connect?" is a real question
+        self._signed_in("od", "onedrive")
+        r = wizard.create({"type": "onedrive", "name": "dpwz-test od", "params": {}, "auth": "od"})
+        self.assertFalse(r["done"])
+        self.assertEqual(r["option"]["name"], "config_type")
+        self.assertEqual(r["option"]["default"], "onedrive")
+        self.assertEqual(r["option"]["examples"][0]["label"], wizard.CONFIG_TYPE["onedrive"])
+        wizard.discard(r["remote"])
+
+    def test_form_providers_ask_nothing(self):
+        for btype, params in (("webdav", {"url": "https://dav.example.invalid/remote.php", "vendor": "nextcloud",
+                                          "user": "u", "pass": "dpwz-pw"}),
+                              ("s3", {"provider": "AWS", "access_key_id": "AKIAEXAMPLE", "secret_access_key": "dpwz-pw"}),
+                              ("sftp", {"host": "sftp.example.invalid", "user": "u", "pass": "dpwz-pw"})):
+            r = wizard.create({"type": btype, "name": "dpwz-test " + btype, "params": params})
+            self.assertEqual(r, {"done": True, "remote": "dpwz-test-" + btype}, btype)
+            self.assertNotEqual(C.rc("config/get", name=r["remote"]).get("pass", "x"), "dpwz-pw")  # obscured
+
+    def test_back_reanswers_an_earlier_question(self):
+        # rclone's states are self-contained: answering an earlier state again goes down the other branch
+        r1 = wizard.create({"type": "jottacloud", "name": "dpwz-test back", "params": {}})
+        r2 = wizard.answer({"remote": r1["remote"], "state": r1["state"], "result": "standard"})
+        self.assertEqual(r2["option"]["name"], "config_login_token")
+        r3 = wizard.answer({"remote": r1["remote"], "state": r1["state"], "result": "legacy"})
+        self.assertFalse(r3["done"])
+        self.assertNotEqual(r3["state"], r2["state"])
+        wizard.discard(r1["remote"])
 
     def test_answer_only_for_wizard_remotes(self):
         with self.assertRaises(ValueError):
@@ -230,6 +288,9 @@ class FriendlyChoices(unittest.TestCase):  # no instance needed
 
     def test_error_codes(self):
         cases = {
+            "googleapi: Error 403: Quota exceeded for quota metric 'Queries' and limit 'Requests per minute' of "
+            "service 'drive.googleapis.com' for consumer 'project_number:202264815644'., rateLimitExceeded": "rateLimit",
+            "googleapi: Error 403: The user's Drive storage quota has been exceeded., storageQuotaExceeded": "storageFull",
             'Failed to query root for drive "b!DwBg": HTTP error 400 (400 Bad Request) returned body: '
             '"{\\"error\\":{\\"code\\":\\"invalidRequest\\",\\"message\\":\\"ObjectHandle is Invalid\\"}}"': "driveInvalid",
             "/me/drives: HTTP error 401 (401 Unauthorized) InvalidAuthenticationToken": "auth",
@@ -254,6 +315,26 @@ class FriendlyChoices(unittest.TestCase):  # no instance needed
             "https://accounts.google.com/o/oauth2/auth?prompt=consent&state=S2", "", True)).query))
         self.assertEqual((g["prompt"], g["state"]), ("consent select_account", "S2"))
         self.assertNotIn("login_hint", g)
+
+
+class OwnClient(unittest.TestCase):  # no instance needed
+    def test_client_validation(self):
+        self.assertIsNone(wizard.client_of("drive", "", ""))
+        self.assertEqual(wizard.client_of("drive", " 12-ab.apps.googleusercontent.com ", "GOCSPX-abc_DEF"),
+                         ("12-ab.apps.googleusercontent.com", "GOCSPX-abc_DEF"))
+        for cid, sec in (("12-ab.apps.googleusercontent.com", ""), ("", "GOCSPX-abc"), ("not-a-google-id", "GOCSPX-abc"),
+                         ("12-ab.apps.googleusercontent.com", "bad secret with spaces"),
+                         ("12-ab.apps.googleusercontent.com --config /etc/x", "GOCSPX-abc")):
+            with self.assertRaises(ValueError, msg=(cid, sec)):
+                wizard.client_of("drive", cid, sec)
+
+    def test_shared_client_questions_answered(self):
+        self.assertEqual(wizard._auto_result({"Name": "config_shared_client_id"}, "drive", None), "true")
+        self.assertEqual(wizard._auto_result({"Name": "config_change_team_drive"}, "drive", None), "false")
+        self.assertEqual(wizard._auto_result({"Name": "config_change_team_drive"}, "drive", None, True), "true")
+        self.assertEqual(wizard._auto_result({"Name": "client_id"}, "drive", None), "")
+        self.assertIsNone(wizard._auto_result({"Name": "config_type"}, "onedrive", None))
+        self.assertIsNone(wizard._auto_result({"Name": "config_team_drive"}, "drive", None))
 
 
 if __name__ == "__main__":

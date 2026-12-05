@@ -355,6 +355,10 @@ tr.grp td{padding:0;background:var(--surface2);border-bottom:1px solid var(--lin
 .help{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 18px 10px}
 .help.hl0{padding:6px 0 10px}.help.sbh{padding:6px 14px;background:var(--accent-soft);margin:0}
 .help a{color:var(--accent);font-weight:560;text-decoration:none;white-space:nowrap}.help a:hover{text-decoration:underline}
+/* provider errors: plain sentence + raw text under Technical details */
+details.tech{margin-top:4px;font-size:12px;font-weight:400}details.tech summary{cursor:pointer;color:var(--muted)}
+details.tech code{display:block;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;font-size:11px;margin-top:4px;color:var(--fg)}
+.occ a{color:var(--accent)}.occ ol{margin:6px 0 10px;padding-left:20px;font-size:13px;line-height:1.55}.occ ol li{margin:2px 0}
 /* add-drive wizard */
 #wz{max-width:min(760px,calc(100vw - 32px))}
 #wz .dh{display:flex;align-items:center;gap:10px;padding:16px 18px 6px}
@@ -933,6 +937,46 @@ en:{
  "wz.mountingD":"The first connection reads the folder list; big drives can take a minute.",
  "wz.badT":"{name} could not be connected",
  "wz.details":"Technical details",
+ "perr.provider":"The provider",
+ "perr.rateLimit":"{provider} is limiting how many requests it accepts right now (rate limit). This is temporary; DrivePinner retries automatically.",
+ "perr.storageFull":"Your {provider} storage is full. Free up space or upgrade the plan, then retry.",
+ "perr.auth":"{provider} no longer accepts the sign-in (expired or revoked). Remove the drive and add it again to sign in.",
+ "perr.forbidden":"{provider} refused access to this drive or folder.",
+ "perr.network":"{provider} cannot be reached right now. Check the internet connection; DrivePinner retries automatically.",
+ "perr.other":"{provider} reported an error. The technical details say why.",
+ "conn.rateLimit":"Connecting — {provider} is rate-limiting requests.",
+ "conn.retryIn":"Retrying in {s} s.",
+ "conn.retryNow":"Retrying now.","conn.heroT":"{n} drive(s) connecting","conn.heroSub":"DrivePinner retries automatically.",
+ "conn.ownTip":"Your own Google client ID avoids this shared limit.",
+ "oc.action":"Use my own client ID",
+ "oc.actionD":"Sign this drive in with your own Google client ID (avoids rclone's shared, rate-limited one)",
+ "oc.title":"Own Google client ID for {name}",
+ "oc.lead":"Create a free Google client ID once, paste it here, then sign in again. Files, folders and offline copies stay as they are.",
+ "oc.doneT":"Signed in with your own client ID",
+ "oc.doneD":"{name} reconnects now with your own Google client ID.",
+ "oc.suggest":"Google is limiting rclone's shared client ID. Your own client ID (free, about 5 minutes) avoids it.",
+ "oc.summary":"Use my own Google client ID (recommended — avoids shared rate limits)",
+ "oc.why":"Without it, DrivePinner uses rclone's shared Google client ID, which many people use at the same time: Google often rate-limits it, and rclone is retiring it during 2026.",
+ "oc.s1":"Open Google Cloud Console and create a project (any name).",
+ "oc.s2":"APIs & Services › Library: enable the Google Drive API.",
+ "oc.s3":"OAuth consent screen: choose External, fill in the app name and your e-mail, and add your own Google account under Test users (or publish the app).",
+ "oc.s4":"Credentials › Create credentials › OAuth client ID › Application type: Desktop app.",
+ "oc.s5":"Copy the Client ID and the Client secret into the fields below.",
+ "oc.open":"Open",
+ "oc.guide":"rclone's step-by-step guide",
+ "oc.note":"Google shows \"Google hasn't verified this app\" at sign-in: choose Continue (it is your own app). While the app is in Testing, Google asks you to sign in again after 7 days; publishing it (In production) avoids that.",
+ "oc.id":"Client ID",
+ "oc.secret":"Client secret",
+ "oc.bad":"Check the client ID (it ends with .apps.googleusercontent.com) and the client secret.",
+ "wz.team":"This is a Shared Drive (team drive)",
+ "wz.teamD":"Leave off for My Drive. On: you choose the Shared Drive after signing in.",
+ "wz.rlT":"Almost there — {name} is waiting for Google",
+ "wz.slowT":"{name} is still connecting",
+ "wz.slowD":"DrivePinner keeps trying in the background. You can close this window; the drive appears on the Overview as soon as it is online.",
+ "wz.err.rateLimit.t":"{provider} is busy (rate limit)",
+ "wz.err.rateLimit":"Too many requests right now. Wait a minute and try again; your own client ID avoids this for Google Drive.",
+ "wz.err.storageFull.t":"{provider} storage is full",
+ "wz.err.storageFull":"Free up space or upgrade the plan, then try again.",
  "wz.required":"Please fill in {f}",
  "wz.answerReq":"Please choose or type an answer",
  "wz.err.adminConsent.t":"Your organisation must approve DrivePinner first",
@@ -1529,6 +1573,46 @@ tr:{
  "wz.mountingD":"İlk bağlantı klasör listesini okur; büyük sürücüler bir dakika sürebilir.",
  "wz.badT":"{name} bağlanamadı",
  "wz.details":"Teknik ayrıntılar",
+ "perr.provider":"Sağlayıcı",
+ "perr.rateLimit":"{provider} şu an kabul ettiği istek sayısını sınırlıyor (hız sınırı). Bu geçicidir; DrivePinner kendiliğinden tekrar dener.",
+ "perr.storageFull":"{provider} depolama alanınız dolu. Yer açın ya da planı yükseltin, sonra tekrar deneyin.",
+ "perr.auth":"{provider} oturumu artık kabul etmiyor (süresi doldu ya da iptal edildi). Oturum açmak için sürücüyü kaldırıp yeniden ekleyin.",
+ "perr.forbidden":"{provider} bu sürücüye ya da klasöre erişimi reddetti.",
+ "perr.network":"{provider} şu an erişilemiyor. İnternet bağlantısını kontrol edin; DrivePinner kendiliğinden tekrar dener.",
+ "perr.other":"{provider} bir hata bildirdi. Nedeni teknik ayrıntılarda.",
+ "conn.rateLimit":"Bağlanıyor — {provider} istekleri sınırlıyor.",
+ "conn.retryIn":"{s} sn sonra tekrar denenecek.",
+ "conn.retryNow":"Şimdi tekrar deneniyor.","conn.heroT":"{n} sürücü bağlanıyor","conn.heroSub":"DrivePinner kendiliğinden tekrar dener.",
+ "conn.ownTip":"Kendi Google istemci kimliğiniz bu ortak sınırı ortadan kaldırır.",
+ "oc.action":"Kendi istemci kimliğimi kullan",
+ "oc.actionD":"Bu sürücüde kendi Google istemci kimliğinizle oturum açın (rclone'un ortak ve hız sınırlı kimliği yerine)",
+ "oc.title":"{name} için kendi Google istemci kimliğiniz",
+ "oc.lead":"Bir kez ücretsiz bir Google istemci kimliği oluşturun, buraya yapıştırın ve yeniden oturum açın. Dosyalar, klasörler ve çevrimdışı kopyalar olduğu gibi kalır.",
+ "oc.doneT":"Kendi istemci kimliğinizle oturum açıldı",
+ "oc.doneD":"{name} şimdi kendi Google istemci kimliğinizle yeniden bağlanıyor.",
+ "oc.suggest":"Google, rclone'un ortak istemci kimliğini sınırlıyor. Kendi istemci kimliğiniz (ücretsiz, yaklaşık 5 dakika) bunu önler.",
+ "oc.summary":"Kendi Google istemci kimliğimi kullan (önerilir — ortak hız sınırlarını önler)",
+ "oc.why":"Bu olmadan DrivePinner, aynı anda pek çok kişinin kullandığı rclone'un ortak Google istemci kimliğini kullanır: Google onu sık sık sınırlar ve rclone 2026 içinde onu kullanımdan kaldırıyor.",
+ "oc.s1":"Google Cloud Console'u açın ve bir proje oluşturun (adı önemli değil).",
+ "oc.s2":"API'ler ve Hizmetler › Kitaplık: Google Drive API'yi etkinleştirin.",
+ "oc.s3":"OAuth izin ekranı: Harici'yi seçin, uygulama adını ve e-postanızı girin, kendi Google hesabınızı Test kullanıcıları'na ekleyin (ya da uygulamayı yayınlayın).",
+ "oc.s4":"Kimlik bilgileri › Kimlik bilgisi oluştur › OAuth istemci kimliği › Uygulama türü: Masaüstü uygulaması.",
+ "oc.s5":"İstemci kimliğini ve istemci gizli anahtarını aşağıdaki alanlara kopyalayın.",
+ "oc.open":"Aç",
+ "oc.guide":"rclone'un adım adım rehberi",
+ "oc.note":"Oturum açarken Google \"Google bu uygulamayı doğrulamadı\" der: Devam'ı seçin (uygulama sizin). Uygulama Test aşamasındayken Google 7 gün sonra yeniden oturum açmanızı ister; yayınlamak (Üretimde) bunu önler.",
+ "oc.id":"İstemci kimliği",
+ "oc.secret":"İstemci gizli anahtarı",
+ "oc.bad":"İstemci kimliğini (.apps.googleusercontent.com ile biter) ve istemci gizli anahtarını kontrol edin.",
+ "wz.team":"Bu bir Ortak Drive (ekip sürücüsü)",
+ "wz.teamD":"Drive'ım için kapalı bırakın. Açıksa Ortak Drive'ı oturum açtıktan sonra seçersiniz.",
+ "wz.rlT":"Az kaldı — {name} Google'ı bekliyor",
+ "wz.slowT":"{name} hâlâ bağlanıyor",
+ "wz.slowD":"DrivePinner arka planda denemeye devam ediyor. Bu pencereyi kapatabilirsiniz; sürücü çevrimiçi olunca Genel Bakış'ta görünür.",
+ "wz.err.rateLimit.t":"{provider} meşgul (hız sınırı)",
+ "wz.err.rateLimit":"Şu an çok fazla istek var. Bir dakika bekleyip tekrar deneyin; Google Drive'da kendi istemci kimliğiniz bunu önler.",
+ "wz.err.storageFull.t":"{provider} depolama alanı dolu",
+ "wz.err.storageFull":"Yer açın ya da planı yükseltin, sonra tekrar deneyin.",
  "wz.required":"Lütfen {f} alanını doldurun",
  "wz.answerReq":"Lütfen bir yanıt seçin ya da yazın",
  "wz.err.adminConsent.t":"Kurumunuzun önce DrivePinner'ı onaylaması gerekiyor",
@@ -1843,11 +1927,32 @@ function renderChrome(){
   else if(S&&!S.rcOk)b.push(`<div class="banner" role="alert">${I.alert}<div>${esc(t("banner.rc"))}</div></div>`);
   if(S?.settings?.transfersPaused)b.push(`<div class="banner" role="status">${I.pause}<div style="flex:1">${esc(t("banner.paused"))}</div><button class="btn" data-pause="0">${I.play}${t("bw.resume")}</button></div>`);
   for(const d of ds){
-    if(d.mode==="offline")b.push(`<div class="banner" role="status">${I.cloudoff}<div>${d.name!==d.providerName?`<b>${esc(d.name)}</b> — `:""}${esc(t("banner.offline",{provider:d.providerName}))}${d.error&&!/^(no connection|bağlantı yok)/.test(d.error)?` <b>${t("hl.reason")}:</b> ${esc(d.error)}`:""}${d.offlineFiles!=null?` <span class="meta">(${esc(t("drive.offlineFiles",{n:num(d.offlineFiles)}))})</span>`:""}</div></div>`);
-    else if(d.mode==="error")b.push(`<div class="banner err" role="alert">${I.alert}<div>${esc(t("banner.error",{name:d.name,error:d.error||t("mode.error")}))}</div></div>`);
+    if(d.mode==="offline")b.push(`<div class="banner" role="status">${I.cloudoff}<div>${d.name!==d.providerName?`<b>${esc(d.name)}</b> — `:""}${esc(t("banner.offline",{provider:d.providerName}))}${d.error&&!/^(no connection|bağlantı yok)/.test(d.error)?` <b>${t("hl.reason")}:</b> ${perrHtml(d.error,d.errorKind,d.providerName)}`:""}${d.offlineFiles!=null?` <span class="meta">(${esc(t("drive.offlineFiles",{n:num(d.offlineFiles)}))})</span>`:""}</div></div>`);
+    else if(d.mode==="error")b.push(`<div class="banner err" role="alert">${I.alert}<div><b>${esc(d.name)}</b>: ${d.error?perrHtml(d.error,d.errorKind,d.providerName):esc(t("mode.error"))}</div></div>`);
+    else if(rateLimited(d))b.push(`<div class="banner" role="status">${I.sync}<div style="flex:1"><b>${esc(d.name)}</b>: ${rateHtml(d)}</div>${IS_LOCAL&&d.provider==="drive"?`<button class="btn" data-ownclient="${esc(d.id)}">${t("oc.action")}</button>`:""}</div>`);
   }
   setHTML("banners",b.join(""));
 }
+
+// ---------------------------------------------------------------- provider errors in plain words (core/common.py error_kind)
+const ERR_KINDS=[["storageFull",/storagequotaexceeded|storage quota|insufficient ?storage|quota.?limit.?reached|not enough (free )?space|no space left/i],
+  ["rateLimit",/ratelimitexceeded|userratelimitexceeded|quota exceeded for quota metric|too many requests|\b429\b|rate.?limit|throttl|requests per minute/i],
+  ["auth",/invalid_grant|invalid_client|unauthori[sz]ed_client|invalidauthenticationtoken|\b401\b|unauthori[sz]ed|token (has )?expired|couldn't fetch token|empty token|oauth2: /i],
+  ["forbidden",/\b403\b|accessdenied|access denied|forbidden|permission denied/i],
+  ["network",/no such host|dial tcp|i\/o timeout|timeout|network is unreachable|connection refused|connection reset|tls handshake|no connection to|bağlantı yok/i]];
+const errKind=raw=>{raw=String(raw||"");if(!raw.trim())return"";return(ERR_KINDS.find(([,r])=>r.test(raw))||["other"])[0]};
+// one plain sentence; the raw provider text only under "Technical details" (never JSON in the main text)
+function perr(raw,kind,prov){raw=String(raw||"").trim();if(!raw)return{kind:"",text:"",raw:""};kind=kind||errKind(raw);
+  const short=raw.length<=160&&!/[{}\[\]\n]/.test(raw);
+  if(kind==="other"||(kind==="network"&&short))return short?{kind,text:raw,raw:""}:{kind,text:t("perr.other",{provider:prov||t("perr.provider")}),raw};
+  return{kind,text:t("perr."+kind,{provider:prov||t("perr.provider")}),raw}}
+function perrHtml(raw,kind,prov,plain){const e=perr(raw,kind,prov);if(!e.text)return"";
+  return esc(e.text)+(e.raw&&!plain?`<details class="tech"><summary>${t("wz.details")}</summary><code>${esc(e.raw)}</code></details>`:"")}
+const retryIn=d=>Math.max(0,Math.round((d.retryAt||0)-Date.now()/1000));
+const rateLimited=d=>d.mode==="connecting"&&d.errorKind==="rateLimit";
+function rateHtml(d,plain){const s=retryIn(d);
+  return esc(t("conn.rateLimit",{provider:d.providerName||t("perr.provider")}))+" "+esc(s?t("conn.retryIn",{s}):t("conn.retryNow"))
+    +(d.provider==="drive"&&!plain?" "+esc(t("conn.ownTip")):"")+(plain?"":`<details class="tech"><summary>${t("wz.details")}</summary><code>${esc(d.error||"")}</code></details>`)}
 
 // ---------------------------------------------------------------- overview
 function heroState(d){
@@ -1856,9 +1961,11 @@ function heroState(d){
   if(!d.serviceRunning)return{c:"err",i:I.off,t:t("hero.service"),s:t("hero.serviceSub")};
   if(!d.rcOk)return{c:"warn",i:I.alert,t:t("hero.rc"),s:t("hero.rcSub")};
   const errd=en.filter(x=>x.mode==="error");
-  if(errd.length)return{c:"err",i:I.alert,t:t("hero.error",{n:errd.length}),s:errd.map(x=>`${esc(x.name)}: ${esc(x.error)}`).join(" · "),btn:`<a class="btn" href="#drives">${t("nav.drives")}</a>`};
+  if(errd.length)return{c:"err",i:I.alert,t:t("hero.error",{n:errd.length}),s:errd.map(x=>`${esc(x.name)}: ${esc(perr(x.error,x.errorKind,x.providerName).text)}`).join(" · "),btn:`<a class="btn" href="#drives">${t("nav.drives")}</a>`};
   const offd=en.filter(x=>x.mode==="offline");
   if(offd.length)return{c:"warn",i:I.cloudoff,t:t("hero.offline",{n:offd.length})+": "+offd.map(x=>esc(x.name)).join(", "),s:t("hero.offlineSub")};
+  const rld=en.filter(rateLimited);
+  if(rld.length)return{c:"warn",i:I.sync,t:t("conn.heroT",{n:rld.length})+": "+rld.map(x=>esc(x.name)).join(", "),s:esc(t("conn.rateLimit",{provider:rld[0].providerName}))+" "+esc(t("conn.heroSub"))};
   const prep=(d.pins||[]).filter(p=>p.active), up=(d.uploads||[]).length, dn=d.transferCount||0;
   const q=(d.queuedPins||[]).length, miss=(d.pins||[]).filter(p=>p.missingCount&&!p.active&&!p.queued);
   if(prep.length)return{c:"info",i:I.sync,t:t("hero.prep",{name:esc(base(prep[0].path)||dname(prep[0].drive))}),s:t("hero.prepSub",{done:num(prep[0].cachedFiles),total:prep[0].totalFiles?" / "+num(prep[0].totalFiles):""})+(q?t("hero.queuedSuffix",{n:q}):"")};
@@ -1877,7 +1984,9 @@ function quotaHtml(q){
 }
 function driveCard(d,asButton){
   const c=d.cache||{}, up=(d.uploads||[]).length, live=d.mode==="online";
-  const why=d.mode==="offline"?`<div class="why">${esc(t("banner.offline",{provider:d.providerName}))}${d.error&&!/^(no connection|bağlantı yok)/.test(d.error)?`<br><b>${t("hl.reason")}:</b> ${esc(d.error)}`:""}</div>`:d.mode==="error"?`<div class="why err">${esc(d.error||t("mode.error"))}</div>`:(d.error&&live?`<div class="why">${esc(d.error)}</div>`:"");
+  const why=d.mode==="offline"?`<div class="why">${esc(t("banner.offline",{provider:d.providerName}))}${d.error&&!/^(no connection|bağlantı yok)/.test(d.error)?`<br><b>${t("hl.reason")}:</b> ${perrHtml(d.error,d.errorKind,d.providerName,asButton)}`:""}</div>`
+    :d.mode==="error"?`<div class="why err">${d.error?perrHtml(d.error,d.errorKind,d.providerName,asButton):esc(t("mode.error"))}</div>`
+    :rateLimited(d)?`<div class="why">${rateHtml(d,asButton)}</div>`:(d.error&&live?`<div class="why">${perrHtml(d.error,d.errorKind,d.providerName,asButton)}</div>`:"");
   const inner=`<div class="hd"><div class="pic">${pvArt(d.provider,d.color)}</div><div style="min-width:0;flex:1"><h3>${esc(d.name)}</h3><div class="path">${esc(d.remote)} · ${esc(d.mount)}</div></div>${modeBadge(d.mode)}</div>
     ${why}${quotaHtml(d.quota)}
     <div class="row"><span>${t("drive.cache")}${live?"":` <span class="meta">(${t("drive.stale")})</span>`}</span><b>${c.bytesUsed!=null?esc(t("drive.cacheVal",{size:fmt(c.bytesUsed),n:num(c.files)})):"—"}</b></div>
@@ -2078,11 +2187,13 @@ function vStats(){
 
 // ---------------------------------------------------------------- issues
 let isDoneOpen=false;
+// provider errors (JSON, long API replies) as one sentence + Technical details; readable messages stay as they are
+function issueMsg(m){const e=perr(m,"","");return e.raw&&e.kind!=="other"||e.raw&&m.length>240?perrHtml(m,e.kind,""):esc(m)}
 function vIssues(d){
   const errs=d.errors||[], real=errs.filter(e=>!e.benign&&!e.ignored), done=errs.filter(e=>e.benign||e.ignored);
   const row=e=>{const quiet=e.benign||e.ignored, k0=(e.keys||[]).find(Boolean), ab=(attr,label)=>`<button class="btn ghost sm" ${attr}>${label}</button>`;
     return `<div class="issue"><span style="color:${quiet?"var(--faint)":"var(--err)"}">${quiet?I.info:I.alert}</span>
-    <div><div class="msg">${esc(e.message)}${e.count>1?` <span class="badge ${quiet?"mut":"err"}">${esc(t("is.times",{n:num(e.count)}))}</span>`:""}${e.ignored?` <span class="badge mut">${t(e.ignored==="similar"?"is.ignoredSimilar":"is.ignoredOnce")}</span>`:""}</div>
+    <div><div class="msg">${issueMsg(e.message)}${e.count>1?` <span class="badge ${quiet?"mut":"err"}">${esc(t("is.times",{n:num(e.count)}))}</span>`:""}${e.ignored?` <span class="badge mut">${t(e.ignored==="similar"?"is.ignoredSimilar":"is.ignoredOnce")}</span>`:""}</div>
     ${e.hint?`<div class="hint">${esc(t("hint."+e.hint))}</div>`:""}${e.items.length?`<div class="files">${e.items.map((it,i)=>{const k=(e.keys||[])[i];return k?pathLink(k.key,k.isDir,it)+rvBtn(k.key,k.isDir):`<a class="plink" href="#analyze/search/${encodeURIComponent(base(it))}" title="${esc(t("a.findIt"))}">${esc(it)}</a>`}).join(" · ")}</div>`:""}
     <div class="iacts">${e.ignored?ab(`data-isign="none" data-iid="${esc(e.id)}"`,t("is.unignore")):e.benign?"":ab(`data-isign="once" data-iid="${esc(e.id)}" data-ilast="${esc(e.last)}"`,t("is.ignore"))+ab(`data-isign="similar" data-iid="${esc(e.id)}"`,t("is.ignoreSimilar"))}
       ${k0?`<a class="btn ghost sm" href="${exLink(k0.key,k0.isDir)}">${I.explorer}${t("is.openFile")}</a>${CAN_REVEAL?`<button class="btn ghost sm" data-reveal="${esc(k0.key)}" data-isdir="${k0.isDir?1:""}">${I.finder}${t("a.finder")}</button>`:""}`:""}</div></div>
@@ -2231,8 +2342,10 @@ async function loadExplorer(path,fresh){
 }
 const exHash=p=>"#explorer"+(p?"/"+encodeURIComponent(p):"");
 // one-sentence hint + "Learn more" link to the step-by-step page on GitHub (docs/<page>.md)
-const GH="https://github.com/fxerkan/drivepinner", DOCS=GH+"/blob/main/docs/";
-const help=(key,page,cls="help")=>`<div class="${cls}"><span>${esc(t("help."+key))}</span><a href="${DOCS}${page}" target="_blank" rel="noopener">${t("help.more")} ↗</a></div>`;
+const GH="https://github.com/fxerkan/drivepinner", DOCS_SITE="https://fxerkan.github.io/drivepinner/docs/";
+// documentation pages on GitHub Pages, in the UI language: doc("offline.md#online-only-drives") -> …/docs/tr/offline.html#online-only-drives
+const doc=page=>{const [p,a]=String(page).split("#");return DOCS_SITE+(LANG==="tr"?"tr":"en")+"/"+p.replace(/\.md$/,"")+".html"+(a?"#"+a:"")};
+const help=(key,page,cls="help")=>`<div class="${cls}"><span>${esc(t("help."+key))}</span><a href="${doc(page)}" target="_blank" rel="noopener">${t("help.more")} ↗</a></div>`;
 // clickable paths: a folder opens in Explorer, a file opens its folder with the file highlighted
 const relOf=k=>k.slice(k.indexOf(":")+1);
 function exLink(key,isDir){const rel=relOf(key);return isDir||!rel?exHash(key):exHash(upPath(key))+"/"+encodeURIComponent(base(rel))}
@@ -2256,10 +2369,11 @@ function vDrives(d){
    ${ds.map(x=>{const conf=confirmRemove===x.id;return `<div class="drow" style="--pc:${esc(x.color)}"><div class="pic">${pvArt(x.provider,x.color)}</div>
      <div style="min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="name">${esc(x.name)}</span>${modeBadge(x.mode)}</div>
      <div class="path">${esc(x.providerName)} · <code>${esc(x.remote)}</code> → <code>${esc(x.mount)}</code>${x.mountType?` · ${esc(x.mountType)}`:""}</div>
-     ${x.error?`<div class="meta" style="color:${x.mode==="error"?"var(--err)":"var(--warn)"};white-space:normal">${esc(x.error)}</div>`:""}${healthHtml(x)}</div>
+     ${x.error?`<div class="meta" style="color:${x.mode==="error"?"var(--err)":"var(--warn)"};white-space:normal">${rateLimited(x)?rateHtml(x):perrHtml(x.error,x.errorKind,x.providerName)}</div>`:""}${healthHtml(x)}</div>
      <div class="ctl"><div class="swgrp">${sw(t("dr.enabled"),x.enabled,`data-dupd="${esc(x.id)}" data-field="enabled" ${dis}`)}
       ${sw(t("dr.onlineOnly"),x.onlineOnly,`data-dupd="${esc(x.id)}" data-field="onlineOnly" ${dis}`,t("dr.onlineOnlyD"))}</div>
       <div class="btngrp">${x.enabled?`<button class="btn" data-remount="${esc(x.id)}" ${dis} title="${t("hl.remountD")}">${I.refresh}${t("hl.remount")}</button>`:""}
+      ${x.provider==="drive"?`<button class="btn ghost" data-ownclient="${esc(x.id)}" ${dis} title="${esc(t("oc.actionD"))}">${t("oc.action")}</button>`:""}
       <button class="btn ghost" data-drename="${esc(x.id)}" ${dis}>${t("btn.rename")}</button>
       <button class="btn ${conf?"danger":""}" data-dremove="${esc(x.id)}" ${dis}>${conf?t("btn.sure"):t("dr.remove")}</button></div></div></div>`}).join("")||`<div class="empty">${t("hero.noDrives")}</div>`}
   </section>
@@ -2412,7 +2526,7 @@ function vSettings(d){
     ${f("readChunkSizeMB",t("set.chunk"),t("set.chunkD"),unit("MB"),1,2048)}
     ${f("readAheadMB",t("set.ahead"),t("set.aheadD"),unit("MB"),0,4096)}
     ${f("transfers",t("set.transfers"),t("set.transfersD"),unit("f"),1,32)}
-    <div class="field"><div><label for="s-bw">${t("set.bw")}</label><div class="d">${t("set.bwD")} <a href="${DOCS}getting-started.md#bandwidth-and-pause" target="_blank" rel="noopener" style="color:var(--accent)">${t("help.more")} ↗</a></div></div>
+    <div class="field"><div><label for="s-bw">${t("set.bw")}</label><div class="d">${t("set.bwD")} <a href="${doc("getting-started.md#bandwidth-and-pause")}" target="_blank" rel="noopener" style="color:var(--accent)">${t("help.more")} ↗</a></div></div>
       <div class="ctl"><input type="text" id="s-bw" list="bw-list" value="${esc(d.settings?.bwLimit||"")}" placeholder="off" autocomplete="off" spellcheck="false"><datalist id="bw-list">${BW_PRESETS.map(v=>`<option value="${v}">`).join("")}</datalist><button class="btn" data-bw>${t("set.bwApply")}</button></div></div>
   </section>
   <section class="card"><div class="sec-h"><h3>${t("set.safety")}</h3><span class="sub">${t("set.safetySub")}</span></div>
@@ -2615,8 +2729,8 @@ function scanBox(did){
 }
 function vAnalyze(){
   const tabs=`<div class="antabs" role="tablist">${AN_TABS.map(k=>`<a role="tab" href="#analyze/${k}" aria-selected="${an.tab===k}">${I[{space:"analyze",files:"file",dupes:"copy",compare:"cmp",search:"search"}[k]]}${t("an.t."+k)}</a>`).join("")}</div>`;
-  const doc=an.tab==="compare"?"copy-move-compare.md#compare-two-folders":"analyze.md"+({files:"#large-files-and-junk",dupes:"#duplicates",search:"#search-every-drive"}[an.tab]||"");
-  return `<div class="help hl0" style="font-size:13px;padding-top:4px"><span>${t("an.lead."+an.tab)}</span><a href="${DOCS}${doc}" target="_blank" rel="noopener">${t("help.more")} ↗</a></div>${tabs}${{space:vSpace,files:vFiles,dupes:vDupes,compare:vCompare,search:vSearch}[an.tab]()}`;
+  const dpage=an.tab==="compare"?"copy-move-compare.md#compare-two-folders":"analyze.md"+({files:"#large-files-and-junk",dupes:"#duplicates",search:"#search-every-drive"}[an.tab]||"");
+  return `<div class="help hl0" style="font-size:13px;padding-top:4px"><span>${t("an.lead."+an.tab)}</span><a href="${doc(dpage)}" target="_blank" rel="noopener">${t("help.more")} ↗</a></div>${tabs}${{space:vSpace,files:vFiles,dupes:vDupes,compare:vCompare,search:vSearch}[an.tab]()}`;
 }
 function vSpace(){
   const D=an.data, path=an.path, all=path==="*", did=all?"*":path.split(":")[0], rel=all?"":path.split(":").slice(1).join(":"), parts=rel?rel.split("/"):[];
@@ -2723,11 +2837,24 @@ async function loadAnalyze(fresh){
 let wz=null, cat=null;
 const WZ_STEPS=["pick","about","signin","questions","finish","done"];
 const WZ_PICK=["drive","onedrive"]; // sign-in pages that can show the account chooser / take an e-mail hint
-const wzStepIdx=st=>({pick:0,about:1,signin:2,form:2,questions:3,finish:4,done:5})[st]??0;
+const wzStepIdx=st=>({pick:0,about:1,client:1,signin:2,form:2,questions:3,finish:4,done:5,clientdone:5})[st]??0;
+const OC_GUIDE="https://rclone.org/drive/#making-your-own-client-id";
+const OC_LINKS=["https://console.cloud.google.com/projectcreate","https://console.cloud.google.com/apis/library/drive.googleapis.com",
+  "https://console.cloud.google.com/auth/overview","https://console.cloud.google.com/apis/credentials",""];
+// own Google client ID: guided steps + two fields (optional in the add wizard, required on the Drives page)
+function wzClientBox(req){
+  const ext=`target="_blank" rel="noopener"`;
+  const inner=`<div class="meta" style="white-space:normal;margin:6px 0">${esc(t("oc.why"))}</div>
+    <ol>${OC_LINKS.map((u,i)=>`<li>${esc(t("oc.s"+(i+1)))}${u?` <a href="${u}" ${ext}>${t("oc.open")} ↗</a>`:""}</li>`).join("")}</ol>
+    <div class="meta" style="white-space:normal;margin-bottom:8px">${esc(t("oc.note"))} <a href="${OC_GUIDE}" ${ext}>${t("oc.guide")} ↗</a></div>
+    <label class="wzf">${t("oc.id")}<input class="inp" id="wz-cid" value="${esc(wz.cid)}" placeholder="123456789012-abc….apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+    <label class="wzf">${t("oc.secret")}<input class="inp" id="wz-csec" type="password" value="${esc(wz.csec)}" placeholder="GOCSPX-…" autocomplete="new-password" spellcheck="false"></label>`;
+  return req?`<div class="occ">${inner}</div>`:`<details class="occ" style="margin-top:10px" ${wz.cid||wz.csec?"open":""}><summary style="cursor:pointer;font-weight:600">${t("oc.summary")}</summary>${inner}</details>`}
+const wzClientOk=()=>!wz.cid&&!wz.csec?"":(!/^[\w\-.]+\.apps\.googleusercontent\.com$/.test(wz.cid)||!/^[\w\-.~]{6,}$/.test(wz.csec))?t("oc.bad"):"";
 const wzLogo=p=>`<span class="plogo" style="--pc:${esc(p?.color||"#8a94a6")}"><img src="/providers/${PROVS.includes(p?.type)?p.type:"rclone"}.svg" alt=""></span>`;
 async function openWizard(){
   if(!IS_LOCAL)return toast(t("dr.localOnly"));
-  wz={step:"pick",prov:null,auth:null,form:{},q:null,ans:"",email:"",pick:true,hist:[],failed:new Set(),remote:"",sub:"",name:"",mount:"",mountEdited:false,oo:false,err:null,busy:false,drive:null,otherOpts:null};
+  wz={step:"pick",prov:null,auth:null,form:{},q:null,ans:"",email:"",pick:true,hist:[],cid:"",csec:"",team:false,own:false,mode:"add",failed:new Set(),remote:"",sub:"",name:"",mount:"",mountEdited:false,oo:false,err:null,busy:false,drive:null,otherOpts:null};
   renderWz();$("wz").showModal();
   try{const r=await fetch("/api/wizard/catalogue");cat=await r.json();if(!r.ok)throw new Error(smsg(cat))}catch(e){cat={providers:[],remotes:[],backends:[],error:e.message}}
   renderWz();
@@ -2766,13 +2893,20 @@ function renderWz(){
   $("wz-steps").innerHTML=WZ_STEPS.map((x,i)=>`<i class="${i<=wzStepIdx(st)?"on":""}"></i>`).join("");
   let b="", f="";
   const back=to=>`<button class="btn" data-wzgo="${to}" ${wz.busy?"disabled":""}>${t("wz.back")}</button>`;
+  const cancel=`<button class="btn ghost" data-wz-close style="margin-right:auto">${t("btn.cancel")}</button>`;
   if(st==="pick"){
     b=`<p class="lead" style="margin:0 0 6px">${t("wz.pickLead")}</p>${help("addDrive","add-drive.md","help hl0")}${cat?.error?`<div class="wzerr">${esc(cat.error)}</div>`:""}
       ${!cat?`<div class="empty">${t("loading")}</div>`:`<div class="pgrid">${cat.providers.map(x=>`<button class="ptile" data-wzp="${esc(x.type)}" style="--pc:${esc(x.color)}">${wzLogo(x)}${esc(x.name)}</button>`).join("")}
         <button class="ptile" data-wzp="_other">${wzLogo(null)}${t("wz.other")}</button></div>
       ${cat.remotes?.length?`<h4 style="margin:16px 0 4px">${t("wz.existing")}</h4><div class="meta" style="white-space:normal;margin-bottom:6px">${t("wz.existingD")}</div>
         <div class="picklist">${cat.remotes.map(r=>`<button class="pickrow" data-wzr="${esc(r.name)}">${wzLogo({type:r.type,color:"#8a94a6"}).replace('class="plogo"','class="plogo" style="width:28px;height:28px"')}<span><b>${esc(r.name)}</b> <span class="meta">${esc(r.providerName)}</span></span></button>`).join("")}</div>`:""}`}`;
-    f=`<button class="btn" data-wz-close>${t("btn.cancel")}</button>`;
+    f=`${cancel}`;
+  }else if(st==="client"){ // Drives page: switch an existing Google Drive to the user's own client ID
+    b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(t("oc.title",{name:wz.target?.name||""}))}</b><div class="meta" style="white-space:normal">${esc(t("oc.lead"))}</div></div></div>${wzClientBox(true)}${wzErr()}`;
+    f=`${cancel}<button class="btn primary" data-wzclientgo ${wz.busy?"disabled":""}>${esc(t("wz.toSignin"))}</button>`;
+  }else if(st==="clientdone"){
+    b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(t("oc.doneT"))}</b><div class="meta" style="white-space:normal">${esc(t("oc.doneD",{name:wz.target?.name||""}))}</div></div></div>`;
+    f=`<button class="btn primary" data-wz-close>${t("btn.close")}</button>`;
   }else if(st==="about"){
     const sc=p.scope||"other";
     b=`<div class="wzbig">${wzLogo(p).replace("plogo","plogo")}<div><b style="font-size:16px">${esc(t("wz.connect",{provider:p.name}))}</b><div class="meta" style="white-space:normal">${esc(t("wz.how."+(oauth?"oauth":"form"),{provider:p.name}))}</div></div></div>
@@ -2780,8 +2914,9 @@ function renderWz(){
       ${WZ_PICK.includes(p.type)?`<div style="font-weight:600;margin-top:12px">${t("wz.account")}</div>
       <label class="wzf">${t("wz.email")}<input class="inp" id="wz-email" type="email" value="${esc(wz.email)}" placeholder="${esc(t("wz.emailPh"))}" autocomplete="email" spellcheck="false"><span class="meta" style="white-space:normal">${esc(t("wz.emailD",{provider:p.name}))}</span></label>
       <label class="choice"><input type="checkbox" id="wz-pick" ${wz.pick?"checked":""}><span>${t("wz.pick")}<small>${esc(t("wz.pickD",{provider:p.name}))}</small></span></label>`:""}
+      ${p.type==="drive"?`<label class="choice" style="margin-top:10px"><input type="checkbox" id="wz-team" ${wz.team?"checked":""}><span>${t("wz.team")}<small>${esc(t("wz.teamD"))}</small></span></label>${wzClientBox(false)}`:""}
       <div class="hint-box" style="margin:8px 0 0">${I.lock.replace("<svg",'<svg width="14" height="14" style="vertical-align:-2px"')} ${esc(t("wz.private"))}</div>`;
-    f=`${back("pick")}<button class="btn primary" data-wznext>${oauth?esc(t("wz.toSignin")):t("wz.continue")}</button>`;
+    f=`${cancel}${back("pick")}<button class="btn primary" data-wznext>${oauth?esc(t("wz.toSignin")):t("wz.continue")}</button>`;
   }else if(st==="signin"){
     const a=wz.auth||{};
     b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(t("wz.signinT",{provider:p.name}))}</b><div class="meta" style="white-space:normal">${esc(t("wz.signinD",{provider:p.name}))}</div></div></div>
@@ -2792,17 +2927,17 @@ function renderWz(){
         <button class="btn ghost" data-copy="${esc(a.url)}" style="font-size:12px">${I.copy}${t("wz.copyLink")}</button>
         ${a.remote?wzRemotePaste(a,p):""}</div>`
       :`<div class="empty">${t("wz.preparing")}</div>`}`;
-    f=`${back("about")}${wz.err&&WZ_PICK.includes(p.type)?`<button class="btn" data-wzswitch>${t("wz.switch")}</button>`:""}${wz.err?`<button class="btn primary" data-wzretry>${t("wz.retry")}</button>`:""}`;
+    f=`${cancel}${back(wz.mode==="client"?"client":"about")}${wz.err&&WZ_PICK.includes(p.type)?`<button class="btn" data-wzswitch>${t("wz.switch")}</button>`:""}${wz.err?`<button class="btn primary" data-wzretry>${t("wz.retry")}</button>`:""}`;
   }else if(st==="form"){
     const other=p.type==="_other";
     b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(t("wz.formT",{provider:p.name}))}</b><div class="meta" style="white-space:normal">${esc(t(other?"wz.otherD":"wz.formD"))}</div></div></div>
       ${other?`<label class="wzf">${t("wz.backend")}<select class="inp" id="wz-backend"><option value="">—</option>${(cat?.backends||[]).map(x=>`<option ${wz.otherType===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>${wzOtherFields()}`:(p.fields||[]).map(wzField).join("")}
       ${wzErr()}`;
-    f=`${back("about")}<button class="btn primary" data-wzcreate ${wz.busy||(other&&!wz.otherType)?"disabled":""}>${wz.busy?I.sync:""}${t("wz.continue")}</button>`;
+    f=`${cancel}${back("about")}<button class="btn primary" data-wzcreate ${wz.busy||(other&&!wz.otherType)?"disabled":""}>${wz.busy?I.sync:""}${t("wz.continue")}</button>`;
   }else if(st==="questions"){
     const q=wz.q, bad=!!(q.error||wz.err), canGo=!!q.option.name||!wz.hist.length, dis=wz.busy?"disabled":"";
     b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(t(bad?"wz.qErrT":"wz.qT"))}</b></div></div>${wzQuestion()}${wzErr()}`;
-    f=`<button class="btn" data-wz-close>${t("btn.cancel")}</button>${bad&&wz.hist.length?`<button class="btn" data-wzqback ${dis}>${t("wz.back")}</button><button class="btn" data-wzqretry ${dis}>${t("wz.retry")}</button>`:""}
+    f=`${cancel}<button class="btn" data-wzqback ${dis}>${t("wz.back")}</button>${bad&&wz.hist.length?`<button class="btn" data-wzqretry ${dis}>${t("wz.retry")}</button>`:""}
       ${bad&&oauth?`<button class="btn" data-wzswitch ${dis}>${t("wz.switch")}</button>`:""}${canGo&&!wz.err?`<button class="btn primary" data-wzanswer ${dis}>${wz.busy?I.sync:""}${t("wz.continue")}</button>`:""}`;
   }else if(st==="finish"){
     if(!wz.name)wz.name=p?.name||wz.remote;
@@ -2812,13 +2947,16 @@ function renderWz(){
       <label class="wzf">${t("wz.mount")}<input class="inp" id="wz-mount" value="${esc(wz.mount)}" spellcheck="false"><span class="meta" style="white-space:normal">${esc(t("wz.mountD"))}</span></label>
       ${p?.type==="s3"||wz.existing?`<label class="wzf">${t(p?.type==="s3"?"wz.f.bucket":"wz.sub")}<input class="inp" id="wz-sub" value="${esc(wz.sub)}" spellcheck="false" placeholder="${p?.type==="s3"?"my-bucket":t("wz.subPh")}"></label>`:""}
       <label class="choice" style="margin-top:12px"><input type="checkbox" id="wz-oo" ${wz.oo?"checked":""}><span>${t("dr.onlineOnly")}<small>${esc(t("wz.ooD"))}</small></span></label>${help("onlineOnly","offline.md#online-only-drives","help hl0")}${wzErr()}`;
-    f=`<button class="btn" data-wz-close>${t("btn.cancel")}</button><button class="btn primary" data-wzadd ${wz.busy?"disabled":""}>${I.plus}${t("btn.addDrive")}</button>`;
+    f=`${cancel}<button class="btn" data-wzqback ${wz.busy?"disabled":""}>${t("wz.back")}</button><button class="btn primary" data-wzadd ${wz.busy?"disabled":""}>${I.plus}${t("btn.addDrive")}</button>`;
   }else if(st==="done"){
-    const d=drv(wz.drive?.id)||{}, m=d.mode||"connecting";
-    const ok=m==="online", bad=m==="error"||m==="offline";
-    b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(ok?t("wz.doneT",{name:wz.drive?.name||""}):bad?t("wz.badT",{name:wz.drive?.name||""}):t("wz.mountingT",{name:wz.drive?.name||""}))}</b>
-      <div class="meta" style="white-space:normal">${esc(ok?t("wz.doneD",{path:wz.drive?.mount||""}):bad?(d.error||t("mode."+m)):t("wz.mountingD"))}</div></div></div>
-      ${ok?`<div class="hint-box" style="background:var(--ok-soft)">${I.check.replace("<svg",'<svg width="14" height="14" style="vertical-align:-2px;color:var(--ok)"')} ${esc(t("wz.doneHint"))}</div>`:bad?`<div class="wzerr"><b>${t("wz.err.mount.t")}</b>${esc(t("wz.err.mount"))}</div>`:`<div class="bar indet"><i></i></div><div class="meta" style="margin-top:6px">${esc(t("mode."+m))}</div>`}`;
+    const d=drv(wz.drive?.id)||{}, m=d.mode||"connecting", rl=rateLimited(d), nm={name:wz.drive?.name||""};
+    // a brand-new drive may meet a provider rate limit (Google's shared client ID): the service retries with
+    // backoff; the page waits up to 3 minutes before saying it keeps trying in the background
+    const ok=m==="online", bad=m==="error"||m==="offline", slow=!ok&&!bad&&Date.now()-(wz.doneAt||Date.now())>180000;
+    b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(ok?t("wz.doneT",nm):bad?t("wz.badT",nm):slow?t("wz.slowT",nm):rl?t("wz.rlT",nm):t("wz.mountingT",nm))}</b>
+      <div class="meta" style="white-space:normal">${ok?esc(t("wz.doneD",{path:wz.drive?.mount||""})):bad?(d.error?perrHtml(d.error,d.errorKind,d.providerName):esc(t("mode."+m))):slow?esc(t("wz.slowD")):rl?rateHtml(d):esc(t("wz.mountingD"))}</div></div></div>
+      ${ok?`<div class="hint-box" style="background:var(--ok-soft)">${I.check.replace("<svg",'<svg width="14" height="14" style="vertical-align:-2px;color:var(--ok)"')} ${esc(t("wz.doneHint"))}</div>`:bad?`<div class="wzerr"><b>${t("wz.err.mount.t")}</b>${esc(t("wz.err.mount"))}</div>`:`<div class="bar indet"><i></i></div><div class="meta" style="margin-top:6px">${esc(rl?t("conn.retryIn",{s:retryIn(d)}):t("mode."+m))}</div>`}
+      ${!ok&&(rl||slow||d.errorKind==="rateLimit")&&d.provider==="drive"&&!wz.own?`<div class="hint-box" style="margin-top:10px">${esc(t("oc.suggest"))} <button class="btn sm" data-ownclient="${esc(d.id)}">${t("oc.action")}</button></div>`:""}`;
     f=`${bad?`<a class="btn" href="#drives" data-wz-close>${t("nav.drives")}</a>`:""}${ok?`<a class="btn primary" href="${exHash(wz.drive.id+":")}" data-wz-close>${I.explorer}${t("drive.browse")}</a>`:""}<button class="btn ${ok?"":"primary"}" data-wz-close>${t("btn.close")}</button>`;
   }
   $("wz-b").innerHTML=b;$("wz-f").innerHTML=f;
@@ -2862,19 +3000,19 @@ async function wzForward(v){
   catch(e){wz.fwd={err:e.message,stale:/staleRedirect|notWaiting|signinExpired/.test(e.msg||"")};renderWz()}}
 async function wzStartAuth(){
   wz.err=null;wz.auth={state:"starting"};wz.fwd=null;wz.paste="";wz.step="signin";renderWz();
-  try{const j=await post("/api/wizard/auth",{type:wz.prov.type,email:wz.email.trim(),pick:wz.pick});wz.auth={id:j.id,state:"starting"};wzPoll()}catch(e){wz.err=wzErrOf(e);renderWz()}
+  try{const j=await post("/api/wizard/auth",{type:wz.prov.type,email:wz.email.trim(),pick:wz.pick,clientId:wz.cid,clientSecret:wz.csec});wz.own=!!wz.cid;wz.auth={id:j.id,state:"starting"};wzPoll()}catch(e){wz.err=wzErrOf(e);renderWz()}
 }
 async function wzPoll(){
   clearTimeout(window._wzp);if(!wz||wz.step!=="signin"||!wz.auth?.id)return;
   try{const a=await (await fetch("/api/wizard/auth?id="+encodeURIComponent(wz.auth.id))).json();if(!wz||wz.auth?.id!==a.id)return;
     const changed=a.state!==wz.auth.state||a.url!==wz.auth.url;wz.auth=a;
     if(a.state==="error"){wz.err={code:a.code||"failed",msg:a.error};return renderWz()}
-    if(a.state==="done"){renderWz();return wzCreate()}
+    if(a.state==="done"){renderWz();return wz.mode==="client"?wzReclient():wzCreate()}
     if(a.state==="canceled")return;
     if(changed)renderWz()}catch(e){}
   window._wzp=setTimeout(wzPoll,1500);
 }
-function wzNext(r){if(r.done){wz.remote=r.remote;wz.q=null;wz.hist=[];wz.step="finish"}else{wz.remote=r.remote;wz.q=r;wz.ans=null;wz.step="questions"}wz.err=null}
+function wzNext(r){if(r.done){wz.remote=r.remote;wz.q=null;wz.step="finish"}else{wz.remote=r.remote;wz.q=r;wz.ans=null;wz.step="questions"}wz.err=null}
 async function wzSubmit(q,v){wz.busy=true;wz.err=null;renderWz();
   try{wzNext(await post("/api/wizard/answer",{remote:wz.remote,state:q.state,result:v}))}
   catch(e){wz.err=wzErrOf(e);if(/bad request/.test(e.message))wz.hist=[]} // the remote is gone: only a new sign-in or Cancel helps
@@ -2886,11 +3024,35 @@ function wzSwitch(){ // start over with the account chooser; the half-made remot
 async function wzCreate(){
   const p=wz.prov;wz.busy=true;wz.err=null;renderWz();
   const params={...wz.form};if(p.type==="s3"&&params._path){wz.sub=params._path}
-  try{const r=await post("/api/wizard/create",{type:p.type==="_other"?wz.otherType:p.type,name:p.type==="_other"?wz.otherType:p.name,params,auth:wz.auth?.id||""});
+  try{const r=await post("/api/wizard/create",{type:p.type==="_other"?wz.otherType:p.type,name:p.type==="_other"?wz.otherType:p.name,params,auth:wz.auth?.id||"",teamDrive:p.type==="drive"&&wz.team});
     if(wz.auth)wz.auth.id="";wzNext(r)}
   catch(e){wz.err=wzErrOf(e)}
   wz.busy=false;renderWz();
 }
+async function wzReclient(){
+  wz.busy=true;wz.err=null;renderWz();
+  try{await post("/api/wizard/reclient",{remote:wz.target.remote,auth:wz.auth?.id||""});if(wz.auth)wz.auth.id="";wz.step="clientdone"}
+  catch(e){wz.err=wzErrOf(e)}
+  wz.busy=false;renderWz()}
+// Drives page / rate-limit hint: "Use my own client ID" for an existing Google Drive
+async function openOwnClient(id){
+  if(!IS_LOCAL)return toast(t("dr.localOnly"));
+  const d=drv(id);if(!d)return;
+  if(!cat){try{cat=await (await fetch("/api/wizard/catalogue")).json()}catch(e){cat={providers:[]}}}
+  const prov=(cat.providers||[]).find(x=>x.type==="drive")||{type:"drive",name:"Google Drive",auth:"oauth",color:d.color};
+  if(wz&&$("wz").open){clearTimeout(window._wzp)}
+  wz={step:"client",mode:"client",prov,target:{id:d.id,name:d.name,remote:d.remote},auth:null,form:{},q:null,ans:"",email:"",pick:true,hist:[],cid:"",csec:"",team:false,own:true,
+      failed:new Set(),remote:"",err:null,busy:false};
+  renderWz();if(!$("wz").open)$("wz").showModal()}
+// Back from a question (or the last step): the previous question again with its answer selected (rclone's
+// states are self-contained, so answering an earlier one again simply continues from there); before the first
+// question: the half-made connection is removed and the page returns to the sign-in / form step
+function wzBack(){
+  const h=wz.hist.pop();
+  if(h){if(wz.q?.error||wz.err)wz.failed.add(h.ans);wz.q={...h.q,error:"",errorCode:""};wz.ans=h.ans;wz.err=null;wz.step="questions";return renderWz()}
+  if(wz.existing){Object.assign(wz,{existing:false,remote:"",step:"pick",err:null});return renderWz()}
+  if(wz.remote)post("/api/wizard/cancel",{id:"",remote:wz.remote}).catch(()=>{});
+  Object.assign(wz,{remote:"",q:null,err:null,auth:null,step:wz.prov?.auth==="oauth"?"about":"form"});renderWz()}
 function closeWizard(){
   if(wz){clearTimeout(window._wzp);
     if(wz.auth?.id||(wz.remote&&!wz.existing&&wz.step!=="done"))post("/api/wizard/cancel",{id:wz.auth?.id||"",remote:wz.step!=="done"&&!wz.existing?wz.remote:""}).catch(()=>{});
@@ -2906,7 +3068,7 @@ function healthHtml(x){
   if(!bad&&x.mode==="online")return"";
   return `<details class="health" data-hid="${esc(x.id)}" ${healthOpen.has(x.id)||x.mode==="error"&&!healthOpen.has("-"+x.id)?"open":""}><summary>${esc(t("hl.title",{n:num(h.lastErrors.length)}))}</summary>
     <div class="kv" style="padding:6px 0 4px"><div>${t("hl.state")}</div><div>${esc(t("mode."+h.mode))}${h.since?" · "+esc(t("hl.since",{t:fullTime(h.since)})):""}</div>
-    ${h.error?`<div>${t("hl.reason")}</div><div style="color:var(--err)">${esc(h.error)}</div>`:""}</div>
+    ${h.error?`<div>${t("hl.reason")}</div><div style="color:var(--err)">${perrHtml(h.error,"",x.providerName)}</div>`:""}</div>
     ${h.lastErrors.length?`<div class="meta" style="margin:4px 0">${t("hl.last")}</div><ul class="loglist">${h.lastErrors.map(e=>`<li><span class="meta">${esc(e.when.slice(5,16))} · ${esc(e.source)}</span><code>${esc(e.message)}</code></li>`).join("")}</ul>`:`<div class="meta">${t("hl.noErrors")}</div>`}</details>`;
 }
 
@@ -2990,12 +3152,15 @@ document.addEventListener("click",async ev=>{
   if(D.wzgo){if(wz.step==="signin"&&wz.auth?.id){post("/api/wizard/cancel",{id:wz.auth.id}).catch(()=>{});wz.auth=null}
     wz.err=null;wz.step=D.wzgo;return renderWz()}
   if(D.wznext!==undefined){if(wz.email.trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(wz.email.trim()))return toast(t("wz.emailBad"));
+    if(wz.prov.type==="drive"&&wzClientOk())return toast(wzClientOk());
     if(wz.prov.auth==="oauth")return wzStartAuth();wz.step="form";return renderWz()}
   if(D.wzretry!==undefined)return wzStartAuth();
   if(D.wzfwd!==undefined)return wzForward($("wz-paste")?.value);
   if(D.wzclip!==undefined){try{const v=await navigator.clipboard.readText();if($("wz-paste"))$("wz-paste").value=v;return wzForward(v)}catch(e){wz.fwd={err:t("wz.clipDenied")};return renderWz()}}
   if(D.wzswitch!==undefined)return wzSwitch();
-  if(D.wzqback!==undefined){const h=wz.hist.pop();if(!h)return;if(wz.q?.error||wz.err)wz.failed.add(h.ans);wz.q={...h.q,error:"",errorCode:""};wz.ans=null;wz.err=null;return renderWz()}
+  if(D.wzqback!==undefined)return wzBack();
+  if(D.ownclient)return openOwnClient(D.ownclient);
+  if(D.wzclientgo!==undefined){if(!wz.cid||!wz.csec||wzClientOk())return toast(t("oc.bad"));return wzStartAuth()}
   if(D.wzqretry!==undefined){const h=wz.hist[wz.hist.length-1];if(h)return wzSubmit(h.q,h.ans);return}
   if(D.wzcreate!==undefined){const miss=(wz.prov.fields||[]).find(f=>f.required&&!(wz.form[f.name]??(f.kind.startsWith("select:")?"x":"")));
     if(miss)return toast(t("wz.required",{f:t("wz.f."+miss.label)}));return wzCreate()}
@@ -3004,7 +3169,7 @@ document.addEventListener("click",async ev=>{
     if(o.name)wz.hist.push({q:wz.q,ans:v});return wzSubmit(wz.q,v)}
   if(D.wzadd!==undefined){wz.busy=true;wz.err=null;renderWz();
     try{const j=await post("/api/drives/add",{remote:wz.remote+":"+(wz.sub||"").replace(/^\/+/,""),name:wz.name,mount:wz.mount,onlineOnly:wz.oo});
-      wz.drive=j.drive;wz.step="done";remotesData=null;tick()}catch(e){wz.err=wzErrOf(e)}
+      wz.drive=j.drive;wz.step="done";wz.doneAt=Date.now();remotesData=null;tick()}catch(e){wz.err=wzErrOf(e)}
     wz.busy=false;return renderWz()}
   if(D.goSettings!==undefined){$("dlg").close();location.hash="#settings";return}
   if(D.selmode!==undefined){selMode=!selMode;if(!selMode)sel.clear();return draw(true)}
@@ -3133,6 +3298,8 @@ document.addEventListener("input",ev=>{
   if(wz&&tg.name==="wzq")wz.ans=tg.value;
   if(wz&&id==="wz-ans")wz.ans=tg.value;
   if(wz&&id==="wz-email")wz.email=tg.value;
+  if(wz&&id==="wz-cid")wz.cid=tg.value.trim();
+  if(wz&&id==="wz-csec")wz.csec=tg.value.trim();
   if(wz&&id==="wz-name"){wz.name=tg.value;if(!wz.mountEdited){wz.mount=(cat?.mountBase||"~/DrivePinner")+"/"+tg.value.replace(/[\/:]/g,"-");$("wz-mount").value=wz.mount}}
   if(wz&&id==="wz-mount"){wz.mount=tg.value;wz.mountEdited=true}
   if(wz&&id==="wz-sub")wz.sub=tg.value;
@@ -3154,6 +3321,7 @@ document.addEventListener("change",async ev=>{
   if(wz&&tg.name==="wzq")wz.ans=tg.value;
   if(wz&&id==="wz-oo")wz.oo=tg.checked;
   if(wz&&id==="wz-pick")wz.pick=tg.checked;
+  if(wz&&id==="wz-team")wz.team=tg.checked;
   if(wz&&id==="wz-backend"){wz.otherType=tg.value;wz.otherOpts=null;wz.form={};renderWz();
     if(tg.value){try{const j=await (await fetch("/api/wizard/options?type="+encodeURIComponent(tg.value))).json();if(wz&&wz.otherType===tg.value){wz.otherOpts=j.options||[];
       for(const o of wz.otherOpts)if(o.default!==""&&o.default!=null)wz.form[o.name]??=o.default;renderWz()}}catch(e){}}}

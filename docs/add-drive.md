@@ -38,6 +38,27 @@ For Google Drive and OneDrive you can also choose **which account** to use:
 - **Use a different account** (on by default) makes the provider ask which account to use, instead of silently using
   the one your browser is already signed in to.
 
+Google Drive has two more options on this page:
+
+- **This is a Shared Drive (team drive)** — leave it off for *My Drive*. When it is on, you choose the Shared Drive
+  after signing in.
+- **Use my own Google client ID (recommended — avoids shared rate limits).** Without it, DrivePinner signs in through
+  rclone's shared Google client ID. Many people use it at the same time, so Google often slows it down
+  (*rate limit*), and rclone retires it during 2026. Your own client ID is free and takes about five minutes:
+  1. Open [Google Cloud Console](https://console.cloud.google.com/projectcreate) and create a project (any name).
+  2. **APIs & Services › Library**: enable the **Google Drive API**.
+  3. **OAuth consent screen**: choose **External**, fill in the app name and your e-mail, and add your own Google
+     account under **Test users** (or publish the app).
+  4. **Credentials › Create credentials › OAuth client ID**, application type **Desktop app**.
+  5. Paste the **Client ID** and **Client secret** into the two fields and continue.
+
+  At sign-in Google says *Google hasn't verified this app* — choose **Continue**, it is your own app. While the app
+  is in *Testing*, Google asks you to sign in again after 7 days; publishing it (*In production*) avoids that. More
+  detail: [rclone's guide](https://rclone.org/drive/#making-your-own-client-id).
+
+  A Google drive that is already added can switch later: **Drives › Use my own client ID** asks for the two values,
+  signs in again and reconnects the drive. Files, folders and offline copies stay as they are.
+
 ## 4. Sign in
 
 ![Sign in](img/add-drive-3-sign-in.png)
@@ -55,9 +76,10 @@ For key or password based services, a form appears instead:
 
 ## 5. Answer the provider's questions
 
-Some providers need a choice before they can connect — OneDrive asks which drive to use (personal, business or a
-SharePoint site), Google Drive asks about shared drives, iCloud asks for the two-factor code. DrivePinner shows each
-question as a simple form. OneDrive drives are listed by name and type (OneDrive Personal, OneDrive for Business,
+Most connections need no questions: DrivePinner answers the technical ones itself (Google Drive's shared client ID,
+advanced options, replacing a token it has just received). Some providers still need a real choice — a OneDrive work
+or school account chooses what to connect (its own OneDrive or a SharePoint site), a Shared Drive is picked from a
+list, iCloud asks for the two-factor code. DrivePinner shows each question as a simple form. OneDrive drives are listed by name and type (OneDrive Personal, OneDrive for Business,
 SharePoint library) with their owner; the account's own drive comes first and is preselected, and drives the account
 cannot open are not offered. Technical IDs are only under **Details**.
 
@@ -65,6 +87,9 @@ If a choice does not work (for example *This drive can't be opened* — the driv
 signed in with), the step offers **Back** (choose something else), **Try again**, **Sign in with a different account**
 and **Cancel**. The error text from the provider is under **Technical details**. Cancel removes the half-made
 connection.
+
+Every step has **Back** and **Continue**; **Cancel** is separate. **Back** on a question shows the previous question
+again with your answer selected; before the first question it returns to the sign-in or connection-details step.
 
 ![Question](img/add-drive-5-question.png)
 
@@ -91,4 +116,4 @@ Click **Add drive**. DrivePinner mounts it and shows the progress; big drives ca
 | *Choose another folder* | The folder is not empty or another drive uses it. |
 | *This drive can't be opened* | The drive does not belong to the signed-in account. Click **Back** and choose another drive, or **Sign in with a different account**. |
 | *No access with this account* | The account may not open what you chose. Choose something else or sign in with another account. |
-| Google Drive asks about *rclone's shared client_id* | Google is retiring rclone's shared app ID. Answering **Yes** works for now; for heavy use create your own client ID ([rclone guide](https://rclone.org/drive/#making-your-own-client-id)). |
+| *Almost there — waiting for Google* / *Google Drive is rate-limiting requests* | Google is slowing down rclone's shared client ID. Nothing to do: DrivePinner retries by itself (15 s, 30 s, 60 s … at most every 5 minutes) and the drive shows *Connecting* meanwhile. To avoid it for good, use your own client ID (step 3, or **Drives › Use my own client ID**). |

@@ -1,5 +1,5 @@
 # DrivePinner — Docker / Linux edition (linux/arm64, linux/amd64).
-#   docker buildx build --platform linux/arm64,linux/amd64 -f docker/Dockerfile -t fxerkan/drivepinner:0.9.1 .
+#   docker buildx build --platform linux/arm64,linux/amd64 -f docker/Dockerfile -t fxerkan/drivepinner:0.9.2 .
 # Runs as root: FUSE mounts that the host and other containers can see (:rshared, allow_other) need it,
 # together with /dev/fuse, CAP_SYS_ADMIN and an unconfined AppArmor profile (see docker/compose.yaml).
 # No configuration or credentials are part of the image: rclone.conf lives in the /config volume.

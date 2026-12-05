@@ -256,7 +256,8 @@ def remove_line(path, item):
 
 def log(msg):
     with open(LOG_APP, "a") as f:
-        f.write(time.strftime("%F %T ") + msg + "\n")
+        # one line per entry: provider errors carry multi-line JSON (Google's 403 details)
+        f.write(time.strftime("%F %T ") + re.sub(r"\s*\n\s*", " ", str(msg)).strip() + "\n")
 
 
 # ---------------------------------------------------------------- notifications / i18n (backend strings)
@@ -365,6 +366,8 @@ MSGS = {
     "signinExpired": ("sign-in expired: start again", "oturum açmanın süresi doldu: yeniden başlayın"),
     "noBrowserSignin": ("this provider does not use a browser sign-in", "bu sağlayıcı tarayıcıda oturum açma kullanmıyor"),
     "badEmail": ("invalid e-mail address", "geçersiz e-posta adresi"),
+    "badClientId": ("check the client ID (…apps.googleusercontent.com) and the client secret",
+                    "istemci kimliğini (…apps.googleusercontent.com) ve istemci gizli anahtarını kontrol edin"),
     "notSignedIn": ("not signed in yet", "henüz oturum açılmadı"),
     "signinUnfinished": ("Sign-in did not finish.", "Oturum açma tamamlanmadı."),
     "notWaiting": ("this sign-in is not waiting for the provider any more: start again",
@@ -385,6 +388,40 @@ MSGS = {
     "wrongPassword": ("the current password is wrong", "mevcut parola yanlış"),
     "setupOnMac": ("create the account in DrivePinner › Settings on this Mac first", "önce bu Mac'te DrivePinner › Ayarlar'da hesabı oluşturun"),
 }
+
+
+# Provider/rclone error text -> kind. The web UI shows one plain sentence per kind (perr.<kind>) and keeps the raw
+# text under "Technical details". "rateLimit" is transient: the service retries the cloud mount with backoff.
+_ERR_KINDS = (
+    ("storageFull", r"storagequotaexceeded|storage quota|insufficient ?storage|quota.?limit.?reached|not enough (free )?space|no space left"),
+    ("rateLimit", r"ratelimitexceeded|userratelimitexceeded|quota exceeded for quota metric|too many requests|\b429\b|"
+                  r"rate.?limit|throttl|requests per minute"),
+    ("auth", r"invalid_grant|invalid_client|unauthori[sz]ed_client|invalidauthenticationtoken|\b401\b|unauthori[sz]ed|"
+             r"token (has )?expired|couldn't fetch token|empty token|oauth2: "),
+    ("forbidden", r"\b403\b|accessdenied|access denied|forbidden|permission denied"),
+    ("network", r"no such host|dial tcp|i/o timeout|timeout|network is unreachable|connection refused|connection reset|"
+                r"tls handshake|no connection to"),
+)
+
+
+def error_kind(text):
+    """'' for no error; otherwise storageFull | rateLimit | auth | forbidden | network | other."""
+    t = str(text or "").lower()
+    if not t.strip():
+        return ""
+    for kind, rx in _ERR_KINDS:
+        if re.search(rx, t, re.I):
+            return kind
+    return "other"
+
+
+def transient(text):
+    return error_kind(text) == "rateLimit"
+
+
+def backoff(tries, first=15, cap=300):
+    """Seconds before retry number `tries` (1, 2, ...): 15, 30, 60, 120, 240, 300, 300..."""
+    return min(cap, first * 2 ** max(0, int(tries) - 1))
 
 
 def msg(key, **params):

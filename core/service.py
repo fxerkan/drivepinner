@@ -104,6 +104,7 @@ class DriveMount:
         self.since = time.time()
         self.offline_proc = None
         self.bad = self.good = 0
+        self.tries, self.retry_at = 0, 0.0   # transient provider errors (rate limits): retries with backoff
 
     # ---- cloud mount through RC
     def mount_online(self):
@@ -190,6 +191,7 @@ class DriveMount:
         was_offline = self.mode == "offline"
         self.stop_offline()
         if self.mount_online():
+            self.tries, self.retry_at = 0, 0.0
             if C.lines(C.PENDING):  # downloads interrupted by a restart or the network: wake the queue agent
                 with open(os.path.join(C.QUEUE, f"resume-{self.d['id']}.req"), "w") as f:
                     f.write("resume\n")
@@ -198,6 +200,16 @@ class DriveMount:
                          C.tr("Cloud mount restored; pending changes are uploading.",
                               "Bulut bağlantısı geri geldi; bekleyen değişiklikler yükleniyor."))
             return True
+        if C.transient(self.error):
+            # the provider is reachable but rate-limits us (e.g. Google's shared rclone client ID): not offline, not
+            # an error. Stay "connecting" and try the cloud mount again after 15 s, 30 s, 60 s ... at most 5 min.
+            self.tries += 1
+            wait = C.backoff(self.tries)
+            self.retry_at = time.time() + wait
+            self.set("connecting", self.error, retryAt=int(self.retry_at), tries=self.tries)
+            C.log(f"{self.d['id']}: provider is rate-limiting; retry {self.tries} in {wait}s")
+            return False
+        self.tries, self.retry_at = 0, 0.0
         self.mount_offline(self.error or C.msg("mountFailed"))
         return False
 
@@ -218,6 +230,10 @@ class DriveMount:
             if self.offline_proc and self.offline_proc.poll() is not None:
                 self.offline_proc = None
                 self.mount_offline(self.error)  # offline view died: bring it back
+            if self.retry_at:  # waiting out a provider rate limit
+                if time.time() >= self.retry_at and up:
+                    self.go_online()
+                return
             if self.good >= SWITCH_AFTER or (self.mode == "connecting" and up):
                 if not self.go_online():
                     self.good = 0  # wait for the next probes before trying the cloud again
@@ -280,6 +296,7 @@ class Service:
                 continue
             m.unmount_online()
             m.good = m.bad = 0
+            m.retry_at = 0.0
             m.go_online()
 
     def restore_serves(self):

@@ -46,9 +46,18 @@ CATALOGUE = [
                 ("pass", "password", "password", False), ("key_file", "keyFile", "text", False)]},
 ]
 BY_TYPE = {p["type"]: p for p in CATALOGUE}
-# questions rclone asks that the wizard answers itself
+# questions rclone asks that the wizard answers itself (rclone 1.76 option names; see tests/test_wizard.py)
 AUTO = {"config_refresh_token": "false",   # "token already configured - replace it?": we just signed in
-        "config_drive_ok": "true"}         # "Drive OK? Found drive root…": the drive was chosen one step earlier
+        "config_drive_ok": "true",         # "Drive OK? Found drive root…": the drive was chosen one step earlier
+        # Google Drive without own credentials: "rclone's shared client_id is being retired - continue anyway?"
+        # (its default No leads to client_id/client_secret questions). The page offers own credentials before
+        # sign-in instead; with them rclone does not ask this at all.
+        "config_shared_client_id": "true",
+        "client_id": "", "client_secret": "",   # only reachable through the question above: keep what was set
+        "service_account_file": "",
+        "config_advanced": "false", "config_fs_advanced": "false"}
+GOOGLE_ID_RE = re.compile(r"^[\w\-.]{1,200}\.apps\.googleusercontent\.com$")
+SECRET_RE = re.compile(r"^[\w\-.~]{6,200}$")
 # rclone's OneDrive "type of connection" choices, in plain words (business accounts still get the question)
 CONFIG_TYPE = {"onedrive": "My OneDrive (recommended)", "sharepoint": "My organisation's main SharePoint site",
                "url": "A SharePoint site by name or address", "search": "Search for a SharePoint site",
@@ -103,6 +112,7 @@ SESS, LOCK = {}, threading.Lock()
 CREATED = set()             # remotes made by the wizard in this process (only these may be discarded)
 RTYPE = {}                  # remote -> backend type (for friendly choices on later questions)
 TOKENS = {}                 # remote -> OAuth token while its questions are asked (memory only; friendly choices)
+TEAM = set()                # Google Drive remotes the user wants as a Shared Drive (the wizard asks rclone's question)
 
 
 def _session(sid):
@@ -126,23 +136,36 @@ def _classify(text):
     return "failed"
 
 
-def start_auth(btype, email="", pick=True, remote=False):
+def client_of(btype, client_id="", client_secret=""):
+    """Own OAuth app credentials (optional): (id, secret) or None. Google: a 'Desktop app' OAuth client."""
+    cid, sec = str(client_id or "").strip(), str(client_secret or "").strip()
+    if not cid and not sec:
+        return None
+    if not cid or not sec or not SECRET_RE.match(sec) or (btype == "drive" and not GOOGLE_ID_RE.match(cid)) \
+            or not re.fullmatch(r"[\w\-.]{6,250}", cid):
+        raise C.UserError("badClientId")
+    return cid, sec
+
+
+def start_auth(btype, email="", pick=True, remote=False, client_id="", client_secret=""):
     """Start `rclone authorize`. email: optional account hint; pick: ask the provider to show its account chooser
-    (Google/Microsoft), so a browser already signed in to another account (personal vs work) is not used silently."""
+    (Google/Microsoft), so a browser already signed in to another account (personal vs work) is not used silently.
+    client_id/client_secret: the user's own OAuth app (Google: avoids the shared client's rate limits)."""
     if btype not in BY_TYPE or BY_TYPE[btype]["auth"] != "oauth":
         raise C.UserError("noBrowserSignin")
     email = str(email or "").strip()
     if email and not EMAIL_RE.match(email):
         raise C.UserError("badEmail")
+    client = client_of(btype, client_id, client_secret)
     with LOCK:  # rclone's sign-in server always listens on 127.0.0.1:53682: one sign-in at a time
         for s in SESS.values():
             if s["state"] in ("starting", "waiting"):
                 _stop(s, "canceled")
     sid = secrets.token_urlsafe(12)
-    proc = subprocess.Popen([C.rclone_bin(), "authorize", btype, "--auth-no-open-browser"],
+    proc = subprocess.Popen([C.rclone_bin(), "authorize", btype, *(client or ()), "--auth-no-open-browser"],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     s = {"id": sid, "type": btype, "proc": proc, "state": "starting", "url": "", "token": None, "error": "",
-         "code": "", "at": time.time(), "email": email, "pick": bool(pick), "remote": bool(remote)}
+         "code": "", "at": time.time(), "email": email, "pick": bool(pick), "remote": bool(remote), "client": client}
     with LOCK:
         SESS[sid] = s
     threading.Thread(target=_pump, args=(s,), daemon=True).start()
@@ -313,6 +336,8 @@ def error_code(msg):
     t = str(msg or "").lower()
     if not t:
         return ""
+    if C.error_kind(t) in ("rateLimit", "storageFull"):
+        return C.error_kind(t)
     if "objecthandle is invalid" in t or "failed to query root for drive" in t or \
             ("drive" in t and re.search(r"\b400\b|bad request|itemnotfound|invalidrequest", t)):
         return "driveInvalid"
@@ -456,9 +481,11 @@ def _question(r, name):
                        "examples": [{"value": e.get("Value", ""), "help": e.get("Help", "")} for e in (o.get("Examples") or [])]}}
 
 
-def _auto_result(o, btype, token):
+def _auto_result(o, btype, token, team=False):
     """Answer for a question the wizard can decide itself, or None to ask the user."""
     n = o.get("Name")
+    if n == "config_change_team_drive":   # "Configure this as a Shared Drive?": only when the user asked for one
+        return "true" if team else "false"
     if n in AUTO:
         return AUTO[n]
     if n == "config_type" and btype == "onedrive" and token:
@@ -472,10 +499,10 @@ def _auto_result(o, btype, token):
 
 def _answer_auto(r, name, btype="", token=None):
     """Answer questions the wizard knows; returns rclone's next reply."""
-    for _ in range(10):
+    for _ in range(12):
         if not r.get("State"):
             return r
-        res = _auto_result(r.get("Option") or {}, btype, token)
+        res = _auto_result(r.get("Option") or {}, btype, token, name in TEAM)
         if res is None:
             return r
         r = C.rc("config/update", timeout=120, name=name, parameters={},
@@ -502,9 +529,13 @@ def create(body):
             raise C.UserError("notSignedIn")
         token = s["token"]
         params["token"] = token
+        if s.get("client"):  # signed in with the user's own OAuth app: the remote must use the same one
+            params["client_id"], params["client_secret"] = s["client"]
     name = remote_name(str(body.get("name", "")) or BY_TYPE.get(btype, {}).get("name", btype))
     CREATED.add(name)
     RTYPE[name] = btype
+    if body.get("teamDrive") and btype == "drive":
+        TEAM.add(name)
     if token:
         TOKENS[name] = token
     try:
@@ -551,8 +582,44 @@ def _reply(r, name, secret, btype=""):
     return {"done": True, "remote": name}
 
 
+def reclient(body):
+    """Drives page: switch an existing Google Drive remote to the user's own OAuth client. body: {remote, auth}
+    where auth is a finished sign-in made with that client (start_auth(..., client_id, client_secret)). Writes
+    client_id, client_secret and the new token to the remote; other settings (team drive, root folder) stay."""
+    name = str(body.get("remote", "")).split(":")[0]
+    s = _session(str(body.get("auth", "")))
+    if not s["token"] or not s.get("client"):
+        raise C.UserError("notSignedIn")
+    conf = C.rc("config/get", name=name) if name else {}
+    if conf.get("type") != s["type"]:
+        cancel(s["id"])
+        raise C.UserError("badRemote")
+    token = s["token"]
+    params = {"client_id": s["client"][0], "client_secret": s["client"][1], "token": token}
+    try:
+        r = C.rc("config/update", timeout=120, name=name, parameters=params, opt={"nonInteractive": True, "obscure": True})
+        team = bool(conf.get("team_drive"))
+        for _ in range(12):  # same questions as a new remote; a Shared Drive keeps its team_drive setting
+            if not r.get("State"):
+                break
+            o = r.get("Option") or {}
+            res = "false" if o.get("Name") == "config_change_team_drive" else _auto_result(o, s["type"], token, team)
+            if res is None:
+                break
+            r = C.rc("config/update", timeout=120, name=name, parameters={},
+                     opt={"nonInteractive": True, "obscure": True, "continue": True, "state": r["State"], "result": res})
+    except RuntimeError as e:
+        raise ValueError(_scrub(e, token)) from None
+    finally:
+        cancel(s["id"])
+    if r.get("Error"):
+        raise ValueError(_scrub(r["Error"], token))
+    return {"ok": True, "remote": name}
+
+
 def _delete_quiet(name):
     TOKENS.pop(name, None)
+    TEAM.discard(name)
     try:
         C.rc("config/delete", timeout=20, name=name)
     except Exception:

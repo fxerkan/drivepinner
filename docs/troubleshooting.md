@@ -27,6 +27,8 @@ from the logs, and a **Retry** button that remounts it.
 | What you see | Usually means | What to do |
 |---|---|---|
 | *Offline — showing downloaded files* | No connection to the provider | Wait: the cloud folder returns by itself when the connection is back. |
+| *Connecting — … is rate-limiting requests. Retrying in … s* | The provider limits requests for a while (Google: rclone's shared client ID, `403 rateLimitExceeded`) | Nothing: DrivePinner retries with growing pauses (at most 5 minutes) and the drive comes online by itself. For Google Drive, **Drives › Use my own client ID** avoids the shared limit ([how](add-drive.md#3-check-what-access-is-requested)). |
+| *Your … storage is full* | The provider's quota is used up | Free up space or upgrade the plan, then **Retry**. |
 | *token expired*, *invalid_grant* | The sign-in was revoked or expired | Remove the drive and add it again with **Add drive** (your files are not touched). |
 | *FUSE-T unavailable, using rclone NFS* | FUSE-T is not installed or not loaded | Install FUSE-T from fuse-t.org and restart DrivePinner. |
 | *file name is disallowed* | The provider refuses names like `desktop.ini` or `.DS_Store` | Rename or delete the file; it stays on this Mac until then. |
