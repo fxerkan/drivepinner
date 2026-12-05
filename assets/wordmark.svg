@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 56" role="img" aria-label="DrivePinner">
+  <style>
+    text{font:700 40px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.5px}
+    .d{fill:#4255e8}.p{fill:#161a23}.e{fill:#d0213f}
+    @media (prefers-color-scheme:dark){.d{fill:#93a2ff}.p{fill:#e9ecf2}.e{fill:#ff7a59}}
+  </style>
+  <text x="2" y="42"><tspan class="d">Drive</tspan><tspan class="p">Pinn</tspan><tspan class="e">er</tspan></text>
+</svg>

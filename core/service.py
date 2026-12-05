@@ -1,0 +1,362 @@
+"""DrivePinner service (launchd com.fxerkan.drivepinner.service, run through DrivePinner.app; in the Docker
+edition core/supervisor.py runs it).
+
+- Runs one rclone `gui` process (RC API + rclone web GUI). The RC password is generated on every start, kept in the
+  Keychain (Linux: a 0600 file in the config folder) and handed over in the environment, never on the command line (ps would show it).
+- Mounts every enabled drive through RC (FUSE-T, rclone nfsmount as fallback; Linux: kernel FUSE, allow_other).
+- Offline guarantee. rclone cannot create a cloud mount without network (it must look up the root folder), and while
+  the network is gone a read of an uncached file blocks for minutes. So the service probes each provider every few
+  seconds; when it is unreachable (or the cloud mount fails), the drive's folder is switched to a read-only mount of
+  rclone's own cache, filtered to files that are completely downloaded (offline_index). When the provider is
+  reachable again the cloud mount comes back and pending uploads (dirty cache files) continue.
+- Writes per-drive state to ~/.config/drivepinner/state.json for the web UI and the menu bar.
+"""
+import json, os, re, secrets, signal, socket, subprocess, sys, threading, time, urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C
+import offline_index
+import serves
+
+FUSE_T_LIB = "/usr/local/lib/libfuse-t.dylib"
+SWITCH_AFTER = 2          # consecutive probes before switching online <-> offline
+MASK = re.compile(r"pass=[^&\s]+")
+
+ENV = dict(os.environ)
+if os.path.exists(FUSE_T_LIB):
+    ENV["CGOFUSE_LIBFUSE_PATH"] = FUSE_T_LIB  # macFUSE may be installed too: make cgofuse load FUSE-T
+
+
+def vfs_opt(s):
+    return {"CacheMode": "full", "CacheMaxSize": f"{s['cacheMaxSizeGB']}G", "CacheMaxAge": f"{s['cacheMaxAgeHours']}h",
+            "WriteBack": f"{s['writeBackSeconds']}s", "DirCacheTime": "1000h", "PollInterval": f"{s['pollIntervalSeconds']}s",
+            "ChunkStreams": int(s["chunkStreams"]), "ReadChunkSize": f"{s['readChunkSizeMB']}M", "ReadAhead": f"{s['readAheadMB']}M",
+            # ponytail: one fixed mode, the mount ignores chmod. 0600 = what atomic writers (temp file + fchmod 0600,
+            # e.g. claude-obsidian) set and then verify; with rclone's default 0644 they fail with RESULT_DRIFT
+            # Linux: 0644 so other users and containers on the host can read the shared (:rshared) folders
+            "FilePerms": 0o600 if C.MAC else 0o644}
+
+
+def mount_opt(s, d):
+    if not C.MAC:  # Linux FUSE: AllowOther so the host and other containers can read the :rshared mount
+        return {"VolumeName": d["name"], "AllowOther": True, "AttrTimeout": f"{s['attrTimeoutSec']}s"}
+    o = {"VolumeName": d["name"], "NoAppleDouble": bool(s["fuseNoAppleDouble"]), "NoAppleXattr": bool(s["fuseNoAppleXattr"]),
+         "AttrTimeout": f"{s['attrTimeoutSec']}s"}
+    if s["fuseBackend"] == "smb":
+        o["ExtraOptions"] = ["backend=smb"]
+    return o
+
+
+# rclone mount types tried in order: FUSE-T (cmount) then NFS on the Mac, the kernel's FUSE on Linux
+MOUNT_TYPES = ("cmount", "nfsmount") if C.MAC else ("mount",)
+
+
+def reachable(d):
+    host = C.host_of(d)
+    if not host:
+        return True  # self-hosted backends (S3, WebDAV, SFTP): let the mount itself fail
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+    try:
+        if proxy:  # behind a proxy (also how the offline tests cut the network): ask the proxy to connect
+            u = urllib.parse.urlparse(proxy)
+            s = socket.create_connection((u.hostname, u.port or 8080), timeout=3)
+            s.sendall(f"CONNECT {host}:443 HTTP/1.1\r\nHost: {host}:443\r\n\r\n".encode())
+            s.settimeout(5)
+            ok = s.recv(64).split(b" ")[1:2] == [b"200"]
+            s.close()
+            return ok
+        socket.create_connection((host, 443), timeout=3).close()
+        return True
+    except (OSError, IndexError):
+        return False
+
+
+def is_mounted(path):
+    path = os.path.realpath(path)  # mount(8) prints /private/tmp for /tmp
+    if not C.MAC:
+        return any(mp == path for mp, *_ in C.linux_mounts())
+    out = subprocess.run(["mount"], capture_output=True, text=True).stdout
+    return any(f" on {path} (" in l or l.endswith(f" on {path}") for l in out.splitlines())
+
+
+UNMOUNT_CMDS = ((["umount", "-f"], ["diskutil", "unmount", "force"]) if C.MAC else
+                (["fusermount3", "-uz"], ["fusermount", "-uz"], ["umount", "-l"]))  # lazy: never blocks on a busy mount
+
+
+def force_unmount(path):
+    for cmd in UNMOUNT_CMDS:
+        if not is_mounted(path):
+            return
+        try:
+            subprocess.run(cmd + [path], capture_output=True, timeout=20)
+        except FileNotFoundError:
+            continue
+        except subprocess.TimeoutExpired:
+            C.log(f"{path}: {cmd[0]} timed out")
+
+
+class DriveMount:
+    def __init__(self, d):
+        self.d = d
+        self.path = C.mount_path(d)
+        self.mode = "connecting"      # online | offline | error | connecting
+        self.error = ""
+        self.since = time.time()
+        self.offline_proc = None
+        self.bad = self.good = 0
+
+    # ---- cloud mount through RC
+    def mount_online(self):
+        s = C.settings()
+        os.makedirs(self.path, exist_ok=True)
+        last = ""
+        for mtype in MOUNT_TYPES:
+            try:
+                # a big cache is scanned before the mount answers (225k objects: ~2 min), so wait long
+                C.rc("mount/mount", timeout=900, fs=self.d["remote"], mountPoint=self.path, mountType=mtype,
+                     vfsOpt=vfs_opt(s), mountOpt=mount_opt(s, self.d))
+                time.sleep(3)  # a FUSE mount can be accepted, then dropped seconds later
+                if is_mounted(self.path):
+                    self.set("online", "" if mtype != "nfsmount" else C.msg("fuseFallback"))
+                    C.log(f"{self.d['id']}: online ({mtype})")
+                    return True
+                last = f"{mtype}: mount disappeared"
+            except Exception as e:
+                last = f"{mtype}: {e}"
+            self.unmount_online()
+        self.error = last
+        C.log(f"{self.d['id']}: cloud mount failed: {last}")
+        return False
+
+    def unmount_online(self):
+        try:
+            C.rc("mount/unmount", timeout=15, mountPoint=self.path)
+        except Exception:
+            pass
+        force_unmount(self.path)
+        try:  # rclone may still hold the VFS after a forced unmount
+            C.rc("mount/unmount", timeout=10, mountPoint=self.path)
+        except Exception:
+            pass
+
+    # ---- offline mount of the local cache
+    def mount_offline(self, reason):
+        if not C.settings()["offlineFallback"]:
+            return self.set("error", reason)
+        cache = C.cache_dir(self.d)
+        os.makedirs(cache, exist_ok=True)
+        files_from = f"{C.CONF}/offline-{self.d['id']}.txt"
+        n = 0
+        with open(files_from, "w") as f:
+            for rel in offline_index.index(C.meta_dir(self.d)):
+                f.write(rel + "\n"); n += 1
+        os.makedirs(self.path, exist_ok=True)
+        log = open(C.LOG_RCLONE, "a")
+        self.offline_proc = subprocess.Popen(
+            [C.rclone_bin(), "mount", cache, self.path, "--read-only", "--files-from", files_from,
+             "--volname", f"{self.d['name']} (offline)", "--dir-cache-time", "1000h", "--log-level", "NOTICE",
+             *(["-o", "noappledouble", "-o", "noapplexattr"] if C.MAC else ["--allow-other"])],
+            env=ENV, stdout=log, stderr=log)
+        for _ in range(20):
+            time.sleep(0.5)
+            if is_mounted(self.path):
+                break
+        if not is_mounted(self.path):
+            self.stop_offline()
+            return self.set("error", C.msg("offlineViewFailed", reason=reason))
+        self.set("offline", reason, files=n)
+        C.log(f"{self.d['id']}: OFFLINE view with {n} cached files ({reason})")
+        C.notify(C.tr(f"{self.d['name']}: offline", f"{self.d['name']}: çevrimdışı"),
+                 C.tr(f"{n} downloaded files stay available (read-only) until the connection is back.",
+                      f"İndirilmiş {n} dosya bağlantı gelene kadar açılabilir (salt okunur)."), "error")
+
+    def stop_offline(self):
+        p, self.offline_proc = self.offline_proc, None
+        if p and p.poll() is None:
+            p.terminate()
+            try:
+                p.wait(10)
+            except subprocess.TimeoutExpired:
+                p.kill()
+        force_unmount(self.path)
+
+    # ---- state machine
+    def set(self, mode, error="", **extra):
+        if mode != self.mode:
+            self.since = time.time()
+        self.mode, self.error, self.extra = mode, error, extra
+
+    def go_online(self):
+        was_offline = self.mode == "offline"
+        self.stop_offline()
+        if self.mount_online():
+            if C.lines(C.PENDING):  # downloads interrupted by a restart or the network: wake the queue agent
+                with open(os.path.join(C.QUEUE, f"resume-{self.d['id']}.req"), "w") as f:
+                    f.write("resume\n")
+            if was_offline:
+                C.notify(C.tr(f"{self.d['name']}: back online", f"{self.d['name']}: tekrar çevrimiçi"),
+                         C.tr("Cloud mount restored; pending changes are uploading.",
+                              "Bulut bağlantısı geri geldi; bekleyen değişiklikler yükleniyor."))
+            return True
+        self.mount_offline(self.error or C.msg("mountFailed"))
+        return False
+
+    def go_offline(self, reason):
+        self.unmount_online()
+        self.mount_offline(reason)
+
+    def tick(self):
+        up = reachable(self.d)
+        self.good, self.bad = (self.good + 1, 0) if up else (0, self.bad + 1)
+        if self.mode == "online":
+            if self.bad >= SWITCH_AFTER:
+                self.go_offline(C.msg("noConnection", host=C.host_of(self.d)))
+            elif not is_mounted(self.path):
+                C.log(f"{self.d['id']}: cloud mount vanished, remounting")
+                self.go_online()
+        elif self.mode in ("offline", "error", "connecting"):
+            if self.offline_proc and self.offline_proc.poll() is not None:
+                self.offline_proc = None
+                self.mount_offline(self.error)  # offline view died: bring it back
+            if self.good >= SWITCH_AFTER or (self.mode == "connecting" and up):
+                if not self.go_online():
+                    self.good = 0  # wait for the next probes before trying the cloud again
+
+    def snapshot(self):
+        return {"mode": self.mode, "error": self.error, "since": int(self.since), "mount": self.path,
+                **getattr(self, "extra", {})}
+
+
+class Service:
+    def __init__(self):
+        self.mounts = {}
+        self.rclone = None
+        self.stopping = False
+        self.serves_at = 0
+
+    def start_rclone(self):
+        pw = secrets.token_hex(24)
+        C.set_rc_password(pw)
+        env = dict(ENV, RCLONE_RC_USER=C.RC_USER, RCLONE_RC_PASS=pw)
+        s = C.settings()
+        args = [C.rclone_bin(), "gui", "--no-open-browser", "--addr", C.GUI_ADDR, "--api-addr", C.RC_ADDR,
+                "--cache-dir", C.RCLONE_CACHE, "--log-level", "INFO",
+                # fail fast on dead connections (defaults: 1 min connect, 5 min idle, 10 retries)
+                "--contimeout", "10s", "--timeout", "2m", "--low-level-retries", "3",
+                "--transfers", str(s["transfers"])]
+        if s["transfersPaused"]:
+            args += ["--bwlimit", C.PAUSE_RATE]
+        elif s["bwLimit"]:
+            args += ["--bwlimit", s["bwLimit"]]
+        self.rclone = subprocess.Popen(args, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        threading.Thread(target=self.pump_log, daemon=True).start()
+        for _ in range(30):
+            try:
+                C.rc("core/version", timeout=2)
+                return
+            except Exception:
+                time.sleep(1)
+        raise SystemExit("rclone RC did not start")
+
+    def pump_log(self):
+        # rclone gui prints its login URL with the password: mask it before it reaches the log
+        with open(C.LOG_RCLONE, "a") as f:
+            for line in self.rclone.stderr:
+                f.write(MASK.sub("pass=***", line)); f.flush()
+
+    def remount_requests(self):
+        """Retry/Remount from the web UI: one drive id per line in REMOUNT (the web UI never talks to a mount)."""
+        ids = C.lines(C.REMOUNT)
+        if not ids:
+            return
+        C.write_lines(C.REMOUNT, [])
+        for did in ids:
+            m = self.mounts.get(did)
+            if not m:
+                continue
+            C.log(f"{did}: remount requested")
+            if not reachable(m.d):
+                m.set(m.mode, C.tr("remount: no connection to ", "yeniden bağlama: bağlantı yok: ") + C.host_of(m.d))
+                continue
+            m.unmount_online()
+            m.good = m.bad = 0
+            m.go_online()
+
+    def restore_serves(self):
+        """WebDAV shares: rclone forgets its servers on restart; bring them back (and follow drive/LAN changes)."""
+        if time.time() - self.serves_at < 20 or not os.path.exists(serves.FILE):
+            return
+        self.serves_at = time.time()
+        try:
+            serves.ensure()
+        except Exception as e:
+            C.log(f"webdav shares: {e}")
+
+    def write_state(self):
+        C.write_json(C.STATE_FILE, {k: m.snapshot() for k, m in self.mounts.items()} |
+                     {"_service": {"pid": os.getpid(), "at": int(time.time())}})
+
+    def sync_drives(self):
+        """Mount drives added in drives.json, unmount removed/disabled ones."""
+        wanted = {d["id"]: d for d in C.drives()}
+        for did in list(self.mounts):
+            if did not in wanted or wanted[did]["mount"] != self.mounts[did].d["mount"]:
+                m = self.mounts.pop(did)
+                m.stop_offline(); m.unmount_online()
+        for did, d in wanted.items():
+            if did not in self.mounts:
+                m = self.mounts[did] = DriveMount(d)
+                self.write_state()  # show "connecting" while a big cache is scanned
+                if reachable(d):
+                    m.go_online()
+                else:
+                    m.mount_offline(C.msg("noConnectionStart"))
+
+    def run(self):
+        signal.signal(signal.SIGTERM, lambda *_: self.stop())
+        signal.signal(signal.SIGINT, lambda *_: self.stop())
+        for d in C.drives():  # stale mounts of a previous run (crash, kill -9)
+            force_unmount(C.mount_path(d))
+        self.start_rclone()
+        self.sync_drives()
+        self.write_state()
+        drives_mtime = os.path.getmtime(C.DRIVES_FILE) if os.path.exists(C.DRIVES_FILE) else 0
+        while not self.stopping:
+            time.sleep(C.settings()["probeSeconds"])
+            if self.rclone.poll() is not None:
+                C.log("rclone exited; restarting service")
+                self.stop(code=1)
+            mt = os.path.getmtime(C.DRIVES_FILE) if os.path.exists(C.DRIVES_FILE) else 0
+            if mt != drives_mtime:
+                drives_mtime = mt
+                self.sync_drives()
+            try:
+                self.remount_requests()
+            except Exception as e:
+                C.log(f"remount error: {e}")
+            for m in list(self.mounts.values()):
+                try:
+                    m.tick()
+                except Exception as e:
+                    C.log(f"{m.d['id']}: tick error: {e}")
+            self.write_state()
+            self.restore_serves()
+
+    def stop(self, code=0):
+        if self.stopping:
+            return
+        self.stopping = True
+        for m in self.mounts.values():
+            m.stop_offline(); m.unmount_online()
+        if self.rclone and self.rclone.poll() is None:
+            self.rclone.terminate()
+            try:
+                self.rclone.wait(15)
+            except subprocess.TimeoutExpired:
+                self.rclone.kill()
+        C.write_json(C.STATE_FILE, {})
+        os._exit(code)
+
+
+if __name__ == "__main__":
+    Service().run()

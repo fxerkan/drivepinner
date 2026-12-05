@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1017" media="(prefers-color-scheme: dark)">
+<title>DrivePinner</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/logo.svg">
+<script>(function(){var th="__THEME__";try{th=JSON.parse(localStorage.getItem("dp.theme"))||th}catch(e){}
+if(th==="light"||th==="dark")document.documentElement.dataset.theme=th;})();</script>
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--surface2:#f6f7fb;--fg:#161a23;--muted:#555e6e;--faint:#7d8696;--line:#e3e7ef;
+  --accent:#4255e8;--accent-soft:#eceefe;--ok:#167a3a;--warn:#9a5600;--err:#c42b26;--err-soft:#fce9e7;--coral:#d0213f;
+  --shadow-lg:0 12px 32px rgba(20,24,60,.12);--on-accent:#fff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1017;--surface:#161a23;--surface2:#1c212c;--fg:#e9ecf2;--muted:#a3abb9;--faint:#7c8595;
+  --line:#2a303c;--accent:#93a2ff;--accent-soft:#1e2443;--ok:#7fd49a;--warn:#f5c862;--err:#ff8f86;--err-soft:#3a1c1a;--coral:#ff7a59;
+  --shadow-lg:0 12px 32px rgba(0,0,0,.5);--on-accent:#0d1017}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#0d1017;--surface:#161a23;--surface2:#1c212c;--fg:#e9ecf2;
+  --muted:#a3abb9;--faint:#7c8595;--line:#2a303c;--accent:#93a2ff;--accent-soft:#1e2443;--ok:#7fd49a;--warn:#f5c862;--err:#ff8f86;
+  --err-soft:#3a1c1a;--coral:#ff7a59;--shadow-lg:0 12px 32px rgba(0,0,0,.5);--on-accent:#0d1017}}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+button,input{font:inherit}
+.top{position:fixed;top:12px;right:12px;display:flex;gap:6px}
+@media (max-width:560px){.top{position:static;align-self:flex-end;margin:0 0 12px}body{justify-content:flex-start}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button,.ic{border:0;background:none;color:var(--muted);padding:6px 10px;min-height:36px;cursor:pointer;font-size:13px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.ic{border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:36px}
+.card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);padding:28px 24px 24px}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.brand img{width:44px;height:44px}
+.brand b{font-size:20px;font-weight:700;letter-spacing:-.015em;display:block;line-height:1.2}
+.brand small{color:var(--muted);font-size:12.5px}
+.wm .d{color:var(--accent)}.wm em{font-style:normal;color:var(--coral)}
+h1{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+label{display:grid;gap:6px;font-weight:560;font-size:13.5px;margin-bottom:14px}
+input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--fg);min-height:44px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{width:100%;border:0;border-radius:11px;background:var(--accent);color:var(--on-accent);font-weight:650;min-height:46px;cursor:pointer;margin-top:4px}
+.btn:disabled{opacity:.6;cursor:progress}
+.err{background:var(--err-soft);color:var(--err);border-radius:10px;padding:9px 12px;font-size:13.5px;margin-bottom:14px}
+.err:empty{display:none}
+.meter{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:2px}.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.hint{font-size:12.5px;color:var(--muted);font-weight:400}
+.foot{margin-top:18px;font-size:12px;color:var(--faint);text-align:center}
+.note{font-size:13px;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+</style>
+</head>
+<body>
+<div class="top"><button class="ic" id="theme" aria-label="Theme"></button><div class="seg" id="lang"></div></div>
+<main class="card" aria-labelledby="h">
+  <div class="brand"><img src="/logo.svg" alt=""><div><b class="wm"><span class="d">Drive</span>Pinn<em>er</em></b><small id="slogan"></small></div></div>
+  <h1 id="h"></h1><p class="lead" id="lead"></p>
+  <div class="err" id="err" role="alert" aria-live="assertive"></div>
+  <form id="f" novalidate></form>
+  <div class="foot">DrivePinner __VERSION__</div>
+</main>
+<script>
+const MODE="__MODE__", TOKEN="__TOKEN__", MINPW=__MINPW__;
+const L={en:{slogan:"Pin every drive, even offline.",setupH:"Create your DrivePinner account",
+  setupL:"This account protects DrivePinner on your network. You will sign in with it from any browser.",
+  loginH:"Sign in",loginL:"Sign in to manage your drives.",macH:"Sign in",macL:"No account yet. Create one in DrivePinner › Settings › Phone & LAN access on the Mac, or scan the QR code shown there.",
+  user:"Username",pw:"Password",pw2:"Repeat password",create:"Create account",signin:"Sign in",wait:"Please wait…",
+  pwHint:"At least {n} characters. A few unrelated words make a strong, memorable password.",
+  s0:"Too short",s1:"Weak",s2:"Fair",s3:"Good",s4:"Strong",mismatch:"The two passwords do not match",short:"The password needs at least {n} characters",
+  needUser:"Enter a username",net:"DrivePinner did not answer. Check the connection and try again.",theme:"Theme"},
+ tr:{slogan:"Her sürücü, çevrimdışı bile.",setupH:"DrivePinner hesabınızı oluşturun",
+  setupL:"Bu hesap ağınızdaki DrivePinner'ı korur. Her tarayıcıdan bununla oturum açarsınız.",
+  loginH:"Oturum açın",loginL:"Sürücülerinizi yönetmek için oturum açın.",macH:"Oturum açın",macL:"Henüz hesap yok. Mac'te DrivePinner › Ayarlar › Telefon ve yerel ağ erişimi bölümünde oluşturun ya da oradaki QR kodunu okutun.",
+  user:"Kullanıcı adı",pw:"Parola",pw2:"Parola (tekrar)",create:"Hesabı oluştur",signin:"Oturum aç",wait:"Lütfen bekleyin…",
+  pwHint:"En az {n} karakter. Birbiriyle ilgisiz birkaç kelime güçlü ve akılda kalan bir parola olur.",
+  s0:"Çok kısa",s1:"Zayıf",s2:"Orta",s3:"İyi",s4:"Güçlü",mismatch:"İki parola aynı değil",short:"Parola en az {n} karakter olmalı",
+  needUser:"Bir kullanıcı adı girin",net:"DrivePinner yanıt vermedi. Bağlantıyı kontrol edip tekrar deneyin.",theme:"Tema"}};
+const store={get(k,d){try{const v=localStorage.getItem("dp."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("dp."+k,JSON.stringify(v))}catch(e){}}};
+let LANG=store.get("loginLang",null)||"__LANG__";
+if(LANG==="auto"||!L[LANG])LANG=(navigator.language||"en").toLowerCase().startsWith("tr")?"tr":"en";
+const $=id=>document.getElementById(id), t=(k,v)=>(L[LANG][k]||L.en[k]).replace(/\{(\w+)\}/g,(m,n)=>v?.[n]??m);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function dark(){const th=document.documentElement.dataset.theme;return th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function strength(p){if(p.length<MINPW)return 0;let s=1;if(p.length>=12)s++;if(p.length>=16)s++;
+  if(/[a-z]/.test(p)&&/[A-Z]/.test(p)||/\d/.test(p)&&/[^\w]/.test(p)||/\s/.test(p.trim()))s++;if(/^(.)\1+$|^(password|parola|12345678|qwerty)/i.test(p))s=1;return Math.min(4,s)}
+function render(){
+  document.documentElement.lang=LANG;
+  $("slogan").textContent=t("slogan");
+  $("lang").innerHTML=["tr","en"].map(l=>`<button type="button" data-l="${l}" aria-pressed="${LANG===l}" aria-label="${l==="tr"?"Türkçe":"English"}">${l.toUpperCase()}</button>`).join("");
+  $("theme").innerHTML=dark()?MOON:SUN;$("theme").ariaLabel=$("theme").title=t("theme");
+  const m=MODE==="setup"?"setup":MODE==="mac"?"mac":"login";
+  $("h").textContent=t(m+"H");$("lead").textContent=t(m+"L");
+  const v=id=>esc($(id)?.value||"");
+  if(m==="mac"){$("f").innerHTML="";return}
+  $("f").innerHTML=`<label>${t("user")}<input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required value="${v("u")}"></label>
+    <label>${t("pw")}<input id="p" name="password" type="password" autocomplete="${m==="setup"?"new-password":"current-password"}" required value="${v("p")}">
+      ${m==="setup"?`<span class="meter" aria-hidden="true"><i id="mi"></i></span><span class="hint" id="ph" aria-live="polite">${t("pwHint",{n:MINPW})}</span>`:""}</label>
+    ${m==="setup"?`<label>${t("pw2")}<input id="p2" name="password2" type="password" autocomplete="new-password" required value="${v("p2")}"></label>`:""}
+    <button class="btn" id="go">${t(m==="setup"?"create":"signin")}</button>`;
+  meter();
+}
+function meter(){const p=$("p")?.value||"", mi=$("mi");if(!mi)return;const s=strength(p);
+  mi.style.width=p?[12,30,55,80,100][s]+"%":"0";mi.style.background=["var(--err)","var(--err)","var(--warn)","var(--ok)","var(--ok)"][s];
+  $("ph").textContent=p?t("s"+s)+" · "+t("pwHint",{n:MINPW}):t("pwHint",{n:MINPW})}
+document.addEventListener("input",e=>{if(e.target.id==="p")meter()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.l){LANG=b.dataset.l;store.set("loginLang",LANG);render()}
+  if(b.id==="theme"){const n=dark()?"light":"dark";document.documentElement.dataset.theme=n;store.set("theme",n);render()}});
+$("f").addEventListener("submit",async e=>{e.preventDefault();const err=$("err");err.textContent="";
+  const u=$("u").value.trim(), p=$("p").value, setup=MODE==="setup";
+  if(!u)return err.textContent=t("needUser"),$("u").focus();
+  if(setup&&p.length<MINPW)return err.textContent=t("short",{n:MINPW}),$("p").focus();
+  if(setup&&p!==$("p2").value)return err.textContent=t("mismatch"),$("p2").focus();
+  const go=$("go");go.disabled=true;go.textContent=t("wait");
+  try{const r=await fetch(setup?"/api/auth/setup":"/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json","X-DP-Token":TOKEN},
+      body:JSON.stringify(setup?{user:u,password:p,password2:$("p2").value}:{user:u,password:p})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){location.reload();return}
+    const SRV=__MSGS__;const m=j.msg&&SRV[j.msg];err.textContent=m?(m[LANG]||m.en).replace(/\{(\w+)\}/g,(x,n)=>j.params?.[n]??x):(j.error||t("net"));
+  }catch(x){err.textContent=t("net")}
+  go.disabled=false;go.textContent=t(setup?"create":"signin");if(!setup){$("p").value="";$("p").focus()}});
+render();(MODE!=="mac")&&$("u").focus();
+</script>
+</body>
+</html>

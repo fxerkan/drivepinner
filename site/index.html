@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en" data-version="0.9.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DrivePinner — Pin every drive, even offline</title>
+<meta name="description" content="Google Drive, OneDrive, Dropbox, Box, pCloud, iCloud Drive, S3, WebDAV and any rclone remote as plain folders on your Mac or Linux server, with real “available offline” pinning, a guaranteed offline view and no File Provider freezes. Free and open source.">
+<link rel="canonical" href="https://fxerkan.github.io/drivepinner/">
+<link rel="alternate" hreflang="en" href="https://fxerkan.github.io/drivepinner/?lang=en">
+<link rel="alternate" hreflang="tr" href="https://fxerkan.github.io/drivepinner/?lang=tr">
+<link rel="alternate" hreflang="x-default" href="https://fxerkan.github.io/drivepinner/">
+<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c18" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DrivePinner">
+<meta property="og:title" content="DrivePinner — Pin every drive, even offline">
+<meta property="og:description" content="Every cloud drive as a plain folder, with real offline pinning, a guaranteed offline view and no File Provider freezes. macOS + Docker/Linux. Free, MIT.">
+<meta property="og:url" content="https://fxerkan.github.io/drivepinner/">
+<meta property="og:image" content="https://fxerkan.github.io/drivepinner/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DrivePinner logo and slogan: Pin every drive, even offline.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DrivePinner — Pin every drive, even offline">
+<meta name="twitter:description" content="Every cloud drive as a plain folder, with real offline pinning and no File Provider freezes. macOS + Docker/Linux. Free, MIT.">
+<meta name="twitter:image" content="https://fxerkan.github.io/drivepinner/og.png">
+<script>
+/* theme + language before first paint (no flash) */
+(function(){try{var d=document.documentElement,t=localStorage.getItem('dp-theme');
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;
+var q=new URLSearchParams(location.search).get('lang'),l=(q==='tr'||q==='en')?q:localStorage.getItem('dp-lang');
+if(l!=='tr'&&l!=='en')l=/^tr\b/i.test(navigator.language||'')?'tr':'en';d.lang=l;}catch(e){}})();
+</script>
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "DrivePinner",
+  "alternateName": "Drive Pinner",
+  "description": "Mounts Google Drive, OneDrive, Dropbox, Box, pCloud, iCloud Drive, S3, WebDAV, SFTP and any rclone remote as folders, with real available-offline pinning and a guaranteed offline view. rclone + FUSE-T, no kernel extension, no File Provider.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS 13 or later; Linux (Docker, linux/amd64 and linux/arm64)",
+  "softwareVersion": "0.9.1",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "url": "https://fxerkan.github.io/drivepinner/",
+  "downloadUrl": "https://github.com/fxerkan/drivepinner",
+  "codeRepository": "https://github.com/fxerkan/drivepinner",
+  "image": "https://fxerkan.github.io/drivepinner/og.png",
+  "screenshot": "https://fxerkan.github.io/drivepinner/img/overview.webp",
+  "author": {"@type": "Person", "name": "fxerkan", "url": "https://github.com/fxerkan"},
+  "inLanguage": ["en", "tr"]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<!-- ============================================================ SVG sprite -->
+<svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#5b3df5"/></linearGradient>
+    <linearGradient id="g-pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#f43f5e"/></linearGradient>
+  </defs>
+  <symbol id="logo" viewBox="0 0 512 512"><rect x="24" y="24" width="464" height="464" rx="112" fill="url(#g-bg)"/><path fill="#fff" d="M150 352h214a74 74 0 0 0 10-147 106 106 0 0 0-203-24 84 84 0 0 0-21 171z"/><path fill="url(#g-pin)" d="M300 150a62 62 0 0 0-62 62c0 46 62 112 62 112s62-66 62-112a62 62 0 0 0-62-62z"/><circle cx="300" cy="211" r="22" fill="#fff"/></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-docker" viewBox="0 0 24 24"><path fill="currentColor" d="M13.98 11.08h2.12a.19.19 0 0 0 .19-.19V9.01a.19.19 0 0 0-.19-.19h-2.12a.19.19 0 0 0-.19.19v1.88c0 .1.09.19.19.19m-2.95-5.43h2.12a.19.19 0 0 0 .19-.19V3.58a.19.19 0 0 0-.19-.19h-2.12a.19.19 0 0 0-.19.19v1.88c0 .1.08.19.19.19m0 2.71h2.12a.19.19 0 0 0 .19-.18V6.29a.19.19 0 0 0-.19-.18h-2.12a.19.19 0 0 0-.19.18v1.89c0 .1.08.18.19.18m-2.93 0h2.12a.19.19 0 0 0 .19-.18V6.29a.18.18 0 0 0-.19-.18H8.1a.18.18 0 0 0-.18.18v1.89c0 .1.08.18.18.18m-2.96 0h2.11a.19.19 0 0 0 .19-.18V6.29a.18.18 0 0 0-.19-.18H5.14a.19.19 0 0 0-.19.18v1.89c0 .1.09.18.19.18m5.89 2.72h2.12a.19.19 0 0 0 .19-.19V9.01a.19.19 0 0 0-.19-.19h-2.12a.19.19 0 0 0-.19.19v1.88c0 .1.08.19.19.19m-2.93 0h2.12a.19.19 0 0 0 .19-.19V9.01a.19.19 0 0 0-.19-.19H8.1a.18.18 0 0 0-.18.19v1.88c0 .1.08.19.18.19m-2.96 0h2.11a.19.19 0 0 0 .19-.19V9.01a.19.19 0 0 0-.19-.19H5.14a.19.19 0 0 0-.19.19v1.88c0 .1.09.19.19.19m-2.92 0h2.12a.19.19 0 0 0 .18-.19V9.01a.19.19 0 0 0-.18-.19H2.22a.19.19 0 0 0-.19.19v1.88c0 .1.08.19.19.19m21.54-1.19c-.06-.05-.67-.51-1.95-.51-.34 0-.68.03-1.01.09-.25-1.7-1.65-2.53-1.71-2.56l-.34-.2-.23.33c-.28.44-.49.92-.61 1.43-.23.97-.09 1.88.4 2.66-.59.33-1.55.41-1.74.42H.75a.75.75 0 0 0-.75.75c-.01 1.4.22 2.79.69 4.11.54 1.43 1.35 2.48 2.4 3.12 1.18.72 3.1 1.13 5.27 1.13.98 0 1.96-.09 2.93-.27a12.25 12.25 0 0 0 3.82-1.39c.98-.57 1.87-1.29 2.62-2.15 1.26-1.42 2.01-3.01 2.56-4.42h.22c1.37 0 2.22-.55 2.69-1.01.31-.3.55-.66.71-1.06l.1-.29z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6.5 6.5l11 11m0-11-11 11"/></symbol>
+  <symbol id="i-tilde" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M5 13.5c2-3 4-3 7-1.5s5 1.5 7-1.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6m0-6L11 13M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></g></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M7 18h10.5a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.6 8.5 4.75 4.75 0 0 0 7 18z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21s6-6 6-11a6 6 0 0 0-12 0c0 5 6 11 6 11z"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6l-7-3z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 2v5m6-5v5M6 7h12v4a6 6 0 0 1-12 0V7zm6 10v5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
+  <symbol id="i-finder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 3c-1.5 4-1.8 8-1 11h2.5M8 9v1.5m8-1.5v1.5M8 16c2.3 1.5 5.7 1.5 8 0"/></g></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5z"/></g></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14.3-4.9L4 8m0-4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16m0 4v-4h-4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6m-7.6 6 7.6 3.6"/></g></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/></g></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m5 0h5"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path stroke-linecap="round" d="M10.5 18.5h3"/></g></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path stroke-linecap="round" d="M7 7.5h.01M7 16.5h.01"/></g></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.2" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6c.6 0 1.2.25 1.6.7L12 6h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 2.5h7l5 5v12a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z" opacity=".9"/><path fill="#fff" opacity=".55" d="M13.5 2.5v5h5z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+</svg>
+
+<!-- ============================================================ header -->
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#hero" aria-label="DrivePinner — home">
+      <svg class="brand-logo" aria-hidden="true"><use href="#logo"/></svg>
+      <span class="wordmark" aria-hidden="true"><b class="wm-d">Drive</b><b class="wm-p">Pinn</b><b class="wm-e">er</b></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main" data-i18n-attr="aria-label:navLabel">
+      <a href="#problem" data-i18n="nProblem">Why</a>
+      <a href="#how" data-i18n="nHow">How it works</a>
+      <a href="#features" data-i18n="nFeatures">Features</a>
+      <a href="#install" data-i18n="nInstall">Install</a>
+      <a href="#guides" data-i18n="nGuides">Guides</a>
+      <a href="#compare" data-i18n="nCompare">Compare</a>
+      <a href="#faq" data-i18n="nFaq">FAQ</a>
+    </nav>
+    <div class="top-tools">
+      <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:langLabel">
+        <button type="button" data-lang="tr" lang="tr" aria-label="Türkçe">TR</button>
+        <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch to dark theme" data-i18n-attr="aria-label:themeToDark">
+        <svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <a class="icon-btn gh-top" href="https://github.com/fxerkan/drivepinner" aria-label="DrivePinner on GitHub"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg></a>
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-i18n-attr="aria-label:menu">
+        <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================================================ hero -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">Free &amp; open source · macOS + Docker/Linux</span><span class="ver-wrap"> · <a href="https://github.com/fxerkan/drivepinner/releases" class="ver">v<span data-version>0.9.1</span></a></span></p>
+      <h1 id="hero-title" class="hero-title">
+        <span class="wordmark big"><b class="wm-d">Drive</b><b class="wm-p">Pinn</b><b class="wm-e">er</b></span>
+        <span class="slogan" data-i18n="slogan">Pin every drive, even offline.</span>
+      </h1>
+      <p class="lede" data-i18n-html="lede">Google Drive, OneDrive, Dropbox, iCloud Drive and any <a href="https://rclone.org">rclone</a> remote as plain folders — with real “available offline” pinning, a guaranteed offline view, and no File Provider freezes.</p>
+      <div class="cta">
+        <a class="btn primary" href="#install"><span data-i18n="ctaStart">Get started</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn" href="https://github.com/fxerkan/drivepinner"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        <a class="btn" href="https://hub.docker.com/r/fxerkan/drivepinner"><svg class="ic" aria-hidden="true"><use href="#i-docker"/></svg>Docker Hub</a>
+      </div>
+      <ul class="providers" aria-label="Supported services" data-i18n-attr="aria-label:providersLabel">
+        <li>Google Drive</li><li>OneDrive</li><li>Dropbox</li><li>Box</li><li>pCloud</li><li>iCloud Drive</li><li>S3</li><li>WebDAV</li><li>SFTP</li><li data-i18n="provMore">+50 rclone backends</li>
+      </ul>
+    </div>
+
+    <div class="hero-mock" aria-label="DrivePinner screenshots" data-i18n-attr="aria-label:mockLabel" role="group">
+      <div class="browser">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="url">127.0.0.1:5590</span></div>
+        <img class="shot-light" src="img/overview-sm.webp" srcset="img/overview-sm.webp 720w, img/overview.webp 1440w" sizes="(min-width: 1000px) 640px, 92vw" width="1440" height="900" alt="DrivePinner overview: two drives online, everything up to date, offline items listed" data-i18n-attr="alt:altOverview" fetchpriority="high">
+        <img class="shot-dark" src="img/overview-dark-collapsed-sm.webp" srcset="img/overview-dark-collapsed-sm.webp 720w, img/overview-dark-collapsed.webp 1440w" sizes="(min-width: 1000px) 640px, 92vw" width="1440" height="900" alt="DrivePinner overview in the dark theme with the sidebar collapsed" data-i18n-attr="alt:altOverviewDark" loading="lazy">
+      </div>
+      <div class="phone">
+        <img src="img/phone-overview-sm.webp" width="390" height="844" alt="DrivePinner on a phone over the local network" data-i18n-attr="alt:altPhone" loading="lazy">
+      </div>
+      <div class="ctx" aria-hidden="true">
+        <div class="ctx-title">Thesis.docx</div>
+        <div class="ctx-item on"><svg class="ic"><use href="#i-pin"/></svg><span data-i18n="ctxPin">Make available offline</span></div>
+        <div class="ctx-item"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="ctxOpen">Open in Google Drive</span></div>
+        <div class="ctx-item"><svg class="ic"><use href="#i-share"/></svg><span data-i18n="ctxLink">Copy link</span></div>
+      </div>
+      <div class="chip-offline" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg><span data-i18n="chipOffline">Offline · 5 / 5 files ready</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ problem -->
+<section class="sec" id="problem" aria-labelledby="problem-title">
+  <div class="wrap">
+    <p class="kicker"><span>01</span><span data-i18n="k1">The problem</span></p>
+    <h2 id="problem-title" data-i18n="problemTitle">Your cloud drive should not freeze your Mac.</h2>
+    <p class="sub" data-i18n-html="problemSub">Since the cloud clients moved to Apple’s File Provider framework, many Macs with big drives see <code>fileproviderd</code> at 100% CPU, a frozen Finder and Open/Save dialogs that hang. It is not just you — it is all over the forums.</p>
+    <div class="problem-grid">
+      <div class="freeze" aria-hidden="true">
+        <div class="freeze-win">
+          <div class="freeze-bar"><i></i><i></i><i></i><span>Finder</span></div>
+          <div class="freeze-body">
+            <div class="beach"></div>
+            <div class="freeze-txt">
+              <b>fileproviderd</b>
+              <span class="cpu"><span>CPU</span><span class="cpu-bar"><i></i></span><span>100%</span></span>
+              <em data-i18n="notResponding">Finder (Not Responding)</em>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="reports">
+        <li><a href="https://learn.microsoft.com/en-us/answers/questions/5873033/onedrive-hangs-macos-tahoe-26-4-1"><span class="src">Microsoft Q&amp;A · 2026</span><span data-i18n="r1">OneDrive hangs Finder on macOS Tahoe 26.4.1</span></a></li>
+        <li><a href="https://techcommunity.microsoft.com/blog/onedriveblog/making-mac-onedrive-faster-and-more-reliable/4516506"><span class="src">OneDrive blog · 2026</span><span data-i18n="r2">Microsoft is rebuilding its Mac File Provider sync</span></a></li>
+        <li><a href="https://developer.apple.com/forums/thread/806709"><span class="src">Apple Developer Forums · macOS 26.1</span><span data-i18n="r3">File Provider v3 regression: Open/Save panels lag</span></a></li>
+        <li><a href="https://discussions.apple.com/thread/254632512"><span class="src">Apple Community</span><span data-i18n="r4">fileproviderd 100% CPU, Finder not responding</span></a></li>
+        <li><a href="https://discussions.apple.com/thread/255768145"><span class="src">Apple Community</span><span data-i18n="r5">Google Drive high CPU</span></a></li>
+        <li><a href="https://www.dropboxforum.com/discussions/101001016/slow-app-startup-on-macos-after-updating-dropbox-to-file-provider/757070"><span class="src">Dropbox Forum</span><span data-i18n="r6">Finder freezes after Dropbox moved to File Provider</span></a></li>
+        <li><a href="https://zettel.org/the-week-i-spent-fixing-my-macbooks-post-tahoe-performance-issues/"><span class="src">Zettel · Tahoe</span><span data-i18n="r7">A leftover Google Drive File Provider extension slows the Mac</span></a></li>
+      </ul>
+    </div>
+    <p class="note" data-i18n-html="rcloneAsk">And plain rclone users have asked for pinning for years: <a href="https://forum.rclone.org/t/vfs-cache-granularity-windows-always-available-offline/17691">“always available offline”</a>, <a href="https://forum.rclone.org/t/pinned-persistent-cache/25520">pinned persistent cache</a>, <a href="https://forum.rclone.org/t/always-keep-some-files-local-when-mounted/44420">keep some files local</a>, <a href="https://forum.rclone.org/t/enable-to-mount-remotes-offline-in-case-a-vfs-cache-exists/29821">mount offline from the cache</a>. DrivePinner adds exactly that.</p>
+  </div>
+</section>
+
+<!-- ============================================================ how -->
+<section class="sec alt" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <p class="kicker"><span>02</span><span data-i18n="k2">How it works</span></p>
+    <h2 id="how-title" data-i18n="howTitle">Plain folders, served in user space.</h2>
+    <p class="sub" data-i18n-html="howSub">DrivePinner runs one <a href="https://rclone.org">rclone</a> server and mounts every drive through <a href="https://www.fuse-t.org">FUSE-T</a> — no kernel extension, no File Provider, no Spotlight indexing load. Requests are served in parallel, so a slow download does not stall Finder.</p>
+
+    <ol class="flow" aria-label="Data path" data-i18n-attr="aria-label:flowLabel">
+      <li class="node n-cloud">
+        <span class="node-ic"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg></span>
+        <b data-i18n="fCloud">Your clouds</b>
+        <small>Google Drive · OneDrive · Dropbox · Box · pCloud · iCloud · S3 · WebDAV · SFTP</small>
+      </li>
+      <li class="node n-rclone">
+        <span class="node-ic"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg></span>
+        <b>rclone</b>
+        <small data-i18n="fRclone">one RC server · VFS cache (full) · pins kept warm daily</small>
+      </li>
+      <li class="node n-fuse">
+        <span class="node-ic"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span>
+        <b>FUSE-T</b>
+        <small data-i18n="fFuse">user-space mount · no kext · parallel requests</small>
+      </li>
+      <li class="node n-finder">
+        <span class="node-ic"><svg class="ic" aria-hidden="true"><use href="#i-finder"/></svg></span>
+        <b>Finder</b>
+        <small data-i18n-html="fFinder"><code>~/DrivePinner/&lt;drive&gt;</code> · badges · right-click menu</small>
+      </li>
+    </ol>
+    <div class="offline-branch">
+      <div class="ob-line" aria-hidden="true"></div>
+      <p data-i18n-html="fOffline"><b>No network?</b> A connectivity probe per provider swaps the mount to a <b>read-only view of the files that are completely downloaded</b> within about 10 seconds — and back when the provider answers again. Partly downloaded files are never shown as empty files.</p>
+    </div>
+
+    <!-- offline demo -->
+    <div class="demo" id="demo">
+      <div class="demo-head">
+        <div>
+          <h3 data-i18n="demoTitle">Try it: pull the plug.</h3>
+          <p data-i18n="demoSub">Turn the network off and watch the drive switch to its offline view. (Sped up — in real life it takes about 10 seconds.)</p>
+        </div>
+        <button type="button" class="switch" id="netSwitch" role="switch" aria-checked="true">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"><svg class="ic"><use href="#i-wifi"/></svg></span></span>
+          <span class="switch-label"><span data-i18n="network">Network</span>: <b id="netState" data-i18n="on">on</b></span>
+        </button>
+      </div>
+      <div class="finder" id="finder" data-state="online">
+        <div class="finder-bar" aria-hidden="true"><i></i><i></i><i></i>
+          <span class="finder-path"><svg class="ic"><use href="#logo"/></svg>DrivePinner › Google Drive</span>
+          <span class="finder-status" id="finderStatus"><span class="led"></span><span id="finderStatusTxt" data-i18n="stOnline">Online</span></span>
+        </div>
+        <div class="finder-banner" id="finderBanner" aria-hidden="true"><svg class="ic"><use href="#i-shield"/></svg><span id="bannerTxt" data-i18n="stOfflineBanner">Offline — showing downloaded files (read-only)</span></div>
+        <ul class="files">
+          <li class="f pinned"><svg class="ic fi folder"><use href="#i-folder"/></svg><span class="fn" data-i18n="fileProjects">Projects</span><span class="fb ok" title="Available offline"><svg class="ic"><use href="#i-check"/></svg></span><span class="fs">1.2 GB</span></li>
+          <li class="f pinned"><svg class="ic fi pdf"><use href="#i-file"/></svg><span class="fn" data-i18n="fileInvoices">Invoices 2026.pdf</span><span class="fb ok"><svg class="ic"><use href="#i-check"/></svg></span><span class="fs">2.4 MB</span></li>
+          <li class="f pinned edited"><svg class="ic fi doc"><use href="#i-file"/></svg><span class="fn" data-i18n="fileThesis">Thesis.docx</span><span class="fb ok"><svg class="ic"><use href="#i-check"/></svg></span><span class="fs"><span class="up" id="upTag"><svg class="ic"><use href="#i-up"/></svg><span id="upTxt" data-i18n="upPending">edited · waits for upload</span></span></span></li>
+          <li class="f cloud"><svg class="ic fi folder"><use href="#i-folder"/></svg><span class="fn" data-i18n="filePhotos">Photos</span><span class="fb cl"><svg class="ic"><use href="#i-cloud"/></svg></span><span class="fs">84 GB</span></li>
+          <li class="f cloud partial"><svg class="ic fi zip"><use href="#i-file"/></svg><span class="fn" data-i18n="fileDataset">Dataset.zip</span><span class="fb cl"><svg class="ic"><use href="#i-cloud"/></svg></span><span class="fs"><span class="pbar"><i></i></span>40%</span></li>
+          <li class="f cloud"><svg class="ic fi mov"><use href="#i-file"/></svg><span class="fn" data-i18n="fileVideo">Holiday.mov</span><span class="fb cl"><svg class="ic"><use href="#i-cloud"/></svg></span><span class="fs">3.1 GB</span></li>
+        </ul>
+        <div class="legend" aria-hidden="true"><span><span class="fb ok"><svg class="ic"><use href="#i-check"/></svg></span><span data-i18n="lgPinned">available offline</span></span><span><span class="fb cl"><svg class="ic"><use href="#i-cloud"/></svg></span><span data-i18n="lgCloud">in the cloud only</span></span></div>
+      </div>
+      <p class="demo-live" id="demoLive" aria-live="polite" data-i18n="demoReady">Network is on: every file in the drive is listed; pinned files are already on this Mac.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ features -->
+<section class="sec" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <p class="kicker"><span>03</span><span data-i18n="k3">Features</span></p>
+    <h2 id="features-title" data-i18n="featTitle">Everything rclone can reach, finally comfortable.</h2>
+    <p class="sub" data-i18n="featSub">One app, one folder, every drive — plus the tools you wished your cloud client had.</p>
+    <div class="bento">
+      <article class="card c-pin span2">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></span>
+        <h3 data-i18n="ft1">Pin anything offline</h3>
+        <p data-i18n-html="ft1d">Right-click in Finder, click in the web UI or run <code>drivepinner pin &lt;path&gt;</code>. DrivePinner downloads every file, shows progress and missing files, and re-checks pins every night so they are never evicted.</p>
+        <img src="img/offline-sm.webp" width="720" height="450" alt="Offline page: two folders, every file ready" data-i18n-attr="alt:altOffline" loading="lazy" class="card-shot">
+      </article>
+      <article class="card c-guard">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <h3 data-i18n="ft2">Offline guarantee</h3>
+        <p data-i18n-html="ft2d">No network at boot or mid-session? The drive switches to a read-only view of completely downloaded files in ~10 s, and back automatically. Edits made just before the drop upload after reconnect. Covered by <code>tests/offline_e2e.sh</code>.</p>
+      </article>
+      <article class="card c-fast">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+        <h3 data-i18n="ft3">No File Provider freezes</h3>
+        <p data-i18n="ft3d">rclone + FUSE-T instead of Apple’s File Provider: no kernel extension, parallel requests, no Spotlight indexing load. Falls back to rclone NFS if FUSE-T is missing.</p>
+      </article>
+      <article class="card c-wizard span2">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span>
+        <h3 data-i18n="ft4">Add a drive without Terminal</h3>
+        <p data-i18n="ft4d">Pick the service, sign in on its own website, answer a question or two, choose a folder. Google Drive, OneDrive (personal, business, SharePoint), Dropbox, Box, pCloud, iCloud Drive with two-factor, S3, WebDAV, SFTP — or any of rclone’s 50+ services. Existing rclone remotes work too.</p>
+        <img src="img/add-drive-1-provider-sm.webp" width="720" height="450" alt="Add drive wizard: pick a service" data-i18n-attr="alt:altWizard" loading="lazy" class="card-shot">
+      </article>
+      <article class="card c-web">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span>
+        <h3 data-i18n="ft5">A web UI that works on your phone</h3>
+        <p data-i18n="ft5d">Overview, explorer with thumbnails and folder sizes, offline list, live transfers, statistics, issues in plain language. Turkish and English, light and dark, optional LAN access with a secret link and QR code.</p>
+      </article>
+      <article class="card c-finder">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-finder"/></svg></span>
+        <h3 data-i18n="ft6">Finder menu, badges, menu bar</h3>
+        <p data-i18n="ft6d">Make available offline, open in the provider’s website, copy link, refresh — right in Finder. Provider and offline badges show what is local; the menu bar icon shows status.</p>
+      </article>
+      <article class="card c-analyze">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span>
+        <h3 data-i18n="ft7">Analyze</h3>
+        <p data-i18n="ft7d">Treemap and sunburst per drive or across all drives, large files, junk, duplicates across clouds, folder compare and a search over every drive.</p>
+        <img src="img/analyze-sunburst-sm.webp" width="720" height="450" alt="Analyze: sunburst chart of a drive" data-i18n-attr="alt:altSunburst" loading="lazy" class="card-shot">
+      </article>
+      <article class="card c-copy">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></span>
+        <h3 data-i18n="ft8">Cloud-to-cloud copy &amp; move</h3>
+        <p data-i18n="ft8d">Copy or move between drives — even between different clouds. The work happens through rclone; nothing is downloaded to your Mac first.</p>
+      </article>
+      <article class="card c-sync">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg></span>
+        <h3 data-i18n="ft9">Sync jobs</h3>
+        <p data-i18n="ft9d">Copy, mirror or two-way sync, hourly, daily or weekly, with a dry-run preview, history and a delete limit that stops a run before it changes anything.</p>
+      </article>
+      <article class="card c-lock">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span>
+        <h3 data-i18n="ft10">Encrypted folders</h3>
+        <p data-i18n="ft10d">rclone crypt: files are encrypted before upload; the cloud only sees scrambled names and contents.</p>
+      </article>
+      <article class="card c-share">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></span>
+        <h3 data-i18n="ft11">WebDAV shares</h3>
+        <p data-i18n="ft11d">Serve a drive folder to Finder, the Files app or other devices on your network, with its own password.</p>
+      </article>
+      <article class="card c-bw">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg></span>
+        <h3 data-i18n="ft12">Bandwidth limit &amp; pause</h3>
+        <p data-i18n="ft12d">Cap the speed on a metered connection or pause all transfers until you resume.</p>
+      </article>
+      <article class="card c-cli">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-term"/></svg></span>
+        <h3 data-i18n="ft13">CLI &amp; local API</h3>
+        <p data-i18n-html="ft13d"><code>drivepinner pin | unpin | status | list | add-drive …</code> — scriptable, unlike vendor clients.</p>
+      </article>
+      <article class="card c-docker span2">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-server"/></svg></span>
+        <h3 data-i18n="ft14">Docker, Linux, NAS, CasaOS</h3>
+        <p data-i18n="ft14d">The same pinning, offline guarantee, web UI, add-drive wizard and sync jobs in a container: every drive becomes a folder on the host. Images for linux/arm64 (Raspberry Pi 4/5) and linux/amd64; the compose file doubles as a CasaOS app.</p>
+      </article>
+      <article class="card c-only">
+        <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg></span>
+        <h3 data-i18n="ft15">Online-only drives</h3>
+        <p data-i18n="ft15d">Mark a big work drive online-only and DrivePinner never keeps offline copies of it.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ gallery -->
+<section class="sec alt" id="screens" aria-labelledby="screens-title">
+  <div class="wrap">
+    <p class="kicker"><span>04</span><span data-i18n="k4">Screenshots</span></p>
+    <h2 id="screens-title" data-i18n="galTitle">Take the tour.</h2>
+    <p class="sub" data-i18n="galSub">Real screenshots of DrivePinner’s web UI (demo data). Click to enlarge; use the arrow keys to browse.</p>
+    <ul class="gallery" id="gallery">
+      <li><button type="button" data-full="img/overview.webp"><img src="img/overview-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g1">Overview: every drive at a glance</span></button></li>
+      <li><button type="button" data-full="img/explorer-folder.webp"><img src="img/explorer-folder-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g2">Explorer: browse without downloading</span></button></li>
+      <li><button type="button" data-full="img/offline.webp"><img src="img/offline-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g3">Offline items and their progress</span></button></li>
+      <li><button type="button" data-full="img/activity.webp"><img src="img/activity-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g4">Activity: transfers, queue, speed limit</span></button></li>
+      <li><button type="button" data-full="img/add-drive-3-sign-in.webp"><img src="img/add-drive-3-sign-in-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g5">Add drive: sign in on the provider’s site</span></button></li>
+      <li><button type="button" data-full="img/add-drive-6-folder.webp"><img src="img/add-drive-6-folder-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g6">Add drive: name and folder</span></button></li>
+      <li><button type="button" data-full="img/analyze-all-drives.webp"><img src="img/analyze-all-drives-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g7">Analyze: all drives side by side</span></button></li>
+      <li><button type="button" data-full="img/analyze-large-junk.webp"><img src="img/analyze-large-junk-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g8">Large files and junk</span></button></li>
+      <li><button type="button" data-full="img/analyze-duplicates.webp"><img src="img/analyze-duplicates-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g9">Duplicates across clouds</span></button></li>
+      <li><button type="button" data-full="img/analyze-search.webp"><img src="img/analyze-search-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g10">Search every drive</span></button></li>
+      <li><button type="button" data-full="img/copy-move-destination.webp"><img src="img/copy-move-destination-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g11">Cloud-to-cloud copy and move</span></button></li>
+      <li><button type="button" data-full="img/compare-result.webp"><img src="img/compare-result-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g12">Compare two folders</span></button></li>
+      <li><button type="button" data-full="img/sync-jobs.webp"><img src="img/sync-jobs-sm.webp" width="578" height="502" loading="lazy" alt=""><span data-i18n="g13">Sync jobs with preview and history</span></button></li>
+      <li><button type="button" data-full="img/drives.webp"><img src="img/drives-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g14">Drives: health and retry</span></button></li>
+      <li><button type="button" data-full="img/webdav-shares.webp"><img src="img/webdav-shares-sm.webp" width="578" height="310" loading="lazy" alt=""><span data-i18n="g15">WebDAV shares</span></button></li>
+      <li><button type="button" data-full="img/encrypted-folder.webp"><img src="img/encrypted-folder-sm.webp" width="578" height="165" loading="lazy" alt=""><span data-i18n="g16">Encrypted folder</span></button></li>
+      <li><button type="button" data-full="img/lan-settings.webp"><img src="img/lan-settings-sm.webp" width="578" height="203" loading="lazy" alt=""><span data-i18n="g17">Phone &amp; LAN access with QR code</span></button></li>
+      <li><button type="button" data-full="img/issues.webp"><img src="img/issues-sm.webp" width="720" height="450" loading="lazy" alt=""><span data-i18n="g18">Issues in plain language</span></button></li>
+      <li class="tall"><button type="button" data-full="img/phone-explorer.webp"><img src="img/phone-explorer-sm.webp" width="390" height="844" loading="lazy" alt=""><span data-i18n="g19">Explorer on a phone</span></button></li>
+    </ul>
+  </div>
+</section>
+
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot" data-i18n-attr="aria-label:lbLabel">
+  <figure>
+    <img id="lbImg" src="img/overview-sm.webp" alt="" width="1440" height="900">
+    <figcaption><span id="lbCap"></span> <span class="lb-count" id="lbCount"></span></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="Previous" data-i18n-attr="aria-label:prev"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Next" data-i18n-attr="aria-label:next"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="Close" data-i18n-attr="aria-label:close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+</dialog>
+
+<!-- ============================================================ install -->
+<section class="sec" id="install" aria-labelledby="install-title">
+  <div class="wrap">
+    <p class="kicker"><span>05</span><span data-i18n="k5">Install</span></p>
+    <h2 id="install-title" data-i18n="instTitle">From zero to your first pinned folder.</h2>
+    <p class="sub" data-i18n="instSub">Pick your platform. The Mac app lives in the menu bar; the Docker edition runs on any Linux server, NAS or Raspberry Pi.</p>
+
+    <div class="tabs">
+      <div class="tablist" role="tablist" aria-label="Platform" data-i18n-attr="aria-label:platform">
+        <button type="button" role="tab" id="tab-mac" aria-controls="panel-mac" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-finder"/></svg>macOS</button>
+        <button type="button" role="tab" id="tab-docker" aria-controls="panel-docker" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-docker"/></svg>Docker / Linux</button>
+        <button type="button" role="tab" id="tab-casa" aria-controls="panel-casa" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-server"/></svg>CasaOS</button>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" tabindex="0">
+        <ol class="steps">
+          <li>
+            <h3 data-i18n="m1">Install FUSE-T</h3>
+            <p data-i18n-html="m1d">DrivePinner mounts drives through <a href="https://www.fuse-t.org">FUSE-T</a> — a user-space FUSE for macOS, no kernel extension. Install it from fuse-t.org. Requires macOS 13 or later and Python 3.</p>
+          </li>
+          <li>
+            <h3 data-i18n="m2">Install the official rclone</h3>
+            <p data-i18n-html="m2d">Use the binary from <a href="https://rclone.org/downloads/">rclone.org</a> — Homebrew’s build has no mount support. rclone’s own install script does it:</p>
+            <div class="code"><pre><code>sudo -v ; curl https://rclone.org/install.sh | sudo bash</code></pre><button type="button" class="copy" aria-label="Copy command" data-i18n-attr="aria-label:copyCmd"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copy</span></button></div>
+          </li>
+          <li>
+            <h3 data-i18n="m3">Install DrivePinner</h3>
+            <p data-i18n="m3d">The installer builds the app and sets up its background agents.</p>
+            <div class="code"><pre><code>git clone https://github.com/fxerkan/drivepinner &amp;&amp; cd drivepinner
+./install.sh</code></pre><button type="button" class="copy" aria-label="Copy command" data-i18n-attr="aria-label:copyCmd"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copy</span></button></div>
+          </li>
+          <li>
+            <h3 data-i18n="m4">Add your first drive</h3>
+            <p data-i18n-html="m4d">Click the DrivePinner icon in the menu bar › <b>Open DrivePinner</b> (or open <code>http://127.0.0.1:5590</code>), then <b>Add drive</b>: pick the service, sign in on its website, choose a folder. No Terminal needed.</p>
+            <div class="mini-shots">
+              <img src="img/add-drive-1-provider-sm.webp" width="720" height="450" loading="lazy" alt="Step: pick a service" data-i18n-attr="alt:altStep1">
+              <img src="img/add-drive-3-sign-in-sm.webp" width="720" height="450" loading="lazy" alt="Step: sign in on the provider’s website" data-i18n-attr="alt:altStep3">
+              <img src="img/add-drive-7-ready-sm.webp" width="720" height="450" loading="lazy" alt="Step: the drive is ready" data-i18n-attr="alt:altStep7">
+            </div>
+          </li>
+          <li>
+            <h3 data-i18n="m5">Pin a folder</h3>
+            <p data-i18n-html="m5d">In Finder, right-click a folder in <code>~/DrivePinner</code> › <b>Make available offline</b> — or use <b>Make offline</b> in Explorer. A green tick badge appears once every file is local.</p>
+          </li>
+        </ol>
+        <p class="aside" data-i18n-html="macAside"><code>./install.sh --uninstall</code> removes the app and agents; your cache, config and cloud data stay. Problems? See <a href="https://github.com/fxerkan/drivepinner/blob/main/docs/troubleshooting.md">Troubleshooting</a>.</p>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-docker" aria-labelledby="tab-docker" tabindex="0" hidden>
+        <ol class="steps">
+          <li>
+            <h3 data-i18n="d1">Get the compose file</h3>
+            <p data-i18n-html="d1d">Images for <code>linux/arm64</code> and <code>linux/amd64</code> are on <a href="https://hub.docker.com/r/fxerkan/drivepinner">Docker Hub</a>. The container needs <code>/dev/fuse</code> and <code>SYS_ADMIN</code> for the mounts; only the web UI port is published.</p>
+            <div class="code"><pre><code>services:
+  drivepinner:
+    image: fxerkan/drivepinner:latest
+    container_name: drivepinner
+    restart: unless-stopped
+    stop_grace_period: 60s            # drives are unmounted on stop
+    devices: [/dev/fuse]
+    cap_add: [SYS_ADMIN]
+    security_opt: [apparmor:unconfined]
+    ports: ["5590:5590"]              # web UI only
+    environment:
+      TZ: Europe/Istanbul
+      # DRIVEPINNER_USER: admin           # optional: create the web UI account up front
+      # DRIVEPINNER_PASSWORD: change-me   #   (otherwise the first visit asks you to create it)
+    volumes:
+      - ./config:/config              # rclone.conf + DrivePinner settings
+      - ./cache:/cache                # the offline copies
+      - type: bind                    # every drive as a folder on the host
+        source: /srv/drivepinner
+        target: /drives
+        bind: { propagation: rshared, create_host_path: true }</code></pre><button type="button" class="copy" aria-label="Copy compose file" data-i18n-attr="aria-label:copyCompose"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copy</span></button></div>
+          </li>
+          <li>
+            <h3 data-i18n="d2">Start it</h3>
+            <div class="code"><pre><code>docker compose up -d</code></pre><button type="button" class="copy" aria-label="Copy command" data-i18n-attr="aria-label:copyCmd"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copy</span></button></div>
+          </li>
+          <li>
+            <h3 data-i18n="d3">Open the web UI and create your account</h3>
+            <p data-i18n-html="d3d">Open <code>http://&lt;host&gt;:5590</code>. The first visit shows <b>Create your DrivePinner account</b>: choose a user name and a password (at least 8 characters). From then on every browser signs in with it.</p>
+          </li>
+          <li>
+            <h3 data-i18n="d4">Add a drive from any browser</h3>
+            <p data-i18n-html="d4d">Click <b>Add drive</b> and sign in. Because the server is not the computer you sign in on, the provider finally sends your browser to <code>http://127.0.0.1:53682/…</code> (or <code>localhost:53682</code>) and that page fails to load — that is expected. Copy the address of the failed page and paste it into the wizard; DrivePinner finishes the sign-in inside the container.</p>
+          </li>
+          <li>
+            <h3 data-i18n="d5">Use your drives</h3>
+            <p data-i18n-html="d5d">Every drive appears as a folder under the bound host directory (<code>/srv/drivepinner/&lt;drive&gt;</code> here). Pin folders in Explorer; when the provider is unreachable, the folder switches to its offline view just like on the Mac.</p>
+          </li>
+        </ol>
+        <p class="aside" data-i18n-html="dockerAside">Differences from the Mac version, security notes and the offline test: <a href="https://github.com/fxerkan/drivepinner/blob/main/docs/docker.md">docs/docker.md</a>.</p>
+      </div>
+
+      <div class="tabpanel" role="tabpanel" id="panel-casa" aria-labelledby="tab-casa" tabindex="0" hidden>
+        <ol class="steps">
+          <li>
+            <h3 data-i18n="c1">Import the app</h3>
+            <p data-i18n-html="c1d">The official <a href="https://github.com/fxerkan/drivepinner/blob/main/docker/compose.yaml">docker/compose.yaml</a> carries CasaOS metadata. Paste it into <b>CasaOS › App Store › Custom Install › Import</b>, or copy it to the apps folder and start it:</p>
+            <div class="code"><pre><code>sudo mkdir -p /var/lib/casaos/apps/drivepinner
+sudo curl -o /var/lib/casaos/apps/drivepinner/docker-compose.yml \
+  https://raw.githubusercontent.com/fxerkan/drivepinner/main/docker/compose.yaml
+sudo docker compose -p drivepinner -f /var/lib/casaos/apps/drivepinner/docker-compose.yml up -d</code></pre><button type="button" class="copy" aria-label="Copy command" data-i18n-attr="aria-label:copyCmd"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy">Copy</span></button></div>
+          </li>
+          <li>
+            <h3 data-i18n="c2">Open it from the dashboard</h3>
+            <p data-i18n="c2d">DrivePinner shows up on the CasaOS dashboard with its icon (port 5590). The first visit creates your user name and password.</p>
+          </li>
+          <li>
+            <h3 data-i18n="c3">Add drives and pin</h3>
+            <p data-i18n-html="c3d">Sign in to a provider as in the Docker steps (paste the failed <code>127.0.0.1:53682</code> address). Drives appear in <code>/DATA/DrivePinner</code>; data lives in <code>/DATA/AppData/drivepinner/{config,cache}</code>.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ guides -->
+<section class="sec alt" id="guides" aria-labelledby="guides-title">
+  <div class="wrap">
+    <p class="kicker"><span>06</span><span data-i18n="k6">Guides</span></p>
+    <h2 id="guides-title" data-i18n="guidesTitle">Step-by-step guides.</h2>
+    <p class="sub" data-i18n="guidesSub">Every feature has an illustrated guide in the repository.</p>
+    <ul class="guides">
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/getting-started.md"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><b data-i18n="gu1">Getting started</b><span data-i18n="gu1d">The web page, sidebar, themes, language, bandwidth and pause.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/add-drive.md"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg><b data-i18n="gu2">Add a drive</b><span data-i18n="gu2d">Every provider, sign-in, OneDrive and SharePoint choices, common errors.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/offline.md"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><b data-i18n="gu3">Pin folders offline</b><span data-i18n="gu3d">Make available offline, missing files, what happens without internet.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/offline.md#badges-in-finder"><svg class="ic" aria-hidden="true"><use href="#i-finder"/></svg><b data-i18n="gu4">Finder menu and badges</b><span data-i18n="gu4d">Right-click actions, provider and offline badges.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/analyze.md"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><b data-i18n="gu5">Analyze</b><span data-i18n="gu5d">Treemap, sunburst, large files, junk, duplicates, search.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/copy-move-compare.md#sync-jobs"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg><b data-i18n="gu6">Copy, move, compare &amp; sync jobs</b><span data-i18n="gu6d">Cloud-to-cloud transfers and scheduled copy, mirror or two-way sync.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/encrypted-folders.md"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><b data-i18n="gu7">Encrypted folders</b><span data-i18n="gu7d">Encrypt files on your machine before they reach the cloud.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/mobile-lan.md"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b data-i18n="gu8">Phone and LAN access</b><span data-i18n="gu8d">Open DrivePinner from your phone on the same Wi-Fi.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/mobile-lan.md#webdav-shares"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><b data-i18n="gu9">WebDAV shares</b><span data-i18n="gu9d">Share a drive folder with Finder, Files and other devices.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/docker.md"><svg class="ic" aria-hidden="true"><use href="#i-server"/></svg><b data-i18n="gu10">Docker / Linux / CasaOS</b><span data-i18n="gu10d">Run DrivePinner on a server, NAS or Raspberry Pi.</span></a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/troubleshooting.md"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><b data-i18n="gu11">Troubleshooting</b><span data-i18n="gu11d">Issues page, drive health, common errors, versions and logs.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ compare -->
+<section class="sec" id="compare" aria-labelledby="compare-title">
+  <div class="wrap">
+    <p class="kicker"><span>07</span><span data-i18n="k7">Compare</span></p>
+    <h2 id="compare-title" data-i18n="cmpTitle">How DrivePinner compares.</h2>
+    <p class="sub" data-i18n="cmpSub">A fair, sourced overview as of December 2026. Vendor features change — check the linked pages before you decide. “—” means we could not verify it.</p>
+<div class="cmp-wrap" tabindex="0" role="region" aria-labelledby="compare-title">
+<table class="cmp">
+<thead><tr><th scope="col" data-i18n="cProduct">Product</th>
+<th scope="col" data-i18n="cPrice">Price</th>
+<th scope="col" data-i18n="cOss">Open source</th>
+<th scope="col" data-i18n="cMulti">Multi-provider</th>
+<th scope="col" data-i18n="cPin">Offline pinning</th>
+<th scope="col" data-i18n="cOff">Offline behaviour</th>
+<th scope="col" data-i18n="cKext">No kext / no File Provider</th>
+<th scope="col" data-i18n="cFinder">Finder integration</th>
+<th scope="col" data-i18n="cWeb">Web UI / mobile</th>
+<th scope="col" data-i18n="cLinux">Linux / Docker</th>
+<th scope="col" data-i18n="cEnc">Encryption</th>
+<th scope="col" data-i18n="cSync">Sync jobs</th>
+</tr></thead><tbody>
+<tr class="me"><th scope="row">DrivePinner<a href="#src1" class="fn-ref" aria-label="source 1">1</a></th>
+<td><span class="v t"><small data-i18n="cv1">Free · MIT</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv2">MIT</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv3">any rclone backend</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv4">guaranteed: read-only view of complete files in ~10 s, back automatically</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv5">FUSE-T</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv6">menu + badges</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv7">web UI, phone on LAN</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv8">Docker arm64/amd64</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv9">rclone crypt</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv10">copy / mirror / two-way</small></span></td>
+</tr>
+<tr><th scope="row">Google Drive for desktop<a href="#src2" class="fn-ref" aria-label="source 2">2</a><a href="#src3" class="fn-ref" aria-label="source 3">3</a></th>
+<td><span class="v t"><small data-i18n="cv11">Free app</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv12">Google only</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv13">pinned files open; macOS may evict unpinned ones</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv14">File Provider</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv15">web + mobile apps</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+</tr>
+<tr><th scope="row">OneDrive (Mac)<a href="#src4" class="fn-ref" aria-label="source 4">4</a><a href="#src5" class="fn-ref" aria-label="source 5">5</a></th>
+<td><span class="v t"><small data-i18n="cv16">Free app</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv17">Microsoft only</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv18">Always keep on this device</small></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv19">macOS may make files online-only when disk is low</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv20">File Provider</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv21">web + mobile apps</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+</tr>
+<tr><th scope="row">Dropbox app<a href="#src6" class="fn-ref" aria-label="source 6">6</a><a href="#src7" class="fn-ref" aria-label="source 7">7</a><a href="#src8" class="fn-ref" aria-label="source 8">8</a></th>
+<td><span class="v t"><small data-i18n="cv22">Free plan + paid plans</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv23">Dropbox only</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv24">offline files open</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv25">File Provider</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv26">web + mobile apps</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv27">Linux app</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+</tr>
+<tr><th scope="row">ExpanDrive<a href="#src9" class="fn-ref" aria-label="source 9">9</a><a href="#src10" class="fn-ref" aria-label="source 10">10</a></th>
+<td><span class="v t"><small data-i18n="cv28">Free personal · Business $29/mo</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv29">15 services</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv30">pinned files work offline, sync back</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv31">File Provider (no kext)</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv32">web console (Business)</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv33">Linux + server edition</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+</tr>
+<tr><th scope="row">CloudMounter<a href="#src11" class="fn-ref" aria-label="source 11">11</a><a href="#src12" class="fn-ref" aria-label="source 12">12</a></th>
+<td><span class="v t"><small data-i18n="cv34">$29.99/yr or $69.99 lifetime (App Store)</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv35">~12 services</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv36">AES-256 (vendor claim)</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+</tr>
+<tr><th scope="row">Mountain Duck<a href="#src13" class="fn-ref" aria-label="source 13">13</a><a href="#src14" class="fn-ref" aria-label="source 14">14</a></th>
+<td><span class="v t"><small data-i18n="cv37">Paid licence</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv38">built on open-source Cyberduck</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv39">~17 protocols</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv40">Smart Sync</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv41">synced files work offline</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv42">File Provider (no driver)</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv43">badges + menu</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv44">Cryptomator vaults</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+</tr>
+<tr><th scope="row">odrive<a href="#src15" class="fn-ref" aria-label="source 15">15</a><a href="#src16" class="fn-ref" aria-label="source 16">16</a></th>
+<td><span class="v t"><small data-i18n="cv45">From $20/user/mo; free tier ended 2026</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv46">now Procore / SharePoint focused</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv47">pinned files work offline</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv48">headless server agent</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+</tr>
+<tr><th scope="row">Insync<a href="#src17" class="fn-ref" aria-label="source 17">17</a><a href="#src18" class="fn-ref" aria-label="source 18">18</a></th>
+<td><span class="v t"><small data-i18n="cv49">$49.99 one-time per account</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv50">Google Drive, OneDrive, Dropbox</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv51">file manager integration</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv52">Linux + headless</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+</tr>
+<tr><th scope="row">Rclone UI<a href="#src19" class="fn-ref" aria-label="source 19">19</a><a href="#src20" class="fn-ref" aria-label="source 20">20</a></th>
+<td><span class="v t"><small data-i18n="cv53">Free</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv54">70+ (rclone)</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv55">no macFUSE needed (vendor)</small></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv56">mounts as folders</small></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv57">mobile apps via tunnel</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv58">Linux</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv59">schedules + watchers</small></span></td>
+</tr>
+<tr><th scope="row">RcloneView<a href="#src21" class="fn-ref" aria-label="source 21">21</a><a href="#src22" class="fn-ref" aria-label="source 22">22</a></th>
+<td><span class="v t"><small data-i18n="cv60">Free core · PLUS $19.8/yr</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv61">70+ (rclone)</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv62">mounts show in Finder</small></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv63">mobile apps</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv64">Linux</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv65">rclone crypt</small></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv66">PLUS only</small></span></td>
+</tr>
+<tr><th scope="row">SyncTray<a href="#src23" class="fn-ref" aria-label="source 23">23</a></th>
+<td><span class="v t"><small data-i18n="cv67">Free</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv68">MIT</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv69">70+ (rclone)</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv70">edits upload on reconnect</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv71">rclone NFS (macFUSE optional)</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv72">Finder extension</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span><small data-i18n="cv73">macOS only</small></span></td>
+<td><span class="v u" title="Not verified">—<span class="sr" data-i18n="unk">Not verified</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+</tr>
+<tr><th scope="row">rclone mount<a href="#src24" class="fn-ref" aria-label="source 24">24</a><a href="#src25" class="fn-ref" aria-label="source 25">25</a></th>
+<td><span class="v t"><small data-i18n="cv74">Free</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv75">70+</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv76">VFS cache; idle files evicted after 1 h by default</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv77">nfsmount or FUSE-T</small></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v n"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" data-i18n="no">No</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv78">crypt remote</small></span></td>
+<td><span class="v p"><svg class="ic" aria-hidden="true"><use href="#i-tilde"/></svg><span class="sr" data-i18n="partly">Partly</span><small data-i18n="cv79">separate rclone sync/bisync + cron</small></span></td>
+</tr>
+</tbody></table></div>
+<div class="sources"><h3 data-i18n="srcTitle">Sources (checked December 2026)</h3><ol>
+<li id="src1"><a href="https://github.com/fxerkan/drivepinner#readme">DrivePinner README</a></li>
+<li id="src2"><a href="https://support.google.com/drive/answer/13401938">Google: Use Google Drive for desktop</a></li>
+<li id="src3"><a href="https://support.google.com/drive/answer/12178485">Google: Drive for desktop on macOS (File Provider)</a></li>
+<li id="src4"><a href="https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-mac">Microsoft: OneDrive Files On-Demand for Mac</a></li>
+<li id="src5"><a href="https://support.microsoft.com/en-us/onedrive/fix-onedrive-files-on-demand-issues-on-macos-12-1-or-later">Microsoft: Files On-Demand issues on macOS 12.1+</a></li>
+<li id="src6"><a href="https://help.dropbox.com/installs/dropbox-for-macos-support">Dropbox: Dropbox for macOS (File Provider)</a></li>
+<li id="src7"><a href="https://help.dropbox.com/sync/make-files-online-only">Dropbox: online-only files</a></li>
+<li id="src8"><a href="https://www.dropbox.com/install-linux">Dropbox for Linux</a></li>
+<li id="src9"><a href="https://www.expandrive.com/">ExpanDrive</a></li>
+<li id="src10"><a href="https://www.expandrive.com/mac/">ExpanDrive for Mac</a></li>
+<li id="src11"><a href="https://cloudmounter.net/">CloudMounter</a></li>
+<li id="src12"><a href="https://apps.apple.com/app/id1130254674">CloudMounter on the Mac App Store</a></li>
+<li id="src13"><a href="https://mountainduck.io/">Mountain Duck</a></li>
+<li id="src14"><a href="https://mountainduck.io/buy/">Mountain Duck: buy</a></li>
+<li id="src15"><a href="https://www.odrive.com/pricing">odrive pricing</a></li>
+<li id="src16"><a href="https://www.odrive.com/announcement">odrive announcement</a></li>
+<li id="src17"><a href="https://www.insynchq.com/">Insync</a></li>
+<li id="src18"><a href="https://www.insynchq.com/pricing">Insync pricing</a></li>
+<li id="src19"><a href="https://rcloneui.com/">Rclone UI</a></li>
+<li id="src20"><a href="https://github.com/rclone-ui/rclone-ui">Rclone UI on GitHub</a></li>
+<li id="src21"><a href="https://rcloneview.com/">RcloneView</a></li>
+<li id="src22"><a href="https://rcloneview.com/src/pricing.html">RcloneView pricing</a></li>
+<li id="src23"><a href="https://github.com/mthines/sync-tray">SyncTray on GitHub</a></li>
+<li id="src24"><a href="https://rclone.org/commands/rclone_mount/">rclone mount</a></li>
+<li id="src25"><a href="https://rclone.org/commands/rclone_nfsmount/">rclone nfsmount</a></li>
+</ol></div>
+  </div>
+</section>
+
+<!-- ============================================================ faq -->
+<section class="sec alt" id="faq" aria-labelledby="faq-title">
+  <div class="wrap narrow">
+    <p class="kicker"><span>08</span><span data-i18n="k8">FAQ</span></p>
+    <h2 id="faq-title" data-i18n="faqTitle">Questions, answered.</h2>
+    <div class="faq">
+      <details><summary data-i18n="q1">Is DrivePinner free?</summary><p data-i18n="a1">Yes. It is open source under the MIT license. You only pay your cloud providers, as before.</p></details>
+      <details><summary data-i18n="q2">Can it replace Google Drive for desktop, OneDrive or Dropbox?</summary><p data-i18n="a2">That is the idea: DrivePinner mounts those accounts through rclone, so the vendor apps and their File Provider extensions are no longer needed for browsing, opening and pinning files.</p></details>
+      <details><summary data-i18n="q3">What exactly happens when I go offline?</summary><p data-i18n="a3">Within about 10 seconds the drive’s folder switches to a read-only view of the files that are completely downloaded. Partly downloaded files are never shown as empty files. When the provider is reachable again, the cloud folder returns and edits made just before the drop are uploaded.</p></details>
+      <details><summary data-i18n="q4">Does it need a kernel extension or macFUSE?</summary><p data-i18n="a4">No. It uses FUSE-T, which runs in user space without a kernel extension. If FUSE-T is not available DrivePinner falls back to rclone’s NFS mount.</p></details>
+      <details><summary data-i18n="q5">Where are my sign-in details stored?</summary><p data-i18n="a5">In rclone’s configuration file on your own machine. DrivePinner never sends them anywhere else, never shows them and never writes them to a log. On the Mac the internal rclone password lives in the Keychain.</p></details>
+      <details><summary data-i18n="q6">I already use rclone. Can I keep my remotes?</summary><p data-i18n-html="a6">Yes. The add-drive wizard lists remotes that are already set up (“Already set up on this Mac”), or run <code>drivepinner add-drive &lt;remote:&gt; [name] [mount]</code>.</p></details>
+      <details><summary data-i18n="q7">Can I open it from my phone?</summary><p data-i18n="a7">On the Mac, turn on Settings › Phone &amp; LAN access and scan the QR code. It works only on your local network and is never reachable from the internet. The Docker edition is always behind a login.</p></details>
+      <details><summary data-i18n="q8">My work OneDrive says the organisation must approve the app.</summary><p data-i18n="a8">Work and school Microsoft accounts can block new apps. Ask IT to grant admin consent for “rclone” in Microsoft Entra ID, or use a personal account.</p></details>
+      <details><summary data-i18n="q9">Does it run on a Raspberry Pi or NAS?</summary><p data-i18n="a9">Yes — as a Docker container for linux/arm64 (Raspberry Pi 4/5, including the Pi 5’s 16K-page kernel) and linux/amd64, also as a CasaOS app.</p></details>
+      <details><summary data-i18n="q10">How do I uninstall it?</summary><p data-i18n-html="a10">Run <code>./install.sh --uninstall</code>. It removes the app and agents; your cache, configuration and cloud data stay.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ final cta -->
+<section class="final" aria-labelledby="final-title">
+  <div class="wrap final-in">
+    <svg class="final-logo" aria-hidden="true"><use href="#logo"/></svg>
+    <h2 id="final-title" data-i18n="slogan">Pin every drive, even offline.</h2>
+    <div class="cta">
+      <a class="btn primary" href="#install"><span data-i18n="ctaStart">Get started</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn" href="https://github.com/fxerkan/drivepinner"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="ctaStar">Star on GitHub</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <span class="wordmark" aria-label="DrivePinner"><b class="wm-d">Drive</b><b class="wm-p">Pinn</b><b class="wm-e">er</b></span>
+      <p><span data-i18n="slogan">Pin every drive, even offline.</span><br><span data-i18n="footVer">Version</span> <span data-version>0.9.1</span> · <a href="https://github.com/fxerkan/drivepinner/blob/main/LICENSE" data-i18n="mit">MIT license</a></p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="https://github.com/fxerkan/drivepinner">GitHub</a></li>
+      <li><a href="https://hub.docker.com/r/fxerkan/drivepinner">Docker Hub</a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/blob/main/docs/README.md" data-i18n="docs">Documentation</a></li>
+      <li><a href="https://github.com/fxerkan/drivepinner/issues" data-i18n="issues">Report an issue</a></li>
+    </ul>
+    <p class="disclaimer" data-i18n="disclaimer">DrivePinner is an independent open-source project, not affiliated with or endorsed by Google, Microsoft, Dropbox, Apple, Box or pCloud. Product names are trademarks of their owners. Built on rclone and FUSE-T.</p>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

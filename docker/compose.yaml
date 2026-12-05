@@ -1,0 +1,97 @@
+# DrivePinner — Docker / Linux / CasaOS.   docker compose -f docker/compose.yaml up -d
+# Then open http://<host>:5590/: the first visit creates your DrivePinner account (or preseed it below).
+# Paths below follow CasaOS (/DATA/AppData, /DATA); change them freely on other hosts.
+name: drivepinner
+services:
+  drivepinner:
+    container_name: drivepinner
+    image: fxerkan/drivepinner:0.9.1
+    restart: unless-stopped
+    stop_grace_period: 60s            # the service unmounts every drive on stop
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN                     # FUSE mounts inside the container
+    security_opt:
+      - apparmor:unconfined
+    ports:
+      - "5590:5590"                   # web UI only; rclone's RC/GUI ports stay inside the container
+    environment:
+      TZ: Europe/Istanbul
+      DRIVEPINNER_USER: ""            # optional; with DRIVEPINNER_PASSWORD: creates the web UI account if none exists
+      DRIVEPINNER_PASSWORD: ""        # optional; empty = the first visit asks you to create the account
+      DRIVEPINNER_TOKEN: ""           # optional recovery/API token; empty = generated once into /config/drivepinner/web-token
+      DRIVEPINNER_HOST: ""            # optional; host name shown in the container log (e.g. myserver.local)
+      DRIVEPINNER_LANGUAGE: ""        # optional; en or tr (default: follows the web UI switch)
+    volumes:
+      - /DATA/AppData/drivepinner/config:/config     # rclone/rclone.conf + drivepinner/ (drives, pins, settings, logs)
+      - /DATA/AppData/drivepinner/cache:/cache       # rclone VFS cache = the offline copies
+      - type: bind                                   # every drive as a folder, visible on the host
+        source: /DATA/DrivePinner
+        target: /drives
+        bind:
+          propagation: rshared
+          create_host_path: true
+x-casaos:
+  main: drivepinner
+  architectures: [amd64, arm64]
+  author: fxerkan
+  developer: fxerkan
+  category: Cloud
+  icon: https://raw.githubusercontent.com/fxerkan/drivepinner/main/assets/icon.png
+  index: /
+  port_map: "5590"
+  scheme: http
+  store_app_id: drivepinner
+  title:
+    en_US: DrivePinner
+  tagline:
+    en_US: Pin every drive, even offline
+    tr_TR: Her sürücü, çevrimdışı bile
+  description:
+    en_US: >-
+      Google Drive, OneDrive, Dropbox, Box, pCloud, S3, WebDAV and any rclone remote as folders under
+      /DATA/DrivePinner, with real "available offline" pinning: when the provider is unreachable each drive switches
+      to a read-only view of its completely downloaded files, and pending uploads continue after reconnect.
+      Web UI with explorer, offline list, activity, statistics, add-drive wizard, sync jobs. The first visit
+      creates your DrivePinner account (username + password).
+    tr_TR: >-
+      Google Drive, OneDrive, Dropbox ve her rclone uzak sürücüsü /DATA/DrivePinner altında klasör olarak; gerçek
+      "çevrimdışı kullanılabilir" sabitleme. İlk ziyarette DrivePinner hesabınızı (kullanıcı adı + parola) oluşturursunuz.
+  envs:
+    - container: TZ
+      description:
+        en_US: Time zone (the daily job runs at the time set in Settings)
+    - container: DRIVEPINNER_USER
+      description:
+        en_US: Web UI username to create if no account exists (optional; else the first visit asks)
+    - container: DRIVEPINNER_PASSWORD
+      description:
+        en_US: Password for DRIVEPINNER_USER (optional, at least 8 characters)
+    - container: DRIVEPINNER_TOKEN
+      description:
+        en_US: Recovery/API token (optional; empty = generated once into /config/drivepinner/web-token)
+    - container: DRIVEPINNER_HOST
+      description:
+        en_US: Host name shown in the container log
+    - container: DRIVEPINNER_LANGUAGE
+      description:
+        en_US: en or tr for messages (optional)
+  ports:
+    - container: "5590"
+      description:
+        en_US: Web UI
+  volumes:
+    - container: /config
+      description:
+        en_US: rclone.conf (rclone/) and DrivePinner settings, drives, pins, logs (drivepinner/)
+    - container: /cache
+      description:
+        en_US: rclone VFS cache, i.e. the offline copies
+    - container: /drives
+      description:
+        en_US: Mounted drives, shared with the host (rshared)
+  devices:
+    - container: /dev/fuse
+      description:
+        en_US: FUSE device for the drive mounts

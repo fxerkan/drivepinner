@@ -1,0 +1,8 @@
+*
+!VERSION
+!assets/logo.svg
+!assets/icon.png
+!core/
+!tests/offline_e2e.sh
+!tests/proxy.py
+**/__pycache__
