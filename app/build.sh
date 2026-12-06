@@ -44,7 +44,7 @@ cp Resources/DrivePinner.icns "$OUT/Contents/Resources/"
 # self-contained: the Python core (and web UI assets) ship inside the bundle
 CORE=$OUT/Contents/Resources/core
 mkdir -p "$CORE"
-cp ../core/*.py "$CORE/"
+cp ../core/*.py ../core/oauth_clients.json "$CORE/"
 [[ -d ../core/web ]] && rsync -a --exclude __pycache__ --exclude '*.pyc' --exclude .DS_Store ../core/web "$CORE/"
 
 codesign --force --options runtime --timestamp=none --entitlements ext.entitlements -s "$IDENTITY" "$EXT"

@@ -22,6 +22,8 @@ cache's LRU eviction and stays available offline (see service.py for the offline
   drivepinner queue                         process Finder / web requests (launchd)
   drivepinner sync-due                      run the sync jobs whose schedule is due (launchd, every 5 minutes)
   drivepinner migrate                       import GDPin pins, settings, history and cache
+  drivepinner set-google-client <id> <secret>  use this Google OAuth "Desktop app" client for new Google drives
+                                            (written to the config dir, 0600; empty values "" "" remove it)
   drivepinner reset-account                 forget the web UI account and sessions (next visit: create one)
 """
 import json, os, re, shutil, subprocess, sys, threading, time, unicodedata, urllib.request
@@ -480,6 +482,16 @@ def main(argv):
               if C.CONTAINER else "web UI account removed: create a new one in Settings")
     elif cmd == "migrate":
         migrate()
+    elif cmd == "set-google-client":  # DrivePinner's built-in Google client without rebuilding the app
+        import wizard
+        if len(args) != 2:
+            print("usage: drivepinner set-google-client <client_id> <client_secret>"); sys.exit(2)
+        try:
+            c = wizard.set_builtin_client("drive", *args)
+        except ValueError:
+            print("invalid client: the ID ends with .apps.googleusercontent.com, the secret is e.g. GOCSPX-..."); sys.exit(1)
+        print(f"Google client {'set: ' + c[0] if c else 'removed'} ({wizard.USER_CLIENTS}); new Google drives use "
+              f"{'it' if c else 'the next configured client or rclone default'}. Existing drives: Drives › Use DrivePinner's Google app.")
     elif cmd in ("gui", "web") and not C.MAC:
         print(f"http://127.0.0.1:{C.WEB_PORT}/" if cmd == "web" else f"rclone GUI: http://{C.GUI_ADDR}/ (inside the container only)")
     elif cmd == "gui":  # rclone web GUI, already logged in (password only in the URL opened locally)

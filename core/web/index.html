@@ -968,6 +968,13 @@ en:{
  "oc.id":"Client ID",
  "oc.secret":"Client secret",
  "oc.bad":"Check the client ID (it ends with .apps.googleusercontent.com) and the client secret.",
+"oc.actionB":"Google sign-in app",
+"oc.actionBD":"Sign this drive in again with DrivePinner's Google app or your own client ID",
+"oc.titleB":"Google sign-in app for {name}",
+"oc.leadB":"New Google drives sign in through DrivePinner's own Google app (not rclone's shared, rate-limited client). Switch this drive to it, or use your own client ID below. Files, folders and offline copies stay as they are.",
+"oc.useBuiltin":"Use DrivePinner's Google app",
+"oc.summaryB":"Use my own Google client ID instead (optional)",
+"oc.whyB":"DrivePinner signs in through its own Google app, so you do not share rclone's rate-limited client. You can still use your own client ID: it then replaces DrivePinner's app for this drive.",
  "wz.team":"This is a Shared Drive (team drive)",
  "wz.teamD":"Leave off for My Drive. On: you choose the Shared Drive after signing in.",
  "wz.rlT":"Almost there — {name} is waiting for Google",
@@ -1604,6 +1611,13 @@ tr:{
  "oc.id":"İstemci kimliği",
  "oc.secret":"İstemci gizli anahtarı",
  "oc.bad":"İstemci kimliğini (.apps.googleusercontent.com ile biter) ve istemci gizli anahtarını kontrol edin.",
+"oc.actionB":"Google oturum uygulaması",
+"oc.actionBD":"Bu sürücüde DrivePinner'ın Google uygulamasıyla ya da kendi istemci kimliğinizle yeniden oturum açın",
+"oc.titleB":"{name} için Google oturum uygulaması",
+"oc.leadB":"Yeni Google sürücüleri DrivePinner'ın kendi Google uygulamasıyla oturum açar (rclone'un ortak ve hız sınırlı istemcisiyle değil). Bu sürücüyü ona geçirin ya da aşağıda kendi istemci kimliğinizi kullanın. Dosyalar, klasörler ve çevrimdışı kopyalar olduğu gibi kalır.",
+"oc.useBuiltin":"DrivePinner'ın Google uygulamasını kullan",
+"oc.summaryB":"Bunun yerine kendi Google istemci kimliğimi kullan (isteğe bağlı)",
+"oc.whyB":"DrivePinner kendi Google uygulamasıyla oturum açar; rclone'un hız sınırlı ortak istemcisini paylaşmazsınız. Yine de kendi istemci kimliğinizi kullanabilirsiniz: bu sürücüde DrivePinner'ın uygulamasının yerini alır.",
  "wz.team":"Bu bir Ortak Drive (ekip sürücüsü)",
  "wz.teamD":"Drive'ım için kapalı bırakın. Açıksa Ortak Drive'ı oturum açtıktan sonra seçersiniz.",
  "wz.rlT":"Az kaldı — {name} Google'ı bekliyor",
@@ -2373,7 +2387,7 @@ function vDrives(d){
      <div class="ctl"><div class="swgrp">${sw(t("dr.enabled"),x.enabled,`data-dupd="${esc(x.id)}" data-field="enabled" ${dis}`)}
       ${sw(t("dr.onlineOnly"),x.onlineOnly,`data-dupd="${esc(x.id)}" data-field="onlineOnly" ${dis}`,t("dr.onlineOnlyD"))}</div>
       <div class="btngrp">${x.enabled?`<button class="btn" data-remount="${esc(x.id)}" ${dis} title="${t("hl.remountD")}">${I.refresh}${t("hl.remount")}</button>`:""}
-      ${x.provider==="drive"?`<button class="btn ghost" data-ownclient="${esc(x.id)}" ${dis} title="${esc(t("oc.actionD"))}">${t("oc.action")}</button>`:""}
+      ${x.provider==="drive"?`<button class="btn ghost" data-ownclient="${esc(x.id)}" ${dis} title="${esc(t(hasBuiltin()?"oc.actionBD":"oc.actionD"))}">${t(hasBuiltin()?"oc.actionB":"oc.action")}</button>`:""}
       <button class="btn ghost" data-drename="${esc(x.id)}" ${dis}>${t("btn.rename")}</button>
       <button class="btn ${conf?"danger":""}" data-dremove="${esc(x.id)}" ${dis}>${conf?t("btn.sure"):t("dr.remove")}</button></div></div></div>`}).join("")||`<div class="empty">${t("hero.noDrives")}</div>`}
   </section>
@@ -2844,12 +2858,13 @@ const OC_LINKS=["https://console.cloud.google.com/projectcreate","https://consol
 // own Google client ID: guided steps + two fields (optional in the add wizard, required on the Drives page)
 function wzClientBox(req){
   const ext=`target="_blank" rel="noopener"`;
-  const inner=`<div class="meta" style="white-space:normal;margin:6px 0">${esc(t("oc.why"))}</div>
+  const inner=`<div class="meta" style="white-space:normal;margin:6px 0">${esc(t(hasBuiltin()?"oc.whyB":"oc.why"))}</div>
     <ol>${OC_LINKS.map((u,i)=>`<li>${esc(t("oc.s"+(i+1)))}${u?` <a href="${u}" ${ext}>${t("oc.open")} ↗</a>`:""}</li>`).join("")}</ol>
     <div class="meta" style="white-space:normal;margin-bottom:8px">${esc(t("oc.note"))} <a href="${OC_GUIDE}" ${ext}>${t("oc.guide")} ↗</a></div>
     <label class="wzf">${t("oc.id")}<input class="inp" id="wz-cid" value="${esc(wz.cid)}" placeholder="123456789012-abc….apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
     <label class="wzf">${t("oc.secret")}<input class="inp" id="wz-csec" type="password" value="${esc(wz.csec)}" placeholder="GOCSPX-…" autocomplete="new-password" spellcheck="false"></label>`;
-  return req?`<div class="occ">${inner}</div>`:`<details class="occ" style="margin-top:10px" ${wz.cid||wz.csec?"open":""}><summary style="cursor:pointer;font-weight:600">${t("oc.summary")}</summary>${inner}</details>`}
+  return req?`<div class="occ">${inner}</div>`:`<details class="occ" style="margin-top:10px" ${wz.cid||wz.csec?"open":""}><summary style="cursor:pointer;font-weight:600">${t(hasBuiltin()?"oc.summaryB":"oc.summary")}</summary>${inner}</details>`}
+const hasBuiltin=()=>!!(remotesData?.builtinGoogle||(cat?.providers||[]).find(x=>x.type==="drive")?.builtinClient);
 const wzClientOk=()=>!wz.cid&&!wz.csec?"":(!/^[\w\-.]+\.apps\.googleusercontent\.com$/.test(wz.cid)||!/^[\w\-.~]{6,}$/.test(wz.csec))?t("oc.bad"):"";
 const wzLogo=p=>`<span class="plogo" style="--pc:${esc(p?.color||"#8a94a6")}"><img src="/providers/${PROVS.includes(p?.type)?p.type:"rclone"}.svg" alt=""></span>`;
 async function openWizard(){
@@ -2902,8 +2917,10 @@ function renderWz(){
         <div class="picklist">${cat.remotes.map(r=>`<button class="pickrow" data-wzr="${esc(r.name)}">${wzLogo({type:r.type,color:"#8a94a6"}).replace('class="plogo"','class="plogo" style="width:28px;height:28px"')}<span><b>${esc(r.name)}</b> <span class="meta">${esc(r.providerName)}</span></span></button>`).join("")}</div>`:""}`}`;
     f=`${cancel}`;
   }else if(st==="client"){ // Drives page: switch an existing Google Drive to the user's own client ID
-    b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(t("oc.title",{name:wz.target?.name||""}))}</b><div class="meta" style="white-space:normal">${esc(t("oc.lead"))}</div></div></div>${wzClientBox(true)}${wzErr()}`;
-    f=`${cancel}<button class="btn primary" data-wzclientgo ${wz.busy?"disabled":""}>${esc(t("wz.toSignin"))}</button>`;
+    const bi=hasBuiltin(); // DrivePinner's own Google app configured: one click switches to it; own client stays optional
+    b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(t(bi?"oc.titleB":"oc.title",{name:wz.target?.name||""}))}</b><div class="meta" style="white-space:normal">${esc(t(bi?"oc.leadB":"oc.lead"))}</div></div></div>
+      ${bi?`<div style="display:grid;place-items:center;padding:6px 0 4px"><button class="btn primary bigbtn" data-wzbuiltingo ${wz.busy?"disabled":""}>${esc(t("oc.useBuiltin"))}</button></div>`:""}${wzClientBox(!bi)}${wzErr()}`;
+    f=`${cancel}<button class="btn ${bi?"":"primary"}" data-wzclientgo ${wz.busy?"disabled":""}>${esc(t(bi?"oc.action":"wz.toSignin"))}</button>`;
   }else if(st==="clientdone"){
     b=`<div class="wzbig">${wzLogo(p)}<div><b style="font-size:16px">${esc(t("oc.doneT"))}</b><div class="meta" style="white-space:normal">${esc(t("oc.doneD",{name:wz.target?.name||""}))}</div></div></div>`;
     f=`<button class="btn primary" data-wz-close>${t("btn.close")}</button>`;
@@ -3000,7 +3017,7 @@ async function wzForward(v){
   catch(e){wz.fwd={err:e.message,stale:/staleRedirect|notWaiting|signinExpired/.test(e.msg||"")};renderWz()}}
 async function wzStartAuth(){
   wz.err=null;wz.auth={state:"starting"};wz.fwd=null;wz.paste="";wz.step="signin";renderWz();
-  try{const j=await post("/api/wizard/auth",{type:wz.prov.type,email:wz.email.trim(),pick:wz.pick,clientId:wz.cid,clientSecret:wz.csec});wz.own=!!wz.cid;wz.auth={id:j.id,state:"starting"};wzPoll()}catch(e){wz.err=wzErrOf(e);renderWz()}
+  try{const j=await post("/api/wizard/auth",{type:wz.prov.type,email:wz.email.trim(),pick:wz.pick,clientId:wz.cid,clientSecret:wz.csec});wz.own=!!wz.cid||(wz.prov.type==="drive"&&hasBuiltin());wz.auth={id:j.id,state:"starting"};wzPoll()}catch(e){wz.err=wzErrOf(e);renderWz()}
 }
 async function wzPoll(){
   clearTimeout(window._wzp);if(!wz||wz.step!=="signin"||!wz.auth?.id)return;
@@ -3160,6 +3177,7 @@ document.addEventListener("click",async ev=>{
   if(D.wzswitch!==undefined)return wzSwitch();
   if(D.wzqback!==undefined)return wzBack();
   if(D.ownclient)return openOwnClient(D.ownclient);
+  if(D.wzbuiltingo!==undefined){wz.cid="";wz.csec="";return wzStartAuth()}
   if(D.wzclientgo!==undefined){if(!wz.cid||!wz.csec||wzClientOk())return toast(t("oc.bad"));return wzStartAuth()}
   if(D.wzqretry!==undefined){const h=wz.hist[wz.hist.length-1];if(h)return wzSubmit(h.q,h.ans);return}
   if(D.wzcreate!==undefined){const miss=(wz.prov.fields||[]).find(f=>f.required&&!(wz.form[f.name]??(f.kind.startsWith("select:")?"x":"")));

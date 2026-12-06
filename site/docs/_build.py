@@ -12,7 +12,7 @@ Output (committed, so GitHub Pages needs no build step):
     site/docs/en/*.html, site/docs/tr/*.html   the pages
     site/docs/index.html, site/docs/<page>.html redirects to the visitor's language
     site/docs/search.json                       client-side search index
-    site/sitemap.xml                            landing page + every docs page
+    site/sitemap.xml                            landing page + every docs page + privacy/terms
 
 Supported Markdown: ATX headings (with optional {#id}), paragraphs, **bold**, *italic*, `code`,
 links, images, fenced code blocks, ordered/unordered (nested) lists, pipe tables, blockquotes,
@@ -53,6 +53,7 @@ PAGES = [
     ("troubleshooting", "troubleshooting.md", "i-shield", {"en": "Troubleshooting", "tr": "Sorun giderme"}, 2),
 ]
 SLUGS = {p[0] for p in PAGES}
+LEGAL = ("privacy", "terms")                    # hand-written pages in site/ (privacy policy, terms of service)
 SRC_TO_SLUG = {p[1]: p[0] for p in PAGES}
 
 UI = {
@@ -66,7 +67,7 @@ UI = {
         "themeDark": "Switch to dark theme", "themeLight": "Switch to light theme",
         "copy": "Copy", "copied": "Copied", "anchor": "Link to this section",
         "callout": {"tip": "Tip", "note": "Note", "warning": "Warning", "important": "Important", "caution": "Caution"},
-        "slogan": "Pin every drive, even offline.", "mit": "MIT license", "issues": "Report an issue",
+        "slogan": "Pin every drive, even offline.", "mit": "MIT license", "issues": "Report an issue", "privacy": "Privacy", "terms": "Terms",
         "breadcrumb": "Breadcrumb", "zoom": "Open the full-size screenshot",
         "otherLang": "Türkçe", "locale": "en_US",
         "redirect": "Choose your language:",
@@ -81,7 +82,7 @@ UI = {
         "themeDark": "Koyu temaya geç", "themeLight": "Açık temaya geç",
         "copy": "Kopyala", "copied": "Kopyalandı", "anchor": "Bu bölümün bağlantısı",
         "callout": {"tip": "İpucu", "note": "Not", "warning": "Uyarı", "important": "Önemli", "caution": "Dikkat"},
-        "slogan": "Her sürücü elinizde, internetsiz bile.", "mit": "MIT lisansı", "issues": "Sorun bildir",
+        "slogan": "Her sürücü elinizde, internetsiz bile.", "mit": "MIT lisansı", "issues": "Sorun bildir", "privacy": "Gizlilik", "terms": "Koşullar",
         "breadcrumb": "Konum", "zoom": "Ekran görüntüsünü tam boyutta aç",
         "otherLang": "English", "locale": "tr_TR",
         "redirect": "Dilinizi seçin:",
@@ -650,7 +651,7 @@ def page_html(lang, slug, body, ctx, version):
     <nav class="prevnext" aria-label="{e(ui['prev'])} / {e(ui['next'])}">{''.join(pn)}</nav>
     <footer class="dfoot">
       <p>{wordmark()} <span>· {e(ui['slogan'])}</span></p>
-      <p><a href="../../index.html?lang={lang}">{e(ui['home'])}</a> · <a href="{GH}" rel="noopener">GitHub</a> · <a href="{DOCKER_HUB}" rel="noopener">Docker Hub</a> · <a href="{GH}/issues" rel="noopener">{e(ui['issues'])}</a> · <a href="{GH}/blob/main/LICENSE" rel="noopener">{e(ui['mit'])}</a> · v{version}</p>
+      <p><a href="../../index.html?lang={lang}">{e(ui['home'])}</a> · <a href="{GH}" rel="noopener">GitHub</a> · <a href="{DOCKER_HUB}" rel="noopener">Docker Hub</a> · <a href="{GH}/issues" rel="noopener">{e(ui['issues'])}</a> · <a href="{GH}/blob/main/LICENSE" rel="noopener">{e(ui['mit'])}</a> · <a href="../../privacy.html?lang={lang}">{e(ui['privacy'])}</a> · <a href="../../terms.html?lang={lang}">{e(ui['terms'])}</a> · v{version}</p>
     </footer>
   </main>
   {toc}
@@ -716,6 +717,12 @@ def write_sitemap(today):
                 lines.append(f'    <xhtml:link rel="alternate" hreflang="{l2}" href="{BASE}docs/{l2}/{slug}.html"/>')
             lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{BASE}docs/en/{slug}.html"/>')
             lines += [f"    <lastmod>{today}</lastmod>", "  </url>"]
+    for slug in LEGAL:  # site/privacy.html, site/terms.html: both languages in one page (?lang= picks one)
+        lines += ["  <url>", f"    <loc>{BASE}{slug}.html</loc>"]
+        for l2 in LANGS:
+            lines.append(f'    <xhtml:link rel="alternate" hreflang="{l2}" href="{BASE}{slug}.html?lang={l2}"/>')
+        lines += [f'    <xhtml:link rel="alternate" hreflang="x-default" href="{BASE}{slug}.html"/>',
+                  f"    <lastmod>{today}</lastmod>", "  </url>"]
     lines.append("</urlset>")
     (SITE / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

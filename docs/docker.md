@@ -82,6 +82,10 @@ paste step is the way that works with rclone's default client IDs. Alternatives:
 computer with a browser and paste the token into `rclone config` in the container, or put an existing `rclone.conf`
 into `config/rclone/` and add its remotes with the wizard or `docker exec drivepinner drivepinner add-drive <remote:> [name]`.
 
+Google Drive client: new Google drives use DrivePinner's built-in Google app when it is configured, or the client
+set with the environment variables `DRIVEPINNER_GOOGLE_CLIENT_ID` and `DRIVEPINNER_GOOGLE_CLIENT_SECRET` (see
+[DrivePinner's Google app](add-drive.md#drivepinners-google-app)).
+
 ## What is different from the Mac version
 
 | | Mac | Docker / Linux |

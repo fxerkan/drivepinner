@@ -40,8 +40,9 @@ Google Drive'da bu sayfada iki seçenek daha vardır:
 
 - **Bu bir Ortak Drive (ekip sürücüsü)** — *Drive'ım* için kapalı bırakın. Açıksa Ortak Drive'ı oturum açtıktan sonra
   seçersiniz.
-- **Kendi Google istemci kimliğimi kullan (önerilir — ortak hız sınırlarını önler).** Bu olmadan DrivePinner,
-  rclone'un ortak Google istemci kimliğiyle oturum açar. Aynı anda pek çok kişi onu kullandığı için Google onu sık sık
+- **Kendi Google istemci kimliğimi kullan.** [DrivePinner'ın Google uygulaması](#drivepinners-google-app)
+  yapılandırılmışsa yeni Google sürücüleri onu otomatik kullanır ve bu seçenek gerekmez (kendi istemci kimliğiniz yine
+  de onun yerine geçer). İkisi de yoksa DrivePinner rclone'un ortak Google istemci kimliğiyle oturum açar. Aynı anda pek çok kişi onu kullandığı için Google onu sık sık
   yavaşlatır (*hız sınırı*) ve rclone onu 2026 içinde kullanımdan kaldırıyor. Kendi istemci kimliğiniz ücretsizdir ve
   yaklaşık beş dakika sürer:
   1. [Google Cloud Console](https://console.cloud.google.com/projectcreate)'u açıp bir proje oluşturun (ad önemli
@@ -56,8 +57,9 @@ Google Drive'da bu sayfada iki seçenek daha vardır:
   *Testing* aşamasındayken Google 7 gün sonra yeniden oturum açmanızı ister; uygulamayı yayımlamak (*In production*)
   bunu önler. Ayrıntılar: [rclone kılavuzu](https://rclone.org/drive/#making-your-own-client-id).
 
-  Zaten eklenmiş bir Google sürücüsü sonradan geçiş yapabilir: **Sürücüler › Kendi istemci kimliğimi kullan** iki
-  değeri sorar, yeniden oturum açar ve sürücüyü yeniden bağlar. Dosyalar, klasörler ve offline kopyalar olduğu gibi
+  Zaten eklenmiş bir Google sürücüsü sonradan geçiş yapabilir: **Sürücüler › Kendi istemci kimliğimi kullan** (DrivePinner'ın
+  Google uygulaması yapılandırılmışsa **Google oturum uygulaması**) iki değeri sorar ya da DrivePinner'ın uygulamasını
+  kullanır, yeniden oturum açar ve sürücüyü yeniden bağlar. Dosyalar, klasörler ve offline kopyalar olduğu gibi
   kalır.
 
 ## 4. Oturum açın {#4-sign-in}
@@ -109,6 +111,31 @@ dakika sürebilir.
 
 ![Hazır](img/add-drive-7-ready.png)
 
+## DrivePinner'ın Google uygulaması {#drivepinners-google-app}
+
+DrivePinner, Google Drive'a rclone'un ortak istemci kimliği yerine kendi Google OAuth uygulamasıyla (DrivePinner'ın
+Google Cloud projesindeki bir *Desktop app* istemcisi) oturum açabilir. Böylece sürücünüz Google'ın hız sınırlarını
+rclone kullanan herkesle paylaşmaz; verilerinizin işlenişinde hiçbir şey değişmez: uygulama yalnızca cihazınızda
+çalışır ve oturum bilgisi oradaki rclone yapılandırma dosyasında kalır (bkz.
+[gizlilik politikası](https://fxerkan.github.io/drivepinner/privacy.html?lang=tr)).
+
+- **Yeni Google sürücüleri**, yapılandırılmışsa DrivePinner'ın uygulamasını otomatik kullanır. **Kendi Google istemci
+  kimliğimi kullan** yine de onun yerine geçer.
+- **Mevcut Google sürücüleri** eklendikleri istemciyle kalır. Geçirmek için: **Sürücüler › Google oturum uygulaması ›
+  DrivePinner'ın Google uygulamasını kullan**, ardından yeniden oturum açın. Dosyalar, klasörler ve offline kopyalar
+  olduğu gibi kalır.
+- **Kendiniz ayarlayın** (örneğin bütün ekip için kendi uygulamanız): `drivepinner set-google-client <client_id>
+  <client_secret>` komutu `~/.config/drivepinner/oauth_clients.json` dosyasını (yalnızca sizin okuyabileceğiniz şekilde)
+  yazar ve uygulamayı yeniden derlemeden çalışır; `drivepinner set-google-client "" ""` onu kaldırır. Docker:
+  `DRIVEPINNER_GOOGLE_CLIENT_ID` ve `DRIVEPINNER_GOOGLE_CLIENT_SECRET` ortam değişkenlerini ayarlayın. Google'a göre
+  masaüstü uygulaması istemcisinin gizli anahtarı gizli bilgi sayılmaz (rclone da kendisininkini aynı şekilde dağıtır).
+
+> [!NOTE]
+> **Google, DrivePinner'ın uygulamasını doğrulamayı bitirene kadar** oturum açma sayfası *Google bu uygulamayı
+> doğrulamadı* der. Bu beklenen bir durumdur: devam etmek için **Gelişmiş › DrivePinner'a git (güvenli değil)**'i
+> seçin. Doğrulama tamamlanana kadar Google uygulamayı toplam 100 kullanıcıyla da sınırlar; oturum açma sayfası
+> kullanıcı sınırına ulaşıldığını söylerse şimdilik kendi istemci kimliğinizi kullanın (3. adım).
+
 ## Bir şeyler ters giderse {#if-something-goes-wrong}
 
 | Mesaj | Ne yapmalı |
@@ -120,4 +147,4 @@ dakika sürebilir.
 | *Başka bir klasör seçin* | Klasör boş değil ya da başka bir sürücü onu kullanıyor. |
 | *Bu sürücü açılamıyor* | Sürücü, oturum açılan hesaba ait değil. **Geri**'ye tıklayıp başka bir sürücü seçin ya da **Başka bir hesapla oturum aç**. |
 | *Bu hesapla erişim yok* | Bu hesap seçtiğiniz yeri açamıyor. Başka bir şey seçin ya da başka bir hesapla oturum açın. |
-| *Az kaldı — Google bekleniyor* / *Google Drive istekleri sınırlıyor* | Google, rclone'un ortak istemci kimliğini yavaşlatıyor. Yapmanız gereken bir şey yok: DrivePinner kendiliğinden tekrar dener (15 sn, 30 sn, 60 sn … en fazla 5 dakikada bir) ve bu sırada sürücü *Bağlanıyor* gösterir. Bundan kalıcı olarak kurtulmak için kendi istemci kimliğinizi kullanın (3. adım ya da **Sürücüler › Kendi istemci kimliğimi kullan**). |
+| *Az kaldı — Google bekleniyor* / *Google Drive istekleri sınırlıyor* | Google, rclone'un ortak istemci kimliğini yavaşlatıyor. Yapmanız gereken bir şey yok: DrivePinner kendiliğinden tekrar dener (15 sn, 30 sn, 60 sn … en fazla 5 dakikada bir) ve bu sırada sürücü *Bağlanıyor* gösterir. Bundan kalıcı olarak kurtulmak için [DrivePinner'ın Google uygulamasını](#drivepinners-google-app) ya da kendi istemci kimliğinizi kullanın (3. adım ya da **Sürücüler › Kendi istemci kimliğimi kullan**). |

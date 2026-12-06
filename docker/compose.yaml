@@ -23,6 +23,8 @@ services:
       DRIVEPINNER_TOKEN: ""           # optional recovery/API token; empty = generated once into /config/drivepinner/web-token
       DRIVEPINNER_HOST: ""            # optional; host name shown in the container log (e.g. myserver.local)
       DRIVEPINNER_LANGUAGE: ""        # optional; en or tr (default: follows the web UI switch)
+      DRIVEPINNER_GOOGLE_CLIENT_ID: ""      # optional; Google "Desktop app" OAuth client for new Google drives
+      DRIVEPINNER_GOOGLE_CLIENT_SECRET: ""  # optional; empty = DrivePinner's built-in Google app, else rclone's shared one
     volumes:
       - /DATA/AppData/drivepinner/config:/config     # rclone/rclone.conf + drivepinner/ (drives, pins, settings, logs)
       - /DATA/AppData/drivepinner/cache:/cache       # rclone VFS cache = the offline copies

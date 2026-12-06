@@ -337,5 +337,69 @@ class OwnClient(unittest.TestCase):  # no instance needed
         self.assertIsNone(wizard._auto_result({"Name": "config_team_drive"}, "drive", None))
 
 
+class BuiltinClient(unittest.TestCase):  # no instance needed: DrivePinner's own Google app (core/oauth_clients.json)
+    BUILT = ("111-built.apps.googleusercontent.com", "GOCSPX-builtIn")
+    OWN = ("222-own.apps.googleusercontent.com", "GOCSPX-ownOne")
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.mkdtemp()
+        self.saved = (wizard.SHIPPED_CLIENTS, wizard.USER_CLIENTS)
+        wizard.SHIPPED_CLIENTS = os.path.join(self.tmp, "shipped.json")
+        wizard.USER_CLIENTS = os.path.join(self.tmp, "conf", "oauth_clients.json")
+        self.env = {k: os.environ.pop(k) for k in wizard.CLIENT_ENV["drive"] if k in os.environ}
+        self._ship("", "")
+
+    def tearDown(self):
+        import shutil
+        wizard.SHIPPED_CLIENTS, wizard.USER_CLIENTS = self.saved
+        for k in wizard.CLIENT_ENV["drive"]:
+            os.environ.pop(k, None)
+        os.environ.update(self.env)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _ship(self, cid, sec):
+        with open(wizard.SHIPPED_CLIENTS, "w") as f:
+            json.dump({"drive": {"client_id": cid, "client_secret": sec}}, f)
+
+    def test_empty_means_rclone_default(self):
+        self.assertIsNone(wizard.builtin_client("drive"))
+        self.assertIsNone(wizard.signin_client("drive"))
+        os.remove(wizard.SHIPPED_CLIENTS)  # missing file: same
+        self.assertIsNone(wizard.signin_client("drive"))
+
+    def test_shipped_file_has_empty_values(self):
+        with open(self.saved[0]) as f:
+            self.assertEqual(json.load(f), {"drive": {"client_id": "", "client_secret": ""}})
+
+    def test_builtin_used_when_set(self):
+        self._ship(*self.BUILT)
+        self.assertEqual(wizard.signin_client("drive"), self.BUILT)
+        self.assertIsNone(wizard.signin_client("onedrive"))  # only Google Drive has a built-in client
+
+    def test_own_client_overrides_builtin(self):
+        self._ship(*self.BUILT)
+        self.assertEqual(wizard.signin_client("drive", *self.OWN), self.OWN)
+
+    def test_invalid_builtin_is_ignored(self):
+        self._ship("not-a-google-id", "GOCSPX-x")
+        self.assertIsNone(wizard.signin_client("drive"))
+
+    def test_config_override_and_env(self):
+        self._ship(*self.BUILT)
+        self.assertEqual(wizard.set_builtin_client("drive", *self.OWN), self.OWN)  # set-google-client
+        self.assertEqual(os.stat(wizard.USER_CLIENTS).st_mode & 0o777, 0o600)
+        self.assertEqual(wizard.builtin_client("drive"), self.OWN)
+        os.environ["DRIVEPINNER_GOOGLE_CLIENT_ID"], os.environ["DRIVEPINNER_GOOGLE_CLIENT_SECRET"] = \
+            "333-env.apps.googleusercontent.com", "GOCSPX-envOne"  # Docker
+        self.assertEqual(wizard.builtin_client("drive")[0], "333-env.apps.googleusercontent.com")
+        for k in wizard.CLIENT_ENV["drive"]:
+            os.environ.pop(k)
+        self.assertIsNone(wizard.set_builtin_client("drive", "", ""))  # "" "": back to the shipped one
+        self.assertEqual(wizard.builtin_client("drive"), self.BUILT)
+        with self.assertRaises(ValueError):
+            wizard.set_builtin_client("drive", "bad", "GOCSPX-x")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1832,7 +1832,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, STATS.get(q.get("drive", [""])[0]) or {"loading": True})
         if path == "/api/remotes":
             try:
-                return self._send(200, {"remotes": remotes(), "types": sorted(C.PROVIDERS)})
+                return self._send(200, {"remotes": remotes(), "types": sorted(C.PROVIDERS),
+                                        "builtinGoogle": bool(wizard.builtin_client("drive"))})
             except Exception as e:
                 return self._send(502, {"error": str(e)[:200]})
         if path.startswith("/api/wizard/"):
@@ -2155,7 +2156,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, wizard.create(body))
                 if op == "answer":
                     return self._send(200, wizard.answer(body))
-                if op == "reclient":  # Drives page: own Google client ID for an existing drive, then reconnect it
+                if op == "reclient":  # Drives page: own / built-in Google client for an existing drive, then reconnect it
                     r = wizard.reclient(body)
                     for d in C.drives(False):
                         if d["remote"].split(":")[0] == r["remote"] and d["id"] not in C.lines(C.REMOUNT):

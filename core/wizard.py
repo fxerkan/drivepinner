@@ -84,6 +84,7 @@ def catalogue():
             q = dict(p)
             q["fields"] = [{"name": n, "label": l, "kind": k, "required": r} for n, l, k, r in p.get("fields", [])]
             q["color"] = C.provider({"provider": p["type"]})["color"]
+            q["builtinClient"] = bool(builtin_client(p["type"]))
             out.append(q)
     return {"providers": out, "backends": [b for b in sorted(have) if b not in ("memory", "local", "alias", "cache",
                                                                              "chunker", "combine", "union", "hasher",
@@ -147,6 +148,59 @@ def client_of(btype, client_id="", client_secret=""):
     return cid, sec
 
 
+# DrivePinner's own OAuth app (Google "Desktop app" client; per Google, installed-app client secrets are not
+# confidential, which is why rclone ships its own too). Looked up in this order: environment (Docker:
+# DRIVEPINNER_GOOGLE_CLIENT_ID / _SECRET), the config dir override written by `drivepinner set-google-client`,
+# then core/oauth_clients.json shipped with the app (empty values = none: rclone's shared client is used).
+SHIPPED_CLIENTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "oauth_clients.json")
+USER_CLIENTS = os.path.join(C.CONF, "oauth_clients.json")
+CLIENT_ENV = {"drive": ("DRIVEPINNER_GOOGLE_CLIENT_ID", "DRIVEPINNER_GOOGLE_CLIENT_SECRET")}
+
+
+def builtin_client(btype):
+    """DrivePinner's built-in OAuth client for btype: (id, secret) or None (not configured / invalid)."""
+    env = CLIENT_ENV.get(btype)
+    if not env:
+        return None
+    sources = [{"client_id": os.environ.get(env[0], ""), "client_secret": os.environ.get(env[1], "")}]
+    for path in (USER_CLIENTS, SHIPPED_CLIENTS):
+        try:
+            with open(path) as f:
+                sources.append((json.load(f) or {}).get(btype) or {})
+        except (OSError, ValueError, AttributeError):
+            pass
+    for src in sources:
+        try:
+            c = client_of(btype, src.get("client_id", ""), src.get("client_secret", ""))
+        except (C.UserError, AttributeError):
+            c = None
+        if c:
+            return c
+    return None
+
+
+def set_builtin_client(btype, client_id, client_secret):
+    """Write the config dir override (0600) so an installed app uses this client without a rebuild."""
+    if btype not in CLIENT_ENV:
+        raise C.UserError("badClientId")
+    c = client_of(btype, client_id, client_secret)
+    try:
+        with open(USER_CLIENTS) as f:
+            data = json.load(f) or {}
+    except (OSError, ValueError):
+        data = {}
+    data[btype] = {"client_id": c[0] if c else "", "client_secret": c[1] if c else ""}
+    os.makedirs(os.path.dirname(USER_CLIENTS), exist_ok=True)
+    C.write_json_secret(USER_CLIENTS, data)
+    return c
+
+
+def signin_client(btype, client_id="", client_secret=""):
+    """Client a new sign-in uses: the user's own (always wins), else DrivePinner's built-in one, else None
+    (rclone's default client)."""
+    return client_of(btype, client_id, client_secret) or builtin_client(btype)
+
+
 def start_auth(btype, email="", pick=True, remote=False, client_id="", client_secret=""):
     """Start `rclone authorize`. email: optional account hint; pick: ask the provider to show its account chooser
     (Google/Microsoft), so a browser already signed in to another account (personal vs work) is not used silently.
@@ -156,7 +210,7 @@ def start_auth(btype, email="", pick=True, remote=False, client_id="", client_se
     email = str(email or "").strip()
     if email and not EMAIL_RE.match(email):
         raise C.UserError("badEmail")
-    client = client_of(btype, client_id, client_secret)
+    client = signin_client(btype, client_id, client_secret)
     with LOCK:  # rclone's sign-in server always listens on 127.0.0.1:53682: one sign-in at a time
         for s in SESS.values():
             if s["state"] in ("starting", "waiting"):
@@ -583,8 +637,9 @@ def _reply(r, name, secret, btype=""):
 
 
 def reclient(body):
-    """Drives page: switch an existing Google Drive remote to the user's own OAuth client. body: {remote, auth}
-    where auth is a finished sign-in made with that client (start_auth(..., client_id, client_secret)). Writes
+    """Drives page: switch an existing Google Drive remote to the user's own OAuth client or DrivePinner's
+    built-in one. body: {remote, auth} where auth is a finished sign-in made with that client
+    (start_auth(..., client_id, client_secret); no client given = the built-in one). Writes
     client_id, client_secret and the new token to the remote; other settings (team drive, root folder) stay."""
     name = str(body.get("remote", "")).split(":")[0]
     s = _session(str(body.get("auth", "")))

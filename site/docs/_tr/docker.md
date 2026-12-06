@@ -85,6 +85,10 @@ Alternatifler: tarayıcısı olan bir bilgisayarda `rclone authorize "drive"` ç
 `rclone config`'e yapıştırın ya da mevcut bir `rclone.conf` dosyasını `config/rclone/` içine koyup remote'larını
 sihirbazla veya `docker exec drivepinner drivepinner add-drive <remote:> [name]` ile ekleyin.
 
+Google Drive istemcisi: yeni Google sürücüleri, yapılandırılmışsa DrivePinner'ın yerleşik Google uygulamasını ya da
+`DRIVEPINNER_GOOGLE_CLIENT_ID` ve `DRIVEPINNER_GOOGLE_CLIENT_SECRET` ortam değişkenleriyle ayarlanan istemciyi kullanır
+(bkz. [DrivePinner'ın Google uygulaması](add-drive.md#drivepinners-google-app)).
+
 ## Mac sürümünden farkları {#what-is-different-from-the-mac-version}
 
 | | Mac | Docker / Linux |
