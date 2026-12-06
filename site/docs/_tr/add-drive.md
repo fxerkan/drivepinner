@@ -117,7 +117,7 @@ DrivePinner, Google Drive'a rclone'un ortak istemci kimliği yerine kendi Google
 Google Cloud projesindeki bir *Desktop app* istemcisi) oturum açabilir. Böylece sürücünüz Google'ın hız sınırlarını
 rclone kullanan herkesle paylaşmaz; verilerinizin işlenişinde hiçbir şey değişmez: uygulama yalnızca cihazınızda
 çalışır ve oturum bilgisi oradaki rclone yapılandırma dosyasında kalır (bkz.
-[gizlilik politikası](https://fxerkan.github.io/drivepinner/privacy.html?lang=tr)).
+[gizlilik politikası](https://drivepinner.fxerkan.com/privacy.html?lang=tr)).
 
 - **Yeni Google sürücüleri**, yapılandırılmışsa DrivePinner'ın uygulamasını otomatik kullanır. **Kendi Google istemci
   kimliğimi kullan** yine de onun yerine geçer.

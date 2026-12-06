@@ -4,7 +4,7 @@
 <p align="center"><b>Pin every drive, even offline.</b><br>
 Google Drive, OneDrive, Dropbox, iCloud Drive and any <a href="https://rclone.org">rclone</a> remote as plain folders on your Mac —
 with real "available offline" pinning and no File Provider freezes.</p>
-<p align="center"><a href="https://fxerkan.github.io/drivepinner/docs/en/index.html">Documentation</a> · <a href="https://fxerkan.github.io/drivepinner/docs/en/getting-started.html">Getting started</a> · <a href="https://fxerkan.github.io/drivepinner/docs/en/add-drive.html">Add a drive</a> · <a href="https://fxerkan.github.io/drivepinner/docs/en/troubleshooting.html">Troubleshooting</a></p>
+<p align="center"><a href="https://drivepinner.fxerkan.com/docs/en/index.html">Documentation</a> · <a href="https://drivepinner.fxerkan.com/docs/en/getting-started.html">Getting started</a> · <a href="https://drivepinner.fxerkan.com/docs/en/add-drive.html">Add a drive</a> · <a href="https://drivepinner.fxerkan.com/docs/en/troubleshooting.html">Troubleshooting</a></p>
 
 ---
 
@@ -37,13 +37,13 @@ does not stall Finder) and adds what rclone lacks on its own.
   drives management, settings. Turkish and English, Auto/Light/Dark theme, collapsible sidebar, phone layout,
   optional LAN access (username + password, or a QR code link).
 - **Add-drive wizard**: sign in to Google Drive, OneDrive, Dropbox, Box, pCloud, iCloud Drive, S3, WebDAV, SFTP or any
-  rclone backend from the web UI ([docs](https://fxerkan.github.io/drivepinner/docs/en/add-drive.html)).
+  rclone backend from the web UI ([docs](https://drivepinner.fxerkan.com/docs/en/add-drive.html)).
 - **Analyze**: space per drive or across all drives, large files, junk, duplicates, compare, search
-  ([docs](https://fxerkan.github.io/drivepinner/docs/en/analyze.html)).
+  ([docs](https://drivepinner.fxerkan.com/docs/en/analyze.html)).
 - **Sync jobs**: copy, mirror or two-way sync between folders on any drives, hourly/daily/weekly, with a dry-run
-  preview and a delete limit ([docs](https://fxerkan.github.io/drivepinner/docs/en/copy-move-compare.html#sync-jobs)).
+  preview and a delete limit ([docs](https://drivepinner.fxerkan.com/docs/en/copy-move-compare.html#sync-jobs)).
 - **WebDAV shares**: serve a drive folder to Finder, the Files app or other devices on your network, with its own
-  password ([docs](https://fxerkan.github.io/drivepinner/docs/en/mobile-lan.html#webdav-shares)).
+  password ([docs](https://drivepinner.fxerkan.com/docs/en/mobile-lan.html#webdav-shares)).
 - **Menu bar** status that follows the menu bar theme; native notifications.
 
 ## Install
@@ -57,7 +57,7 @@ git clone https://github.com/fxerkan/drivepinner && cd drivepinner
 ```
 
 Then open DrivePinner from the menu bar and click **Add drive**: pick the service, sign in on its website, choose a
-folder — no Terminal needed ([step by step](https://fxerkan.github.io/drivepinner/docs/en/add-drive.html)). Existing rclone remotes can be added the same way,
+folder — no Terminal needed ([step by step](https://drivepinner.fxerkan.com/docs/en/add-drive.html)). Existing rclone remotes can be added the same way,
 or from the command line with `drivepinner add-drive <remote:> [name] [mount]`.
 
 `./install.sh --uninstall` removes the app and agents; your cache, config and cloud data stay.
@@ -76,7 +76,7 @@ docker compose -f compose.yaml up -d    # open http://<host>:5590/ and create yo
 The compose file carries CasaOS metadata, so it can be installed as a CasaOS app; drives appear under
 `/DATA/DrivePinner`. The web UI asks for a username and password (created on the first visit). Signing in to a
 provider works from any browser, a phone included: the wizard shows the expected "can't be reached" page and asks you
-to paste its address. Details, differences from the Mac version and security notes: [Docker guide](https://fxerkan.github.io/drivepinner/docs/en/docker.html).
+to paste its address. Details, differences from the Mac version and security notes: [Docker guide](https://drivepinner.fxerkan.com/docs/en/docker.html).
 
 ## CLI
 

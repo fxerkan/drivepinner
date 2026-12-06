@@ -48,7 +48,7 @@ docker compose up -d
 ```
 
 A CasaOS-ready compose file (with app metadata) and full documentation: see the project on GitHub
-(`docker/compose.yaml`; guide: https://fxerkan.github.io/drivepinner/docs/en/docker.html).
+(`docker/compose.yaml`; guide: https://drivepinner.fxerkan.com/docs/en/docker.html).
 
 ## Notes
 

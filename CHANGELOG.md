@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
-(`fxerkan/drivepinner:<version>`). Documentation: https://fxerkan.github.io/drivepinner/
+(`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
 ## 0.9.2 — 2026-12-05
 

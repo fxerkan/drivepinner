@@ -2356,7 +2356,7 @@ async function loadExplorer(path,fresh){
 }
 const exHash=p=>"#explorer"+(p?"/"+encodeURIComponent(p):"");
 // one-sentence hint + "Learn more" link to the step-by-step page on GitHub (docs/<page>.md)
-const GH="https://github.com/fxerkan/drivepinner", DOCS_SITE="https://fxerkan.github.io/drivepinner/docs/";
+const GH="https://github.com/fxerkan/drivepinner", DOCS_SITE="https://drivepinner.fxerkan.com/docs/";
 // documentation pages on GitHub Pages, in the UI language: doc("offline.md#online-only-drives") -> …/docs/tr/offline.html#online-only-drives
 const doc=page=>{const [p,a]=String(page).split("#");return DOCS_SITE+(LANG==="tr"?"tr":"en")+"/"+p.replace(/\.md$/,"")+".html"+(a?"#"+a:"")};
 const help=(key,page,cls="help")=>`<div class="${cls}"><span>${esc(t("help."+key))}</span><a href="${doc(page)}" target="_blank" rel="noopener">${t("help.more")} ↗</a></div>`;

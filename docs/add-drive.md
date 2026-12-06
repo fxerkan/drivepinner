@@ -113,7 +113,7 @@ DrivePinner can sign in to Google Drive through its own Google OAuth app (a *Des
 Google Cloud project) instead of rclone's shared client ID. Your drive then does not share Google's rate limits with
 everyone else who uses rclone, and nothing changes in how your data is handled: the app runs only on your device and
 the sign-in stays in rclone's configuration file there (see the
-[privacy policy](https://fxerkan.github.io/drivepinner/privacy.html)).
+[privacy policy](https://drivepinner.fxerkan.com/privacy.html)).
 
 - **New Google drives** use DrivePinner's app automatically when it is configured. **Use my own Google client ID**
   still overrides it.
