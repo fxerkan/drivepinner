@@ -509,6 +509,25 @@ let LANGSET="__LANG__", serverLang=LANGSET;
 const L={
 en:{
  "nav.analyze":"Analyze",
+ "nav.organize":"Organize",
+ "org.lead":"Suggestions to tidy your drives: remove duplicates and junk, sort loose files, merge look-alike folders. Nothing changes until you review and approve.",
+ "org.before":"Before","org.after":"After (selected)","org.k.bytes":"Space used","org.k.files":"Files","org.k.dup":"Duplicate waste","org.k.loose":"Loose files","org.k.junk":"Junk","org.k.look":"Look-alike folders",
+ "org.saves":"Frees {size}","org.selSum":"{n} of {total} suggestions selected · {f} files · frees {size}",
+ "org.review":"Review & apply","org.undo":"Undo last organize","org.refresh":"Refresh plan","org.all":"Select all","org.none":"Select none",
+ "org.sec.dup":"Duplicates","org.sec.junk":"Junk & empty files","org.sec.sort":"Sort loose files","org.sec.merge":"Merge look-alike folders","org.sec.ai":"AI suggestions",
+ "org.dup":"Remove {n} extra copies of “{name}”","org.dup1":"Remove 1 extra copy of “{name}”","org.show":"Show items ({n})","org.firstN":"Showing the biggest {n} of {total}","org.dupKeep":"Keeps {keep}","org.dupName":"Same name and size only (not checked by content)","org.dupCross":"Copies are on different drives — maybe a backup",
+ "org.junk":"Remove {n} junk/empty files on {drive}","org.sort":"Move {n} loose {cat} files into “{dest}”","org.newFolder":"new folder",
+ "org.merge":"Merge “{src}” into “{dest}”","org.conflict":"{n} files exist in both with different content; they stay in place",
+ "org.ai":"Move “{src}” to “{dest}”",
+ "org.ins":"Insights","org.i.topCats":"Biggest kinds: {list}","org.i.oldLarge":"{n} files over 100 MB untouched for 2+ years ({size}) — consider archiving or removing them",
+ "org.i.loose":"{n} files sit loose in drive roots or Downloads","org.i.conflicts":"{n} look-alike folders have conflicting files (not selected)",
+ "org.scanFirst":"Scan your drives first: the plan is built from the scan index.","org.empty":"Nothing to organize — your drives look tidy.",
+ "org.aiT":"AI assistant","org.aiOff":"Let the local Claude Code CLI suggest where loose files belong. Only folder names, counts and loose file names are sent — never file contents.",
+ "org.aiOn":"Turn on","org.aiDisable":"Turn off","org.aiAsk":"Ask AI for {drive}","org.aiNA":"Needs the Claude Code CLI on this Mac (not available in Docker).","org.aiRun":"Asking AI…",
+ "org.cfT":"Apply the organize plan?","org.cfDel":"{n} files will be deleted (they go to the provider's trash where it has one)","org.cfMove":"{n} files will be moved","org.cfMerge":"{n} folders will be merged",
+ "org.cfFree":"Frees about {size}","org.cfUndo":"Moves can be undone with “Undo last organize”.","org.cfBtn":"Apply {n} changes","org.started":"Organizing in the background — see Activity",
+ "job.organize":"Organize: {n} suggestions","job.organize-ai":"AI suggestions for {name}","job.organize-undo":"Undo organize ({n} files)","job.orgProg":"{n} of {total} files",
+ "cat.Images":"image","cat.Videos":"video","cat.Audio":"audio","cat.PDFs":"PDF","cat.Documents":"document","cat.Spreadsheets":"spreadsheet","cat.Presentations":"presentation","cat.Archives":"archive","cat.Installers":"installer","cat.Other":"other",
  "a.jobStarted":"Started — progress is in Activity",
  "a.linkNo":"{provider} does not support public links",
  "a.linkDenied":"{provider} refused to create a link: the connection has no sharing permission (reconnect the account with sharing allowed)",
@@ -1152,6 +1171,25 @@ en:{
 },
 tr:{
  "nav.analyze":"Analiz",
+ "nav.organize":"Düzenle",
+ "org.lead":"Sürücülerinizi toparlamak için öneriler: kopyaları ve gereksiz dosyaları kaldırın, dağınık dosyaları sıralayın, benzer klasörleri birleştirin. Siz inceleyip onaylamadan hiçbir şey değişmez.",
+ "org.before":"Önce","org.after":"Sonra (seçilenler)","org.k.bytes":"Kullanılan alan","org.k.files":"Dosya","org.k.dup":"Kopya israfı","org.k.loose":"Dağınık dosya","org.k.junk":"Gereksiz","org.k.look":"Benzer klasör",
+ "org.saves":"{size} kazanç","org.selSum":"{total} öneriden {n} seçili · {f} dosya · {size} kazanç",
+ "org.review":"İncele ve uygula","org.undo":"Son düzenlemeyi geri al","org.refresh":"Planı yenile","org.all":"Tümünü seç","org.none":"Hiçbirini seçme",
+ "org.sec.dup":"Kopyalar","org.sec.junk":"Gereksiz ve boş dosyalar","org.sec.sort":"Dağınık dosyaları sırala","org.sec.merge":"Benzer klasörleri birleştir","org.sec.ai":"AI önerileri",
+ "org.dup":"“{name}” dosyasının {n} fazla kopyasını kaldır","org.dup1":"“{name}” dosyasının 1 fazla kopyasını kaldır","org.show":"Öğeleri göster ({n})","org.firstN":"{total} öğeden en büyük {n} tanesi gösteriliyor","org.dupKeep":"Kalan: {keep}","org.dupName":"Yalnız ad ve boyut aynı (içerik kontrol edilmedi)","org.dupCross":"Kopyalar farklı sürücülerde — yedek olabilir",
+ "org.junk":"{drive} üzerindeki {n} gereksiz/boş dosyayı kaldır","org.sort":"{n} dağınık {cat} dosyasını “{dest}” klasörüne taşı","org.newFolder":"yeni klasör",
+ "org.merge":"“{src}” klasörünü “{dest}” ile birleştir","org.conflict":"{n} dosya ikisinde de farklı içerikle var; yerinde kalır",
+ "org.ai":"“{src}” → “{dest}”",
+ "org.ins":"Öngörüler","org.i.topCats":"En büyük türler: {list}","org.i.oldLarge":"2+ yıldır dokunulmamış 100 MB üstü {n} dosya ({size}) — arşivlemeyi ya da silmeyi düşünün",
+ "org.i.loose":"{n} dosya sürücü kökünde ya da İndirilenler'de dağınık duruyor","org.i.conflicts":"{n} benzer klasörde çakışan dosya var (seçilmedi)",
+ "org.scanFirst":"Önce sürücülerinizi tarayın: plan tarama dizininden oluşturulur.","org.empty":"Düzenlenecek bir şey yok — sürücüleriniz derli toplu.",
+ "org.aiT":"AI asistan","org.aiOff":"Dağınık dosyaların nereye ait olduğunu yerel Claude Code CLI önersin. Yalnız klasör adları, sayılar ve dağınık dosya adları gönderilir — dosya içerikleri asla.",
+ "org.aiOn":"Aç","org.aiDisable":"Kapat","org.aiAsk":"{drive} için AI'a sor","org.aiNA":"Bu Mac'te Claude Code CLI gerekir (Docker'da yok).","org.aiRun":"AI'a soruluyor…",
+ "org.cfT":"Düzenleme planı uygulansın mı?","org.cfDel":"{n} dosya silinecek (sağlayıcının çöp kutusu varsa oraya gider)","org.cfMove":"{n} dosya taşınacak","org.cfMerge":"{n} klasör birleştirilecek",
+ "org.cfFree":"Yaklaşık {size} kazanç","org.cfUndo":"Taşımalar “Son düzenlemeyi geri al” ile geri alınabilir.","org.cfBtn":"{n} değişikliği uygula","org.started":"Arka planda düzenleniyor — Etkinlik'e bakın",
+ "job.organize":"Düzenleme: {n} öneri","job.organize-ai":"{name} için AI önerileri","job.organize-undo":"Düzenleme geri alınıyor ({n} dosya)","job.orgProg":"{total} dosyadan {n}",
+ "cat.Images":"görsel","cat.Videos":"video","cat.Audio":"ses","cat.PDFs":"PDF","cat.Documents":"belge","cat.Spreadsheets":"tablo","cat.Presentations":"sunum","cat.Archives":"arşiv","cat.Installers":"kurulum","cat.Other":"diğer",
  "a.jobStarted":"Başladı — ilerleme Etkinlik sayfasında",
  "a.linkNo":"{provider} herkese açık bağlantı desteklemiyor",
  "a.linkDenied":"{provider} bağlantı oluşturmayı reddetti: hesabın paylaşım izni yok (hesabı paylaşım izniyle yeniden bağlayın)",
@@ -1860,6 +1898,7 @@ const I={
  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
  cmp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M6 9h1M17 9h1M6 13h1M17 15h1"/></svg>',
+ organize:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l10-10M13 5l1-2 1 2 2 1-2 1-1 2-1-2-2-1zM19 11l.7-1.3L21 9l-1.3-.7L19 7l-.7 1.3L17 9l1.3.7zM7 4l.5-1 .5 1 1 .5-1 .5-.5 1-.5-1-1-.5z"/></svg>',
  analyze:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
@@ -1887,8 +1926,8 @@ function ficon(e,cls=""){if(e.isDrive)return`<div class="ico ${cls}" style="--pc
   if(e.isDir)return`<div class="ico folder ${cls}">${I.folder}</div>`;const tp=ftype(e.name);
   return`<div class="ico fico ${cls}" style="color:${tp.c}">${I.file}${tp.l?`<span class="ftype">${tp.l}</span>`:""}</div>`}
 
-const VIEWS=["overview","explorer","offline","activity","analyze","stats","issues","drives","settings"];
-const TABS=["overview","explorer","offline","activity"], MORE=["analyze","stats","issues","drives","settings"];
+const VIEWS=["overview","explorer","offline","activity","analyze","organize","stats","issues","drives","settings"];
+const TABS=["overview","explorer","offline","activity"], MORE=["analyze","organize","stats","issues","drives","settings"];
 let S=null, view="overview", lastKey="", actTab="now", sheetOpen=false;
 let ex={path:"",data:null,filter:"",loading:false,sort:store.get("sort",{key:"name",dir:1}),cols:store.get("cols",["kind","size","mtime","status"]),
         mode:store.get("mode","table"),type:"all",status:"all",group:store.get("group","none"),grpc:new Set(store.get("grpc",[])),hl:""};
@@ -2592,6 +2631,7 @@ function jobLine(j){
   }else if(j.kind==="compare")txt=t("job.cmpProg",{n:num(p.checks||0),total:num(p.totalChecks||0)});
   else if(j.kind==="sync")txt=t("job.syncProg",{c:num(p.checks||0),n:num(p.transfers||0),b:fmt(p.bytes||0),d:num(p.deletes||0)});
   else if(j.kind==="scan")txt=t("job.scanProg",{f:num(p.files||0),d:num(p.folders||0),b:fmt(p.bytes||0)});
+  else if(j.kind.startsWith("organize")&&j.kind!=="organize-ai")txt=t("job.orgProg",{n:num(p.done||0),total:num(p.files||j.files||0)});
   else if(j.kind==="search")txt=t("job.searchProg",{n:num(p.drivesDone||0),total:num(p.drives||0),f:num(p.found||0)});
   return {txt,pct};
 }
@@ -2601,6 +2641,7 @@ function jobTitle(j){
   if(j.kind==="scan")return t("job.scan",{name:j.label});
   if(j.kind==="sync")return t(j.dry?"job.syncPrev":"job.sync",{l:j.label});
   if(j.kind==="search")return t("job.search",{q:j.label});
+  if(j.kind.startsWith("organize"))return t("job."+j.kind,{n:j.label,name:j.label});
   return t("job.compare",{l:j.label});
 }
 function jobsCard(){
@@ -2819,6 +2860,74 @@ function vSearch(){
       <td class="r meta hide-sm">${i.isDir?"":fmt(i.size)}</td><td class="r meta hide-sm">${esc(t("srch.src."+i.src))}</td><td class="r"><a class="btn ghost" href="${exLink(i.key,i.isDir)}" title="${t("an.inExplorer")}" aria-label="${t("an.inExplorer")}">${I.explorer}</a></td></tr>`).join("")}</tbody></table>
       ${(f?.total||0)>(f?.items||[]).length?`<div class="empty" style="padding:10px">${esc(t("act.firstN",{n:num(f.items.length)}))}</div>`:""}`:`<div class="empty"><b>${t("srch.none")}</b>${t("srch.noneSub")}</div>`}</section>`;
 }
+// ---------------------------------------------------------------- Organize My Files: plan from scan indexes (+ AI), applied only on approval
+let org={data:null,sel:new Set(),open:new Set(),loading:false,at:0,seenJobs:""};
+const ORG_SECS=["dup","junk","sort","merge","ai"];
+async function loadOrganize(){
+  org.loading=true;
+  try{const j=await (await fetch("/api/organize")).json();org.data=j;
+    if(j.at!==org.at){const prev=org.sel, ids=new Set(j.suggestions.map(s=>s.id));org.sel=new Set(j.suggestions.filter(s=>org.at?(prev.has(s.id)||(s.kind==="ai"&&!prev.size&&s.select)):s.select).map(s=>s.id).filter(i=>ids.has(i)));org.at=j.at}}
+  catch(e){}
+  org.loading=false;clearTimeout(window._org);
+  if(org.data?.running?.length)window._org=setTimeout(()=>{if(view==="organize")loadOrganize()},3000);
+  if(view==="organize")draw(true);
+}
+function orgEffect(){
+  const D=org.data, b=D.before, ss=D.suggestions.filter(s=>org.sel.has(s.id));
+  const sum=(f,k)=>ss.filter(f).reduce((a,s)=>a+(s[k]||0),0);
+  return {ss,after:{bytes:b.bytes-sum(()=>1,"saves"),files:b.files-sum(s=>s.op==="delete","files"),dupWaste:b.dupWaste-sum(s=>s.kind==="dup","saves"),
+    loose:Math.max(0,b.loose-sum(s=>s.kind==="sort","files")),junkBytes:b.junkBytes-sum(s=>s.kind==="junk","saves"),lookalike:b.lookalike-ss.filter(s=>s.kind==="merge").length},
+    files:sum(()=>1,"files"),saves:sum(()=>1,"saves")};
+}
+function orgTitle(s){
+  const r=k=>relOf(k)||"/", dn=dname(s.drive);
+  if(s.kind==="dup")return t(s.files===1?"org.dup1":"org.dup",{n:num(s.files),name:base(r(s.keep))});
+  if(s.kind==="junk")return t("org.junk",{n:num(s.files),drive:dn});
+  if(s.kind==="sort")return t("org.sort",{n:num(s.files),cat:t("cat."+s.cat),dest:s.dest});
+  if(s.kind==="merge")return t("org.merge",{src:r(s.src),dest:s.dest});
+  return t("org.ai",{src:r(s.keys[0]),dest:s.dest});
+}
+function orgNote(s){
+  const n=[];if(s.kind==="dup"){n.push(t("org.dupKeep",{keep:dname(s.keep.split(":")[0])+" › "+(relOf(s.keep)||"/")}));if(s.match!=="hash")n.push(t("org.dupName"))}
+  if(s.newFolder)n.push(t("org.newFolder"));if(s.conflicts)n.push(t("org.conflict",{n:num(s.conflicts)}));if(s.why)n.push(s.why);
+  return n.map(esc).join(" · ");
+}
+function vOrganize(){
+  const D=org.data, ds=(S?.drives||[]).filter(d=>d.enabled);
+  const lead=`<div class="help hl0" style="font-size:13px;padding-top:4px"><span>${t("org.lead")}</span><a href="${doc("organize.md")}" target="_blank" rel="noopener">${t("help.more")} ↗</a></div>`;
+  if(!D)return lead+`<div class="empty">${t("loading")}</div>`;
+  const scans=scansCard(D.scanned);
+  if(!Object.keys(D.scanned||{}).length)return lead+`<div class="hint-box info" style="margin:12px 0">${t("org.scanFirst")}</div>`+scans;
+  const E=orgEffect(), b=D.before, a=E.after;
+  const K=[["bytes","org.k.bytes",fmt],["files","org.k.files",num],["dupWaste","org.k.dup",fmt],["loose","org.k.loose",num],["junkBytes","org.k.junk",fmt],["lookalike","org.k.look",num]];
+  const kpis=`<section class="card"><div class="sec-h"><h3>${t("org.before")} → ${t("org.after")}</h3><span class="sub">${esc(t("org.selSum",{n:num(E.ss.length),total:num(D.suggestions.length),f:num(E.files),size:fmt(E.saves)}))}</span></div>
+    <div class="kpis" style="padding:0 18px 16px;margin:0">${K.map(([k,l,f])=>{const d=b[k]-a[k];return `<div class="kpi" style="padding:0"><div class="k">${t(l)}</div><div class="v">${f(a[k])}</div><div class="meta">${t("org.before")}: ${f(b[k])}${d>0?` · <span style="color:var(--ok)">−${f(d)}</span>`:""}</div></div>`}).join("")}</div>
+    ${b.bytes?`<div style="padding:0 18px 16px"><div class="bar" title="${esc(fmt(a.bytes))}"><i style="width:${(a.bytes/b.bytes*100).toFixed(2)}%"></i></div></div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 16px"><button class="btn primary" data-org-review ${E.ss.length?"":"disabled"}>${I.organize}${t("org.review")}</button>
+      <button class="btn" data-org-refresh>${I.refresh}${t("org.refresh")}</button>${D.undo?`<button class="btn ghost" data-org-undo>${t("org.undo")}</button>`:""}</div></section>`;
+  const insT={topCats:i=>t("org.i.topCats",{list:i.cats.map(([c,v])=>t("cat."+c)+" "+fmt(v)).join(", ")}),oldLarge:i=>t("org.i.oldLarge",{n:num(i.n),size:fmt(i.bytes)}),loose:i=>t("org.i.loose",{n:num(i.n)}),conflicts:i=>t("org.i.conflicts",{n:num(i.n)})};
+  const ins=D.insights.length?`<section class="card"><div class="sec-h"><h3>${t("org.ins")}</h3></div><ul class="list">${D.insights.map(i=>`<li style="padding:10px 18px">${esc(insT[i.k](i))}</li>`).join("")}</ul></section>`:"";
+  const aiRun=(S?.jobs||[]).filter(j=>j.kind==="organize-ai"&&j.status==="running");
+  const ai=`<section class="card pad"><div class="sec-h" style="padding:0 0 8px"><h3>${t("org.aiT")}</h3></div><div class="meta" style="white-space:normal">${t("org.aiOff")}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${!D.ai.available?`<span class="meta">${t("org.aiNA")}</span>`:!D.ai.enabled?`<button class="btn" data-org-aiset="claude">${t("org.aiOn")}</button>`
+      :ds.filter(d=>D.scanned[d.id]).map(d=>`<button class="btn" data-org-ai="${esc(d.id)}" ${d.mode==="online"&&!aiRun.length?"":"disabled"}>${aiRun.some(j=>j.drive===d.id)?t("org.aiRun"):esc(t("org.aiAsk",{drive:d.name}))}</button>`).join("")+`<button class="btn ghost" data-org-aiset="off">${t("org.aiDisable")}</button>`}</div></section>`;
+  const secs=ORG_SECS.map(k=>{const ss=D.suggestions.filter(s=>s.kind===k);if(!ss.length)return"";
+    const on=ss.filter(s=>org.sel.has(s.id)).length;
+    return `<section class="card"><div class="sec-h"><h3>${t("org.sec."+k)}</h3><span class="sub">${num(on)}/${num(ss.length)}${(k=>k?" · "+esc(t("org.saves",{size:fmt(k)})):"")(ss.filter(s=>org.sel.has(s.id)).reduce((x,s)=>x+s.saves,0))}</span><span class="sp"></span>
+      <button class="btn ghost" data-org-all="${k}">${t(on===ss.length?"org.none":"org.all")}</button></div>
+      <ul class="list">${ss.slice(0,300).map(s=>`<li style="padding:10px 18px;display:block"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
+        <input type="checkbox" data-org-sel="${esc(s.id)}" ${org.sel.has(s.id)?"checked":""} style="margin-top:3px">
+        <span style="flex:1;min-width:0"><b>${esc(orgTitle(s))}</b><span class="meta" style="display:block;white-space:normal">${num(s.files)} · ${fmt(s.bytes)}${s.saves?` · <span style="color:var(--ok)">${esc(t("org.saves",{size:fmt(s.saves)}))}</span>`:""}${orgNote(s)?" · "+orgNote(s):""}</span></span></label>
+        <details ${org.open.has(s.id)?"open":""} data-org-open="${esc(s.id)}" style="margin:4px 0 0 28px"><summary class="meta" style="cursor:pointer">${esc(t("org.show",{n:num(s.keys.length)}))}</summary><ul style="margin:4px 0;padding-left:16px">${s.keys.slice(0,50).map(k=>`<li class="meta">${folderLink(k)} › ${pathLink(k,s.kind==="merge")}</li>`).join("")}${s.keys.length>50?`<li class="meta">${esc(t("off.more",{n:num(s.keys.length-50)}))}</li>`:""}</ul></details></li>`).join("")}</ul>${ss.length>300?`<div class="empty" style="padding:10px">${esc(t("org.firstN",{n:num(300),total:num(ss.length)}))}</div>`:""}</section>`}).join("");
+  return lead+kpis+ins+(secs||`<div class="empty"><b>${t("org.empty")}</b></div>`)+ai+scans;
+}
+function orgReview(){
+  const E=orgEffect(), c=k=>E.ss.filter(s=>s.op===k).reduce((a,s)=>a+s.files,0), m=E.ss.filter(s=>s.op==="merge").length;
+  const li=[c("delete")?t("org.cfDel",{n:num(c("delete"))}):"",c("move")?t("org.cfMove",{n:num(c("move"))}):"",m?t("org.cfMerge",{n:num(m)}):"",E.saves?t("org.cfFree",{size:fmt(E.saves)}):""].filter(Boolean);
+  dialog(t("org.cfT"),`<ul style="margin:0 0 10px;padding-left:18px">${li.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="meta" style="white-space:normal">${t("org.cfUndo")}</div>`,
+    `<button class="btn" data-dlg-close>${t("btn.cancel")}</button><button class="btn ${c("delete")?"danger":"primary"}" data-org-confirm>${esc(t("org.cfBtn",{n:num(E.files)}))}</button>`);
+}
+
 async function loadAnalyze(fresh){
   if(an.tab==="space"){
     if(!an.path){const ds=(S?.drives||[]).filter(x=>x.enabled);if(!ds.length)return;an.path=ds.length>1?"*":(ds.find(x=>x.mode==="online")||ds[0]).id+":"}
@@ -3101,17 +3210,18 @@ function viewKey(){
     case"settings":return form?"editing":JSON.stringify([THEME,S.versions,S.settings,S.serviceRunning,S.version,S.extensionRunning,S.menubarRunning,S.drives?.map(d=>[d.mode,d.mountType]),lanData]);
     case"explorer":return JSON.stringify(ex.path?[drv(ex.path.split(":")[0])?.mode,selMode,[...sel],S.jobs?.filter(j=>j.status==="running").length]:[S.drives?.map(d=>[d.mode,d.quota,d.cache?.bytesUsed])]);
     case"stats":return view+statsDrive;
+    case"organize":return JSON.stringify([org.data?.at,org.data?.suggestions?.length,[...org.sel],[...org.open],org.loading,S.drives?.map(d=>d.mode),S.jobs?.filter(j=>j.kind==="scan"||j.kind.startsWith("organize")).map(j=>[j.id,j.status,j.progress]),S.settings?.organizeAi]);
     case"analyze":return JSON.stringify([an.tab,an.path,an.data,an.chart,an.drive,an.scan,an.dupes,an.cmpA,an.cmpB,an.cmpJob,an.q,an.found,an.liveJob,[...an.junkSel],an.loading,an.error,S.drives?.map(d=>d.mode),S.jobs,S.settings?.scanMaxFiles]);
   }
 }
 function draw(force){
   renderChrome();
-  if(!S&&view!=="explorer"&&view!=="stats"&&view!=="analyze"){$("view").innerHTML=`<div class="empty">${t("loading")}</div>`;return}
+  if(!S&&view!=="explorer"&&view!=="stats"&&view!=="analyze"&&view!=="organize"){$("view").innerHTML=`<div class="empty">${t("loading")}</div>`;return}
   const k=view+"|"+LANG+"|"+viewKey();
   if(!force&&k===lastKey)return;
   lastKey=k;
   const ae=document.activeElement, focusId=ae?.id, sel=ae?.selectionStart, openCols=document.querySelector("details.cols")?.open;
-  $("view").innerHTML={overview:vOverview,offline:vOffline,activity:vActivity,stats:vStats,issues:vIssues,settings:vSettings,explorer:vExplorer,drives:vDrives,analyze:vAnalyze}[view](S);
+  $("view").innerHTML={overview:vOverview,offline:vOffline,activity:vActivity,stats:vStats,issues:vIssues,settings:vSettings,explorer:vExplorer,drives:vDrives,analyze:vAnalyze,organize:vOrganize}[view](S);
   if(openCols)document.querySelector("details.cols")?.setAttribute("open","");
   if(focusId&&$(focusId)){$(focusId).focus();try{$(focusId).setSelectionRange(sel,sel)}catch(e){}}
   if(view==="explorer"&&ex.hl&&!ex.hlDone){const r=document.querySelector(`[data-row="${CSS.escape(ex.hl)}"]`);if(r){ex.hlDone=true;r.scrollIntoView({block:"center"})}}
@@ -3124,6 +3234,7 @@ async function tick(){
   for(const p of retrying)if(S?.pins?.find(x=>x.key===p&&(x.active||x.queued)))retrying.delete(p);
   if(wz?.step==="done")renderWz();
   {const fin=(S?.jobs||[]).filter(j=>j.kind==="sync"&&j.status!=="running").map(j=>j.id).join();if(fin!==sj.seen){const first=sj.seen===null;sj.seen=fin;if(!first&&view==="drives"){loadSync();for(const id in sj.hist)loadSyncHist(id)}}}
+  {const fin=(S?.jobs||[]).filter(j=>(j.kind==="scan"||j.kind.startsWith("organize"))&&j.status!=="running").map(j=>j.id).join();if(fin!==org.seenJobs){const first=!org.seenJobs;org.seenJobs=fin;if(!first&&view==="organize")loadOrganize()}}
   if(view==="analyze"&&((an.tab==="space"&&!an.path)||(an.tab==="files"&&!an.drive))&&S?.drives?.length)loadAnalyze();
   draw(false);
 }
@@ -3140,6 +3251,7 @@ function route(){
     loadAnalyze()}
   if(view==="activity"&&!hist.data)loadHistory();
   if(view==="stats")loadStats();
+  if(view==="organize")loadOrganize();
   if(view==="drives"){loadRemotes();loadHealth();loadSync();loadServes()}
   if(view==="settings")loadLan();
   draw(true);
@@ -3211,6 +3323,15 @@ document.addEventListener("click",async ev=>{
       else await post("/api/ops/move",{items:pd.items,dest:pd.dest,confirmFiles:pd.files});
       pending=null;$("dlg").close();selMode=false;sel.clear();an.junkSel.clear();toast(t("a.jobStarted"));tick();setTimeout(()=>{if(view==="explorer")loadExplorer(ex.path,true);if(view==="analyze")loadAnalyze()},2500)}
     catch(e){toast(opError(e));tb.disabled=false}return}
+  if(D.orgReview!==undefined)return orgReview();
+  if(D.orgRefresh!==undefined)return loadOrganize();
+  if(D.orgAll){const ss=org.data.suggestions.filter(s=>s.kind===D.orgAll), all=ss.every(s=>org.sel.has(s.id));ss.forEach(s=>all?org.sel.delete(s.id):org.sel.add(s.id));return draw(true)}
+  if(D.orgConfirm!==undefined){const E=orgEffect();tb.disabled=true;
+    try{await post("/api/organize/apply",{ids:E.ss.map(s=>s.id),confirmFiles:E.files});$("dlg").close();toast(t("org.started"));tick();setTimeout(loadOrganize,1500)}
+    catch(e){toast(opError(e));tb.disabled=false;if(e.code!=="overCap")loadOrganize()}return}
+  if(D.orgUndo!==undefined){tb.disabled=true;try{await post("/api/organize/undo",{});toast(t("org.started"));tick();setTimeout(loadOrganize,1500)}catch(e){toast(e.message);tb.disabled=false}return}
+  if(D.orgAiset){try{const j=await post("/api/settings",{organizeAi:D.orgAiset});if(S)S.settings={...S.settings,...j}}catch(e){toast(t("a.failSave",{e:e.message}))}return loadOrganize()}
+  if(D.orgAi){tb.disabled=true;try{await post("/api/organize/ai",{drive:D.orgAi});tick();setTimeout(loadOrganize,1500)}catch(e){toast(e.message);tb.disabled=false}return}
   if(D.jcancel){try{await post("/api/jobs/cancel",{id:D.jcancel});toast(t("job.canceling"))}catch(e){toast(e.message)}tick();return view==="analyze"&&loadAnalyze()}
   if(D.pause!==undefined){try{const j=await post("/api/pause",{paused:D.pause==="1"});if(S)S.settings={...S.settings,transfersPaused:j.paused};toast(j.paused?t("bw.paused"):t("bw.resumed"));draw(true)}catch(e){toast(t("a.failSave",{e:e.message}))}return}
   if(D.remount){tb.disabled=true;try{await post("/api/drives/remount",{id:D.remount});toast(t("hl.remountToast",{name:dname(D.remount)}));setTimeout(loadHealth,6000)}catch(e){toast(t("a.failStart",{e:e.message}));tb.disabled=false}return}
@@ -3334,6 +3455,7 @@ document.addEventListener("change",async ev=>{
   if(id==="ex-type"){ex.type=tg.value;draw(true)}
   if(id==="sv-ro"){sv.ro=tg.checked;draw(true)}
   if(sj.form&&(id==="sj-mode"||id==="sj-every"||id==="sj-wd")){sj.form[{"sj-mode":"mode","sj-every":"every","sj-wd":"weekday"}[id]]=id==="sj-wd"?+tg.value:tg.value;draw(true)}
+  if(tg.dataset.orgSel){tg.checked?org.sel.add(tg.dataset.orgSel):org.sel.delete(tg.dataset.orgSel);return draw(true)}
   if(tg.dataset.sjtoggle){try{await post("/api/syncjobs/save",{id:tg.dataset.sjtoggle,enabled:tg.checked});await loadSync()}catch(e){toast(t("a.failSave",{e:e.message}));tg.checked=!tg.checked}}
   if(wz&&tg.dataset?.wzf!==undefined)wz.form[tg.dataset.wzf]=tg.value;
   if(wz&&tg.name==="wzq")wz.ans=tg.value;
@@ -3364,7 +3486,7 @@ document.addEventListener("change",async ev=>{
   if(tg.dataset.lan!==undefined){try{const s=await post("/api/settings",{lanAccess:tg.checked});S.settings=s;await loadLan()}catch(e){toast(t("a.failSave",{e:e.message}))}}
   if(tg.dataset.dupd){try{await post("/api/drives/update",{id:tg.dataset.dupd,[tg.dataset.field]:tg.checked});toast(t("dr.updated"));tick()}catch(e){toast(t("a.failSave",{e:e.message}));tg.checked=!tg.checked}}
 });
-document.addEventListener("toggle",ev=>{const d=ev.target;if(d.classList?.contains("isdone"))isDoneOpen=d.open;if(d.classList?.contains("health")){const id=d.dataset.hid;healthOpen.delete(id);healthOpen.delete("-"+id);healthOpen.add(d.open?id:"-"+id)}},true);
+document.addEventListener("toggle",ev=>{const d=ev.target;if(d.dataset?.orgOpen){d.open?org.open.add(d.dataset.orgOpen):org.open.delete(d.dataset.orgOpen)}if(d.classList?.contains("isdone"))isDoneOpen=d.open;if(d.classList?.contains("health")){const id=d.dataset.hid;healthOpen.delete(id);healthOpen.delete("-"+id);healthOpen.add(d.open?id:"-"+id)}},true);
 document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"&&sheetOpen){sheetOpen=false;return renderChrome()}
   if(view!=="explorer")return;

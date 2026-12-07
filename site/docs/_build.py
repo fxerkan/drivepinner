@@ -47,6 +47,7 @@ PAGES = [
     ("offline", "offline.md", "i-pin", {"en": "Offline files", "tr": "Offline dosyalar"}, 1),
     ("encrypted-folders", "encrypted-folders.md", "i-lock", {"en": "Encrypted folders", "tr": "Şifreli klasörler"}, 1),
     ("analyze", "analyze.md", "i-chart", {"en": "Analyze", "tr": "Analiz"}, 1),
+    ("organize", "organize.md", "i-chart", {"en": "Organize My Files", "tr": "Dosyalarımı Düzenle"}, 1),
     ("copy-move-compare", "copy-move-compare.md", "i-sync", {"en": "Copy, move and compare", "tr": "Kopyalama, taşıma ve karşılaştırma"}, 1),
     ("mobile-lan", "mobile-lan.md", "i-phone", {"en": "Phone and LAN access", "tr": "Telefon ve yerel ağ erişimi"}, 1),
     ("docker", "docker.md", "i-server", {"en": "Docker / Linux / CasaOS", "tr": "Docker / Linux / CasaOS"}, 2),

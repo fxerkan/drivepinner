@@ -26,6 +26,7 @@ import common as C
 import auth
 import cli
 import ops
+import organize
 import serves
 import syncjobs
 import wizard
@@ -1809,6 +1810,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, report_all() | {"job": None, "running": [ops.public(j) for j in ops.SCAN.values() if j["status"] == "running"]})
             run = ops.SCAN.get(did)
             return self._send(200, ops.report(did) | {"job": ops.public(run) if run else None})
+        if path == "/api/organize":
+            return self._send(200, organize.plan() | {"running": [ops.public(j) for j in ops.SCAN.values() if j["status"] == "running"]})
         if path == "/api/dupes":
             return self._send(200, ops.duplicates() | {"running": [ops.public(j) for j in ops.SCAN.values() if j["status"] == "running"]})
         if path == "/api/search":
@@ -2002,6 +2005,15 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(400, {"error": str(e)[:300], "code": "denied", "provider": C.provider(d)["name"]})
                 raise
             return self._send(200, {"url": url})
+        if path == "/api/organize/apply":
+            try:
+                return self._send(200, {"ok": True, "job": organize.apply([str(i) for i in body.get("ids") or []][:5000], body.get("confirmFiles"))})
+            except PermissionError as e:
+                return self._send(400, {"error": str(e), "code": "overCap"} | keyed(e))
+        if path == "/api/organize/undo":
+            return self._send(200, {"ok": True, "job": organize.undo()})
+        if path == "/api/organize/ai":
+            return self._send(200, {"ok": True, "job": organize.ai_suggest(str(body.get("drive", "")))})
         if path == "/api/jobs/cancel":
             ops.cancel(str(body.get("id", "")))
             return self._send(200, {"ok": True})

@@ -3,6 +3,21 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.3 — 2026-12-07
+
+### Added
+- **Organize My Files.** A new page builds a cleanup plan from the scan index: remove duplicate copies and junk,
+  sort loose files from drive roots and Downloads into folders by kind (reusing folders like *Photos*), and merge
+  look-alike folders (`Work` / `Work (1)`, `Copy of …`) without overwriting anything. Before/after figures (space,
+  files, duplicate waste, loose files, junk) follow your selection, and **Insights** point out the biggest kinds and
+  very old large files. Nothing changes until you tick suggestions, review and confirm; moves can be undone, deletes
+  respect the safety limit and use the provider's trash.
+- **DrivePinner's own Google sign-in app.** New Google drives use DrivePinner's Google OAuth client when one is
+  configured (`drivepinner set-google-client`, or `DRIVEPINNER_GOOGLE_CLIENT_ID` / `_SECRET` in Docker), so they no
+  longer share rclone's rate-limited client.
+- **Optional AI suggestions (Mac).** With the local Claude Code CLI, the AI assistant suggests where loose files
+  belong. Off by default; it sees only folder names, counts and loose file names, never contents, and never deletes.
+
 ## 0.9.2 — 2026-12-05
 
 Add-drive wizard and Google Drive reliability, from the first real-world Docker test.

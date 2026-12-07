@@ -174,13 +174,15 @@ DEFAULTS = {"cacheMaxSizeGB": 60, "cacheMaxAgeHours": 168, "writeBackSeconds": 5
             "fuseNoAppleDouble": True, "fuseNoAppleXattr": True, "fuseBackend": "nfs",
             "offlineFallback": True, "probeSeconds": 5, "bwLimit": "", "language": "auto",
             "lanAccess": False, "lanToken": "", "transfersPaused": False,
-            "maxDelete": 100, "scanMaxFiles": 100000, "scanMaxMinutes": 10, "theme": "auto"}
+            "maxDelete": 100, "scanMaxFiles": 100000, "scanMaxMinutes": 10, "theme": "auto",
+            "organizeAi": "off"}
 LIMITS = {"cacheMaxSizeGB": (1, 2000), "cacheMaxAgeHours": (1, 87600), "writeBackSeconds": (1, 600),
           "pollIntervalSeconds": (10, 3600), "chunkStreams": (1, 16), "parallelDownloads": (1, 16),
           "dailyHour": (0, 23), "dailyMinute": (0, 59), "readChunkSizeMB": (1, 2048), "readAheadMB": (0, 4096),
           "attrTimeoutSec": (0, 3600), "transfers": (1, 32), "probeSeconds": (2, 120),
           "maxDelete": (1, 100000), "scanMaxFiles": (1000, 5000000), "scanMaxMinutes": (1, 240)}
-CHOICES = {"fuseBackend": ("nfs", "smb"), "language": ("auto", "tr", "en"), "theme": ("auto", "light", "dark")}
+CHOICES = {"fuseBackend": ("nfs", "smb"), "language": ("auto", "tr", "en"), "theme": ("auto", "light", "dark"),
+           "organizeAi": ("off", "claude")}
 STRINGS = {"bwLimit": re.compile(r"^$|^\d+(\.\d+)?[KMG]?$|^off$", re.I)}
 
 
@@ -295,6 +297,13 @@ MSGS = {
     "badRequest": ("bad request", "hatalı istek"),
     "unknownAction": ("unknown action", "bilinmeyen işlem"),
     "badRate": ("invalid speed limit", "geçersiz hız sınırı"),
+    # organize
+    "orgAiOff": ("AI suggestions are off (turn them on in Organize)", "AI önerileri kapalı (Düzenle sayfasından açın)"),
+    "orgAiMissing": ("Claude Code CLI not found on this Mac", "Bu Mac'te Claude Code CLI bulunamadı"),
+    "orgScanFirst": ("scan this drive first", "önce bu sürücüyü tarayın"),
+    "orgAiFailed": ("AI suggestions failed: {e}", "AI önerileri alınamadı: {e}"),
+    "orgNoPlan": ("the plan changed, refresh and select again", "plan değişti, yenileyip yeniden seçin"),
+    "orgNoUndo": ("nothing to undo", "geri alınacak bir şey yok"),
     "noThumb": ("no thumbnail", "küçük resim yok"),
     "serviceNotLoaded": ("{label} is not loaded", "{label} yüklü değil"),
     "interrupted": ("interrupted (web UI restarted)", "yarıda kaldı (panel yeniden başladı)"),
