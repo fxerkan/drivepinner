@@ -6,7 +6,7 @@ import service as S
 root = tempfile.mkdtemp()
 mnt, drive = os.path.join(root, "mnt"), os.path.join(root, "drive")
 S.STRAY = os.path.join(root, "stray")
-S.C.notify = lambda *a, **k: None
+S.C.notify = S.C.log = lambda *a, **k: None  # keep the real log clean
 d = {"id": "gd", "name": "GD"}
 w = lambda p, b: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, "w").write(b))
 w(f"{mnt}/SB/new.md", "new"); w(f"{mnt}/SB/same.md", "same"); w(f"{mnt}/SB/diff.md", "mine"); w(f"{mnt}/.DS_Store", "x")
