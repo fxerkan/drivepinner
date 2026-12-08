@@ -23,3 +23,10 @@ assert not os.path.exists(f"{drive}/.DS_Store")
 assert os.listdir(os.path.join(S.STRAY, "gd")) == [], "verified batch is removed"
 S.set_aside(d, mnt)  # empty folder: no-op
 print("ok")
+
+# Finder location name only when /etc/hosts resolves it (else FUSE-T shows "localhost")
+h = os.path.join(root, "hosts"); open(h, "w").write("127.0.0.1 localhost fuse-t\n# 127.0.0.1 DrivePinner\n")
+assert S.has_hosts_name("fuse-t", h) and not S.has_hosts_name("DrivePinner", h)
+open(h, "a").write("127.0.0.1\tdrivepinner\n")
+assert S.has_hosts_name("DrivePinner", h) and not S.has_hosts_name("x", os.path.join(root, "none"))
+print("ok hosts")

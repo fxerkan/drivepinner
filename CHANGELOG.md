@@ -3,6 +3,14 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.5 — 2026-12-08
+
+### Fixed
+- **Finder no longer lists FUSE-T drives under "localhost".** 0.9.4 named the Locations entry "DrivePinner", but
+  FUSE-T can only use a name that resolves, so without a hosts entry Finder showed "localhost". DrivePinner now uses
+  the name only when `/etc/hosts` has it, otherwise FUSE-T's own "fuse-t". To see "DrivePinner" in Locations:
+  `sudo sh -c 'echo "127.0.0.1 DrivePinner" >> /etc/hosts'`, then restart DrivePinner.
+
 ## 0.9.4 — 2026-12-08
 
 ### Fixed
@@ -18,7 +26,6 @@ All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker i
   be verified, the files stay in `~/.config/drivepinner/stray/` and a notification says so.
 
 ### Changed
-- **Finder lists the drives under "DrivePinner"** in Locations instead of "fuse-t".
 - **Attribute cache defaults to 30 seconds** (was 1). Finder, Spotlight and indexers asking for size/date no longer
   cost a round trip to rclone each second; provider changes still arrive through the 30-second poll.
 
