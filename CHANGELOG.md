@@ -3,6 +3,25 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.4 — 2026-12-08
+
+### Fixed
+- **The daily offline refresh no longer re-reads files that are already on the Mac.** It used to read every pinned
+  file through the mount each day, even when the cached copy was complete: tens of GB a day through FUSE-T's NFS
+  server (`go-nfsv4`) and rclone, for hours, at around 100% CPU. It now reads only files that are missing,
+  partly downloaded or changed on the provider.
+- **No stuck "Preparing offline" card.** A stopped offline download (`SIGTERM`) now clears its progress entry.
+- **Files written while a drive is down are no longer lost or blocking.** An app that saved into the empty drive
+  folder while the mount was down (restart, network switch) made the next mount fail ("is not empty") and left
+  the files hidden. DrivePinner now moves them aside before mounting and copies them into the drive once it is up,
+  never overwriting: a different file with the same name is kept as `name (recovered <time>)`. If a copy cannot
+  be verified, the files stay in `~/.config/drivepinner/stray/` and a notification says so.
+
+### Changed
+- **Finder lists the drives under "DrivePinner"** in Locations instead of "fuse-t".
+- **Attribute cache defaults to 30 seconds** (was 1). Finder, Spotlight and indexers asking for size/date no longer
+  cost a round trip to rclone each second; provider changes still arrive through the 30-second poll.
+
 ## 0.9.3 — 2026-12-07
 
 ### Added

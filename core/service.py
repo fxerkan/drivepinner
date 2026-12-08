@@ -11,7 +11,7 @@ edition core/supervisor.py runs it).
   reachable again the cloud mount comes back and pending uploads (dirty cache files) continue.
 - Writes per-drive state to ~/.config/drivepinner/state.json for the web UI and the menu bar.
 """
-import json, os, re, secrets, signal, socket, subprocess, sys, threading, time, urllib.parse
+import filecmp, json, os, re, secrets, shutil, signal, socket, subprocess, sys, threading, time, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
@@ -41,9 +41,11 @@ def mount_opt(s, d):
     if not C.MAC:  # Linux FUSE: AllowOther so the host and other containers can read the :rshared mount
         return {"VolumeName": d["name"], "AllowOther": True, "AttrTimeout": f"{s['attrTimeoutSec']}s"}
     o = {"VolumeName": d["name"], "NoAppleDouble": bool(s["fuseNoAppleDouble"]), "NoAppleXattr": bool(s["fuseNoAppleXattr"]),
-         "AttrTimeout": f"{s['attrTimeoutSec']}s"}
+         "AttrTimeout": f"{s['attrTimeoutSec']}s",
+         # FUSE-T: the server name Finder lists under Locations (default "fuse-t")
+         "ExtraOptions": ["location=DrivePinner"]}
     if s["fuseBackend"] == "smb":
-        o["ExtraOptions"] = ["backend=smb"]
+        o["ExtraOptions"].append("backend=smb")
     return o
 
 
@@ -79,6 +81,61 @@ def is_mounted(path):
     return any(f" on {path} (" in l or l.endswith(f" on {path}") for l in out.splitlines())
 
 
+STRAY = f"{C.CONF}/stray"   # files apps wrote into a bare mount point, per drive: stray/<id>/<time>/...
+
+
+def set_aside(d, path):
+    """Move what apps wrote into the bare mount point while the drive was down to STRAY. rclone refuses a non-empty
+    mount point, and mounting over it would hide the files; merge_stray() puts them into the drive once it is up."""
+    if is_mounted(path):
+        return
+    try:
+        names = os.listdir(path)
+    except OSError:
+        return
+    if not names:
+        return
+    dest = os.path.join(STRAY, d["id"], time.strftime("%Y%m%d-%H%M%S"))
+    os.makedirs(dest, exist_ok=True)
+    for n in names:
+        shutil.move(os.path.join(path, n), os.path.join(dest, n))
+    C.log(f"{d['id']}: moved {len(names)} item(s) written into the unmounted folder to {dest}")
+
+
+def merge_stray(d, path):
+    """Copy set-aside files into the mounted drive. Never overwrites: an existing different file keeps its name and
+    the set-aside copy gets ' (recovered <time>)'. The set-aside folder goes only when every copy verified."""
+    base = os.path.join(STRAY, d["id"])
+    for stamp in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        src_root, ok, n = os.path.join(base, stamp), True, 0
+        for root, _, files in os.walk(src_root):
+            for name in files:
+                if name == ".DS_Store" or name.startswith("._"):
+                    continue  # Finder/AppleDouble litter
+                src = os.path.join(root, name)
+                dst = os.path.join(path, os.path.relpath(src, src_root))
+                try:
+                    if os.path.exists(dst):
+                        if filecmp.cmp(src, dst, shallow=False):
+                            continue
+                        stem, ext = os.path.splitext(dst)
+                        dst = f"{stem} (recovered {stamp}){ext}"
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    shutil.copyfile(src, dst)  # no xattrs: the mount refuses some of them
+                    ok = filecmp.cmp(src, dst, shallow=False) and ok
+                    n += 1
+                except OSError as e:
+                    ok = False
+                    C.log(f"{d['id']}: could not restore {src}: {e}")
+        if ok:
+            shutil.rmtree(src_root)
+            C.log(f"{d['id']}: restored {n} file(s) written while the drive was down ({stamp})")
+        else:
+            C.notify(C.tr(f"{d['name']}: files kept aside", f"{d['name']}: dosyalar kenarda tutuluyor"),
+                     C.tr(f"Some files written while the drive was down could not be copied in. They are safe in {src_root}",
+                          f"Sürücü kapalıyken yazılan bazı dosyalar içeri kopyalanamadı. {src_root} içinde güvende."), "error")
+
+
 UNMOUNT_CMDS = ((["umount", "-f"], ["diskutil", "unmount", "force"]) if C.MAC else
                 (["fusermount3", "-uz"], ["fusermount", "-uz"], ["umount", "-l"]))  # lazy: never blocks on a busy mount
 
@@ -112,19 +169,24 @@ class DriveMount:
         os.makedirs(self.path, exist_ok=True)
         last = ""
         for mtype in MOUNT_TYPES:
-            try:
-                # a big cache is scanned before the mount answers (225k objects: ~2 min), so wait long
-                C.rc("mount/mount", timeout=900, fs=self.d["remote"], mountPoint=self.path, mountType=mtype,
-                     vfsOpt=vfs_opt(s), mountOpt=mount_opt(s, self.d))
-                time.sleep(3)  # a FUSE mount can be accepted, then dropped seconds later
-                if is_mounted(self.path):
-                    self.set("online", "" if mtype != "nfsmount" else C.msg("fuseFallback"))
-                    C.log(f"{self.d['id']}: online ({mtype})")
-                    return True
-                last = f"{mtype}: mount disappeared"
-            except Exception as e:
-                last = f"{mtype}: {e}"
-            self.unmount_online()
+            for _ in range(3):  # apps may write into the bare folder during the slow mount call: set aside, retry
+                set_aside(self.d, self.path)
+                try:
+                    # a big cache is scanned before the mount answers (225k objects: ~2 min), so wait long
+                    C.rc("mount/mount", timeout=900, fs=self.d["remote"], mountPoint=self.path, mountType=mtype,
+                         vfsOpt=vfs_opt(s), mountOpt=mount_opt(s, self.d))
+                    time.sleep(3)  # a FUSE mount can be accepted, then dropped seconds later
+                    if is_mounted(self.path):
+                        self.set("online", "" if mtype != "nfsmount" else C.msg("fuseFallback"))
+                        C.log(f"{self.d['id']}: online ({mtype})")
+                        merge_stray(self.d, self.path)
+                        return True
+                    last = f"{mtype}: mount disappeared"
+                except Exception as e:
+                    last = f"{mtype}: {e}"
+                self.unmount_online()
+                if "not empty" not in last:
+                    break
         self.error = last
         C.log(f"{self.d['id']}: cloud mount failed: {last}")
         return False
@@ -152,6 +214,7 @@ class DriveMount:
             for rel in offline_index.index(C.meta_dir(self.d)):
                 f.write(rel + "\n"); n += 1
         os.makedirs(self.path, exist_ok=True)
+        set_aside(self.d, self.path)  # read-only view: written-in files wait in STRAY for the cloud mount
         log = open(C.LOG_RCLONE, "a")
         self.offline_proc = subprocess.Popen(
             [C.rclone_bin(), "mount", cache, self.path, "--read-only", "--files-from", files_from,

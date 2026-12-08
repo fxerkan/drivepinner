@@ -170,7 +170,7 @@ def clean_rel(rel):
 # ---------------------------------------------------------------- settings
 DEFAULTS = {"cacheMaxSizeGB": 60, "cacheMaxAgeHours": 168, "writeBackSeconds": 5, "pollIntervalSeconds": 30,
             "chunkStreams": 4, "parallelDownloads": 4, "notifications": True, "dailyHour": 3, "dailyMinute": 30,
-            "errorsClearedAt": "", "readChunkSizeMB": 128, "readAheadMB": 0, "attrTimeoutSec": 1, "transfers": 4,
+            "errorsClearedAt": "", "readChunkSizeMB": 128, "readAheadMB": 0, "attrTimeoutSec": 30, "transfers": 4,
             "fuseNoAppleDouble": True, "fuseNoAppleXattr": True, "fuseBackend": "nfs",
             "offlineFallback": True, "probeSeconds": 5, "bwLimit": "", "language": "auto",
             "lanAccess": False, "lanToken": "", "transfersPaused": False,

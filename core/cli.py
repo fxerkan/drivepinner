@@ -26,7 +26,7 @@ cache's LRU eviction and stays available offline (see service.py for the offline
                                             (written to the config dir, 0600; empty values "" "" remove it)
   drivepinner reset-account                 forget the web UI account and sessions (next visit: create one)
 """
-import json, os, re, shutil, subprocess, sys, threading, time, unicodedata, urllib.request
+import json, os, re, shutil, signal, subprocess, sys, threading, time, unicodedata, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
@@ -62,11 +62,13 @@ def fetch(d, rel, find_args=()):
     C.add_line(C.ACTIVE, key)
     par = str(C.settings()["parallelDownloads"])
     try:
+        find = subprocess.run(["find", target, "-type", "f", *find_args, "-print0"], stdout=subprocess.PIPE)
+        # only read what is missing: re-reading complete cache copies pushed the whole pin set (tens of GB) through
+        # the NFS mount every day and kept go-nfsv4 + rclone busy for hours
+        todo = uncached(d, [os.fsdecode(p) for p in find.stdout.split(b"\0") if p])
         # FUSE mount serves requests in parallel, so several readers do not block Finder
-        find = subprocess.Popen(["find", target, "-type", "f", *find_args, "-print0"], stdout=subprocess.PIPE)
         rc = subprocess.run(["xargs", "-0", "-n", "32", "-P", par, "nice", "-n", "10", "cat"],
-                            stdin=find.stdout, stdout=subprocess.DEVNULL).returncode
-        find.wait()
+                            input=os.fsencode("\0".join(todo)), stdout=subprocess.DEVNULL).returncode if todo else 0
         ok = rc == 0 and find.returncode == 0
     finally:
         C.remove_line(C.ACTIVE, key)
@@ -75,6 +77,19 @@ def fetch(d, rel, find_args=()):
         C.notify(C.tr("Offline download incomplete", "Offline indirme tamamlanamadı"),
                  C.tr(f"{key} — details and Retry: DrivePinner > Offline", f"{key} — ayrıntı ve Tekrar dene: DrivePinner > Offline"), "error")
     return ok
+
+
+def uncached(d, paths):
+    """Mount paths whose VFS cache copy is missing, partial or stale (size differs)."""
+    mount, out = C.mount_path(d), []
+    for p in paths:
+        try:
+            size = os.stat(p).st_size
+        except OSError:
+            continue  # gone since find listed it
+        if C.local_state(d, os.path.relpath(p, mount), size)[0] != "ok":
+            out.append(p)
+    return out
 
 
 def file_id(d, rel):
@@ -504,4 +519,7 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    # SIGTERM -> SystemExit so finally blocks run (fetch() would otherwise leave a stale line in active.txt
+    # and the UI keeps showing "Preparing offline")
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     main(sys.argv[1:])
