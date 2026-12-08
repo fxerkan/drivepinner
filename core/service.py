@@ -37,13 +37,23 @@ def vfs_opt(s):
             "FilePerms": 0o600 if C.MAC else 0o644}
 
 
+def has_hosts_name(name, hosts="/etc/hosts"):
+    try:
+        with open(hosts) as f:
+            return any(name.lower() in l.split("#")[0].lower().split()[1:] for l in f)
+    except OSError:
+        return False
+
+
 def mount_opt(s, d):
     if not C.MAC:  # Linux FUSE: AllowOther so the host and other containers can read the :rshared mount
         return {"VolumeName": d["name"], "AllowOther": True, "AttrTimeout": f"{s['attrTimeoutSec']}s"}
     o = {"VolumeName": d["name"], "NoAppleDouble": bool(s["fuseNoAppleDouble"]), "NoAppleXattr": bool(s["fuseNoAppleXattr"]),
-         "AttrTimeout": f"{s['attrTimeoutSec']}s",
-         # FUSE-T: the server name Finder lists under Locations (default "fuse-t")
-         "ExtraOptions": ["location=DrivePinner"]}
+         "AttrTimeout": f"{s['attrTimeoutSec']}s", "ExtraOptions": []}
+    if has_hosts_name("DrivePinner"):
+        # FUSE-T: the server name Finder lists under Locations. It must resolve (FUSE-T's installer adds
+        # "127.0.0.1 fuse-t" to /etc/hosts); an unknown name falls back to "localhost", worse than "fuse-t"
+        o["ExtraOptions"].append("location=DrivePinner")
     if s["fuseBackend"] == "smb":
         o["ExtraOptions"].append("backend=smb")
     return o
