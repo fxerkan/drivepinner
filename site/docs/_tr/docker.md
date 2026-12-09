@@ -158,8 +158,11 @@ docker exec -e E2E_WRITE=1 -e E2E_PROVIDER=dropbox drivepinner /app/tests/offlin
 ## Derleme {#building}
 
 ```sh
-docker buildx build --platform linux/arm64,linux/amd64 -f docker/Dockerfile -t fxerkan/drivepinner:0.9.2 --push .
+docker buildx build --platform linux/arm64,linux/amd64 -f docker/Dockerfile -t fxerkan/drivepinner:$(cat VERSION) --push .
 ```
+
+`main`e yapılan ve imajın içeriğini değiştiren her merge, `fxerkan/drivepinner:<VERSION>` ve `:latest` imajlarını
+otomatik olarak derleyip yayımlar (`.github/workflows/docker.yml`); yukarıdaki komut elle derleme içindir.
 
 Dockerfile, resmî rclone ikili dosyasını (sabitlenmiş sürüm, SHA256'sı rclone'un yayımladığı `SHA256SUMS` ile
 doğrulanır), `fuse3`, `tini` ve Python 3'ü `debian:trixie-slim` üzerine kurar.

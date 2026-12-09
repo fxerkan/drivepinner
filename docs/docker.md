@@ -152,8 +152,11 @@ docker exec -e E2E_WRITE=1 -e E2E_PROVIDER=dropbox drivepinner /app/tests/offlin
 ## Building
 
 ```sh
-docker buildx build --platform linux/arm64,linux/amd64 -f docker/Dockerfile -t fxerkan/drivepinner:0.9.2 --push .
+docker buildx build --platform linux/arm64,linux/amd64 -f docker/Dockerfile -t fxerkan/drivepinner:$(cat VERSION) --push .
 ```
+
+Every merge to `main` that changes the image contents builds and publishes `fxerkan/drivepinner:<VERSION>` and
+`:latest` automatically (`.github/workflows/docker.yml`); the command above is for a manual build.
 
 The Dockerfile installs the official rclone binary (pinned version, SHA256 checked against rclone's published
 `SHA256SUMS`), `fuse3`, `tini` and Python 3 on `debian:trixie-slim`.
