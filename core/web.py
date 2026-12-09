@@ -119,6 +119,8 @@ BENIGN = {
     "Failed to unmount": "unmount",
     "mount not found": "unmount",
     "source file is being updated": "updating",   # changed while uploading: rclone uploads it again once stable
+    "is unexpectedly larger than the remote object": "larger",  # cloud still has the empty placeholder: the cached copy is uploaded
+    "failed to read input JSON": "rcclosed",      # an RC caller (status probe) hung up before sending its request
 }
 ISSUES_IGNORED_FILE = f"{C.CONF}/issues-ignored.json"   # {"once": {issue key: last seen}, "patterns": [issue key]}
 URL_RE = re.compile(r'"?\b(?:https?)://([^/\s"?]+)(/[^\s"?]*)?(\?[^\s"]*)?"?')

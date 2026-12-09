@@ -60,6 +60,15 @@ class Issues(unittest.TestCase):
         self.assertEqual(e["hint"], "updating")
         self.assertEqual(e["items"], ["Docs/plan.docx"])
 
+    def test_self_healing_messages_are_benign(self):
+        with open(C.LOG_RCLONE, "w") as f:
+            f.write("2026/12/09 16:58:55 ERROR : Rec/mic.pcm: vfs cache: cached file (46273968) is unexpectedly larger "
+                    "than the remote object (0). The cached file is likely corrupted after an unclean shutdown; "
+                    "recovering the 0 bytes available from the remote\n"
+                    '2026/12/09 16:59:36 ERROR : rc: "core/version": error: failed to read input JSON: read tcp '
+                    "127.0.0.1:5572->127.0.0.1:51531: read: socket is not connected\n")
+        self.assertEqual({e["hint"] for e in web.errors()}, {"larger", "rcclosed"})
+
     def test_short_url(self):
         self.assertEqual(web.readable('GET "https://api.dropboxapi.com/2/files/list_folder?x=1": 500'),
                          "GET api.dropboxapi.com/2/files/…: 500")

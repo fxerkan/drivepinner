@@ -3,6 +3,15 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.6 — 2026-12-09
+
+### Fixed
+- **Two self-healing rclone messages no longer show under "Needs attention" or as Mac notifications.** "vfs cache:
+  cached file … is unexpectedly larger than the remote object (0)" appears when the cloud still holds an empty
+  placeholder of a file being written on the Mac (e.g. a recording in progress); the local copy is kept and uploaded.
+  "failed to read input JSON … socket is not connected" is a status check that hung up before rclone answered. Both
+  are listed under "Resolved automatically" with an explanation.
+
 ## 0.9.5 — 2026-12-08
 
 ### Fixed
