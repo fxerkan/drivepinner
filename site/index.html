@@ -248,7 +248,7 @@ if(l!=='tr'&&l!=='en')l=/^tr\b/i.test(navigator.language||'')?'tr':'en';d.lang=l
     </ol>
     <div class="offline-branch">
       <div class="ob-line" aria-hidden="true"></div>
-      <p data-i18n-html="fOffline"><b>No network?</b> A connectivity probe per provider swaps the mount to a <b>read-only view of the files that are completely downloaded</b> within about 10 seconds — and back when the provider answers again. Partly downloaded files are never shown as empty files.</p>
+      <p data-i18n-html="fOffline"><b>No network?</b> The drive folder <b>stays mounted</b> — downloaded files open, new edits upload when the connection is back. With no network at start it shows a <b>read-only view of the files that are completely downloaded</b>; partly downloaded files are never shown as empty files.</p>
     </div>
 
     <!-- offline demo -->
@@ -300,7 +300,7 @@ if(l!=='tr'&&l!=='en')l=/^tr\b/i.test(navigator.language||'')?'tr':'en';d.lang=l
       <article class="card c-guard">
         <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span>
         <h3 data-i18n="ft2">Offline guarantee</h3>
-        <p data-i18n-html="ft2d">No network at boot or mid-session? The drive switches to a read-only view of completely downloaded files in ~10 s, and back automatically. Edits made just before the drop upload after reconnect. Covered by <code>tests/offline_e2e.sh</code>.</p>
+        <p data-i18n-html="ft2d">Network gone mid-session? The folder stays mounted, so apps keep their save folders and edits upload after reconnect. No network at boot? A read-only view of completely downloaded files. Covered by <code>tests/offline_e2e.sh</code>.</p>
       </article>
       <article class="card c-fast">
         <span class="card-ic"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
@@ -580,7 +580,7 @@ sudo docker compose -p drivepinner -f /var/lib/casaos/apps/drivepinner/docker-co
 <td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv2">MIT</small></span></td>
 <td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv3">any rclone backend</small></span></td>
 <td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span></span></td>
-<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv4">guaranteed: read-only view of complete files in ~10 s, back automatically</small></span></td>
+<td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv4">guaranteed: stays mounted, complete files readable, uploads after reconnect</small></span></td>
 <td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv5">FUSE-T</small></span></td>
 <td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv6">menu + badges</small></span></td>
 <td><span class="v y"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="sr" data-i18n="yes">Yes</span><small data-i18n="cv7">web UI, phone on LAN</small></span></td>
@@ -783,7 +783,7 @@ sudo docker compose -p drivepinner -f /var/lib/casaos/apps/drivepinner/docker-co
     <div class="faq">
       <details><summary data-i18n="q1">Is DrivePinner free?</summary><p data-i18n="a1">Yes. It is open source under the MIT license. You only pay your cloud providers, as before.</p></details>
       <details><summary data-i18n="q2">Can it replace Google Drive for desktop, OneDrive or Dropbox?</summary><p data-i18n="a2">That is the idea: DrivePinner mounts those accounts through rclone, so the vendor apps and their File Provider extensions are no longer needed for browsing, opening and pinning files.</p></details>
-      <details><summary data-i18n="q3">What exactly happens when I go offline?</summary><p data-i18n-html="a3">Within about 10 seconds the drive’s folder switches to a read-only view of the files that are completely downloaded. Partly downloaded files are never shown as empty files. When the provider is reachable again, the cloud folder returns and edits made just before the drop are uploaded. Guide: <a href="docs/en/offline.html#without-internet" data-doc="offline.html#without-internet">Offline files</a></p></details>
+      <details><summary data-i18n="q3">What exactly happens when I go offline?</summary><p data-i18n-html="a3">The drive’s folder stays mounted: downloaded files open as usual and new edits upload when the provider is reachable again. If DrivePinner starts with no network, the folder shows a read-only view of the files that are completely downloaded; partly downloaded files are never shown as empty files. Guide: <a href="docs/en/offline.html#without-internet" data-doc="offline.html#without-internet">Offline files</a></p></details>
       <details><summary data-i18n="q4">Does it need a kernel extension or macFUSE?</summary><p data-i18n="a4">No. It uses FUSE-T, which runs in user space without a kernel extension. If FUSE-T is not available DrivePinner falls back to rclone’s NFS mount.</p></details>
       <details><summary data-i18n="q5">Where are my sign-in details stored?</summary><p data-i18n="a5">In rclone’s configuration file on your own machine. DrivePinner never sends them anywhere else, never shows them and never writes them to a log. On the Mac the internal rclone password lives in the Keychain.</p></details>
       <details><summary data-i18n="q6">I already use rclone. Can I keep my remotes?</summary><p data-i18n-html="a6">Yes. The add-drive wizard lists remotes that are already set up (“Already set up on this Mac”), or run <code>drivepinner add-drive &lt;remote:&gt; [name] [mount]</code>. Guide: <a href="docs/en/add-drive.html#2-pick-a-service" data-doc="add-drive.html#2-pick-a-service">Add a drive</a></p></details>

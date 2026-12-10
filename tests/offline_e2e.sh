@@ -6,8 +6,8 @@
 #   E2E_PROVIDER=dropbox   provider type of the remote (default drive)
 #   E2E_WRITE=1            also: write a file, cut the network before it uploads, read it offline, reconnect and
 #                          check that it reached the provider (needs a writable test folder; the file is deleted)
-# Checks: online read -> network lost mid-session -> offline view (same checksums, partial files hidden, no hang)
-#         -> network back (cloud mount again) -> service restarted with no network (offline at boot).
+# Checks: online read -> network lost mid-session -> the cloud mount stays (same checksums, writable, no hang)
+#         -> network back (uploads continue) -> service restarted with no network (read-only offline view at boot).
 set -u
 REMOTE=$1; shift; FILES=("$@")
 HERE=$(cd "$(dirname "$0")" && pwd); CORE=$HERE/../core
@@ -49,12 +49,16 @@ if [[ "${E2E_WRITE:-}" == 1 ]]; then
   proxy_down; PROXY_CUT_FOR_WRITE=1   # cut before the write-back delay ends: the upload must wait
 fi
 
-[[ -z "${PROXY_CUT_FOR_WRITE:-}" ]] && proxy_down; t0=$SECONDS
-wait_mode offline && ok "switched to offline view in $((SECONDS - t0)) s" || bad "did not switch offline"
+[[ -z "${PROXY_CUT_FOR_WRITE:-}" ]] && proxy_down
+sleep 20   # several probes: the service must not swap the mount (apps would lose their folder)
+[[ "$(st)" == online ]] && ok "cloud mount kept while the network is down" || bad "mount swapped to $(st)"
 [[ "$(sums)" == "$ONLINE" ]] && ok "cached files readable offline, checksums match" || bad "offline checksums"
-read_only "$MNT" && ok "offline view is read-only" || bad "offline view not read-only"
+read_only "$MNT" && bad "folder became read-only" || ok "folder stays writable"
 t0=$SECONDS; T 10 ls $MNT > /dev/null && ok "listing offline in $((SECONDS - t0)) s" || bad "listing hung"
-[[ -n "$UNREAD" && -e "$MNT/$UNREAD" ]] && bad "not-downloaded $UNREAD visible offline" || ok "not-downloaded file (${UNREAD:-none}) hidden offline"
+if [[ -n "$UNREAD" ]]; then  # a file that was never downloaded must fail, not hang
+  t0=$SECONDS; T 90 cat "$MNT/$UNREAD" > /dev/null 2>&1; rc=$?
+  (( rc == 124 || rc == 142 )) && bad "reading not-downloaded $UNREAD hung" || ok "not-downloaded $UNREAD returned in $((SECONDS - t0)) s"
+fi
 if [[ -n "${WNAME:-}" ]]; then
   [[ "$(T 10 cat "$MNT/$WNAME" 2>/dev/null)" == "$WTEXT" ]] && ok "pending upload readable offline" || bad "pending upload not visible offline"
   # asked over the real network (no proxy): the file must not be on the provider yet
@@ -65,7 +69,6 @@ if [[ -n "${WNAME:-}" ]]; then
 fi
 
 proxy_up; t0=$SECONDS
-wait_mode online && ok "back online in $((SECONDS - t0)) s" || bad "did not come back online"
 [[ "$(sums)" == "$ONLINE" ]] && ok "files readable after reconnect" || bad "read after reconnect"
 if [[ -n "${WNAME:-}" ]]; then
   up=""; for i in $(seq 1 60); do

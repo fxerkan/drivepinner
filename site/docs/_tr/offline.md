@@ -40,10 +40,13 @@ DrivePinner tüm dosyaları arka planda indirir; **Offline** sayfası her öğen
 
 ## İnternet yokken {#without-internet}
 
-Bir sağlayıcıya ulaşılamazsa (ağ yoksa ya da bağlama başarısız olursa) sürücünün klasörü yaklaşık 10 saniye içinde
-**tamamen indirilmiş dosyaların salt okunur görünümüne** geçer. Yarım inmiş dosyalar asla boş dosya olarak
-gösterilmez. Bağlantı geri geldiğinde bulut klasörü geri döner ve ağ kesilmeden hemen önce yapılan değişiklikler
-yüklenir.
+Sürücü bağlıyken ağ kesilirse (Mac uyur, Wi-Fi değişir) klasör **bağlı kalır**: uygulamalar kaydettikleri klasörü
+kaybetmez, indirilmiş dosyalar her zamanki gibi açılır, yeni değişiklikler bağlantı gelince yüklenir. Hiç
+indirilmemiş bir dosyayı açmak beklemek yerine hata verir.
+
+DrivePinner açılırken sağlayıcıya ulaşılamazsa (ya da bağlama başarısız olursa) sürücünün klasörü **tamamen
+indirilmiş dosyaların salt okunur görünümünü** gösterir. Yarım inmiş dosyalar asla boş dosya olarak gösterilmez.
+Sağlayıcı yanıt verince yerine bulut klasörü gelir.
 
 ## Yalnız çevrimiçi sürücüler {#online-only-drives}
 
