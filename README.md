@@ -27,9 +27,10 @@ does not stall Finder) and adds what rclone lacks on its own.
 ## Features
 
 - **Pin anything offline** from Finder (right-click), the web UI, or `drivepinner pin <path>`; badges show what is local.
-- **Offline guarantee**: if the provider is unreachable (or the mount fails) the drive folder switches to a read-only
-  view of files that are *completely* downloaded; partial files are never shown as zeros. Edits made just before the
-  network dropped stay visible and upload after reconnect. Verified by `tests/offline_e2e.sh`.
+- **Offline guarantee**: when the network drops (sleep, Wi-Fi change) the drive folder stays mounted: apps keep their
+  folder, downloaded files stay readable and new edits upload after reconnect. If the provider is unreachable at
+  start (or the mount fails) the folder shows a read-only view of files that are *completely* downloaded; partial
+  files are never shown as zeros. Verified by `tests/offline_e2e.sh`.
 - **All drives in one place**: explorer, offline list, activity and statistics across every drive. Online-only drives
   (e.g. a work OneDrive) never keep offline copies.
 - **Web UI** (http://127.0.0.1:5590): overview, explorer with thumbnails and folder sizes, offline list with
@@ -89,8 +90,10 @@ drivepinner open|link <path> | selfcheck | gui
 ## How it works
 
 `core/service.py` runs one rclone RC server and mounts every drive through it (`vfs-cache-mode full`). Pinning reads
-files into the VFS cache and the daily job re-reads them so LRU eviction never drops them. A connectivity probe per
-provider swaps the mount to `rclone mount <cache> --read-only --files-from <complete files>` when offline.
+files into the VFS cache and the daily job re-reads them so LRU eviction never drops them. When a cloud mount
+cannot be created (no network at start) a connectivity probe per provider mounts `rclone mount <cache> --read-only
+--files-from <complete files>` instead, and swaps to the cloud mount once the provider answers. A cloud mount that is
+up is never swapped on a network drop.
 The RC password lives in the Keychain and is passed through the environment, never on the command line.
 
 ## License

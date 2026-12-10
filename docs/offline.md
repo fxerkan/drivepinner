@@ -40,10 +40,13 @@ are not downloaded again.
 
 ## Without internet
 
-If a provider cannot be reached (no network, or the mount fails), the drive's folder switches to a **read-only view
-of the files that are completely downloaded** within about 10 seconds. Partly downloaded files are never shown as
-empty files. When the connection is back the cloud folder returns and edits made just before the network dropped are
-uploaded.
+When the network drops while the drive is mounted (the Mac sleeps, Wi-Fi changes), the folder **stays mounted**:
+apps keep the folder they save into, downloaded files open as usual and new edits upload when the connection is back.
+Opening a file that was never downloaded fails with an error instead of waiting.
+
+If a provider cannot be reached when DrivePinner starts (or the mount fails), the drive's folder shows a **read-only
+view of the files that are completely downloaded**. Partly downloaded files are never shown as empty files. When the
+provider answers the cloud folder takes its place.
 
 ## Online-only drives
 

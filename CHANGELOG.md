@@ -3,6 +3,24 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.7 — 2026-12-10
+
+### Fixed
+- **The drive folder no longer disappears when the Mac sleeps or the network drops.** A probe that failed twice (for
+  example during a DarkWake with Wi-Fi off) swapped the cloud mount for the read-only offline view and back again
+  later. Each swap gave the folder a new identity, so apps lost the folders they had saved (Xnip's screenshot
+  location turned "unspecified") and could not write there. A mounted drive now stays mounted: downloaded files
+  open, new edits upload after reconnect. The read-only offline view is only used when DrivePinner starts with no
+  network.
+- **A file the provider stops sending no longer freezes its folder for up to an hour.** rclone now gives up on a
+  silent connection after 30 s (was 2 min) with 2 low-level retries (was 3). FUSE-T holds the whole folder while a
+  read waits, so before this, Finder, QuickTime and other apps could hang on every file in that folder.
+
+### Added
+- **Mount watchdog.** The service checks every 30 s for mount reads stuck on a download and notifies you once
+  ("Cloud is slow to answer") when one has waited 2 min. It never remounts, because a remount breaks apps' saved
+  folders.
+
 ## 0.9.6 — 2026-12-09
 
 ### Fixed

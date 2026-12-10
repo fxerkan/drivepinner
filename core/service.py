@@ -4,14 +4,14 @@ edition core/supervisor.py runs it).
 - Runs one rclone `gui` process (RC API + rclone web GUI). The RC password is generated on every start, kept in the
   Keychain (Linux: a 0600 file in the config folder) and handed over in the environment, never on the command line (ps would show it).
 - Mounts every enabled drive through RC (FUSE-T, rclone nfsmount as fallback; Linux: kernel FUSE, allow_other).
-- Offline guarantee. rclone cannot create a cloud mount without network (it must look up the root folder), and while
-  the network is gone a read of an uncached file blocks for minutes. So the service probes each provider every few
-  seconds; when it is unreachable (or the cloud mount fails), the drive's folder is switched to a read-only mount of
-  rclone's own cache, filtered to files that are completely downloaded (offline_index). When the provider is
-  reachable again the cloud mount comes back and pending uploads (dirty cache files) continue.
+- Offline guarantee. rclone cannot create a cloud mount without network (it must look up the root folder). So when
+  the provider is unreachable at start (or the cloud mount fails), the drive's folder gets a read-only mount of
+  rclone's own cache, filtered to files that are completely downloaded (offline_index); the service probes the
+  provider every few seconds and brings the cloud mount back when it is reachable. A cloud mount that is already up
+  is never swapped when the network drops: apps keep their folder, cached files stay readable, writes wait to upload.
 - Writes per-drive state to ~/.config/drivepinner/state.json for the web UI and the menu bar.
 """
-import filecmp, json, os, re, secrets, shutil, signal, socket, subprocess, sys, threading, time, urllib.parse
+import base64, filecmp, json, os, re, secrets, shutil, signal, socket, subprocess, sys, threading, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
@@ -19,8 +19,10 @@ import offline_index
 import serves
 
 FUSE_T_LIB = "/usr/local/lib/libfuse-t.dylib"
-SWITCH_AFTER = 2          # consecutive probes before switching online <-> offline
+SWITCH_AFTER = 2          # consecutive probes before switching offline -> online
 MASK = re.compile(r"pass=[^&\s]+")
+STUCK_AFTER = 120         # seconds a mount read may wait on a download before the watchdog reports it
+WATCH_EVERY = 30
 
 ENV = dict(os.environ)
 if os.path.exists(FUSE_T_LIB):
@@ -162,6 +164,16 @@ def force_unmount(path):
             C.log(f"{path}: {cmd[0]} timed out")
 
 
+def stuck_reads(dump):
+    """Mount reads waiting on a download in a rclone goroutine dump: {(goroutine id, cache item)}."""
+    out = set()
+    for block in dump.split("\n\n"):
+        if "cmount.(*FS).Read" in block and "Downloaders).Download" in block:
+            item = re.search(r"vfscache\.\(\*Item\)\.ReadAt\((0x[0-9a-f]+)", block)
+            out.add((block.split()[1], item.group(1) if item else ""))
+    return out
+
+
 class DriveMount:
     def __init__(self, d):
         self.d = d
@@ -286,17 +298,16 @@ class DriveMount:
         self.mount_offline(self.error or C.msg("mountFailed"))
         return False
 
-    def go_offline(self, reason):
-        self.unmount_online()
-        self.mount_offline(reason)
-
     def tick(self):
         up = reachable(self.d)
         self.good, self.bad = (self.good + 1, 0) if up else (0, self.bad + 1)
         if self.mode == "online":
-            if self.bad >= SWITCH_AFTER:
-                self.go_offline(C.msg("noConnection", host=C.host_of(self.d)))
-            elif not is_mounted(self.path):
+            # Network lost mid-session (sleep, Wi-Fi change): keep the cloud mount. Its full VFS cache keeps serving
+            # downloaded files and queues writes; swapping mounts would pull the folder out from under apps and
+            # break the folder bookmarks they saved (e.g. Xnip's save location turns "unspecified").
+            if self.bad == SWITCH_AFTER:
+                C.log(f"{self.d['id']}: no connection to {C.host_of(self.d)}; keeping the cloud mount")
+            if not is_mounted(self.path):
                 C.log(f"{self.d['id']}: cloud mount vanished, remounting")
                 self.go_online()
         elif self.mode in ("offline", "error", "connecting"):
@@ -322,6 +333,9 @@ class Service:
         self.rclone = None
         self.stopping = False
         self.serves_at = 0
+        self.watch_at = 0
+        self.waiting = {}     # stuck read -> first seen; the watchdog only reports, it never remounts
+        self.reported = False
 
     def start_rclone(self):
         pw = secrets.token_hex(24)
@@ -330,8 +344,9 @@ class Service:
         s = C.settings()
         args = [C.rclone_bin(), "gui", "--no-open-browser", "--addr", C.GUI_ADDR, "--api-addr", C.RC_ADDR,
                 "--cache-dir", C.RCLONE_CACHE, "--log-level", "INFO",
-                # fail fast on dead connections (defaults: 1 min connect, 5 min idle, 10 retries)
-                "--contimeout", "10s", "--timeout", "2m", "--low-level-retries", "3",
+                # fail fast on dead connections (defaults: 1 min connect, 5 min idle, 10 retries). A mount read waits
+                # for up to 11 failed download attempts, and FUSE-T holds the whole folder meanwhile: keep each short
+                "--contimeout", "10s", "--timeout", "30s", "--low-level-retries", "2",
                 "--transfers", str(s["transfers"])]
         if s["transfersPaused"]:
             args += ["--bwlimit", C.PAUSE_RATE]
@@ -431,6 +446,33 @@ class Service:
                     C.log(f"{m.d['id']}: tick error: {e}")
             self.write_state()
             self.restore_serves()
+            self.watchdog()
+
+    def watchdog(self):
+        """Report mount reads stuck on a download (the provider stopped answering). Never remounts: a remount gives
+        the folder a new identity and apps lose the folders they saved. The short rclone timeouts end the wait."""
+        if time.time() - self.watch_at < WATCH_EVERY:
+            return
+        self.watch_at = now = time.time()
+        try:
+            req = urllib.request.Request(C.RC_URL + "debug/pprof/goroutine?debug=2", headers={"Authorization": "Basic " +
+                                         base64.b64encode(f"{C.RC_USER}:{C.rc_password()}".encode()).decode()})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                cur = stuck_reads(r.read().decode(errors="replace"))
+        except Exception:
+            return
+        self.waiting = {k: self.waiting.get(k, now) for k in cur}
+        old = [k for k, t in self.waiting.items() if now - t >= STUCK_AFTER]
+        if old and not self.reported:
+            self.reported = True
+            mins = int((now - min(self.waiting[k] for k in old)) // 60)
+            C.log(f"watchdog: {len(old)} mount read(s) waiting {mins}+ min on a download; the mount stays")
+            C.notify(C.tr("Cloud is slow to answer", "Bulut yanıt vermekte gecikiyor"),
+                     C.tr(f"{len(old)} file(s) have been opening for {mins}+ min. The drive stays mounted; it clears by itself.",
+                          f"{len(old)} dosya {mins}+ dk'dır açılıyor. Sürücü bağlı kalıyor; kendiliğinden düzelir."), "error")
+        elif not old and self.reported:
+            self.reported = False
+            C.log("watchdog: mount reads flowing again")
 
     def stop(self, code=0):
         if self.stopping:
