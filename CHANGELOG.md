@@ -3,6 +3,33 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.8 — 2026-12-11
+
+### Fixed
+- **Saving a new file on a drive no longer fails with "Is a directory" or an input/output error.** On FUSE-T's SMB
+  backend (the new default, below), a file created while no other file was open on the drive got the details of the
+  drive's root folder back, so the save failed (`echo > file`, TextEdit, Word, cp). DrivePinner now keeps one small
+  hidden file (`.drivepinner` at the drive root) open while the drive is mounted, which avoids the FUSE-T bug.
+- **Old FUSE-T servers are cleaned up.** FUSE-T's SMB servers kept running after an unmount, each holding a port and a
+  network name. A remount now stops the ones left for that mount point.
+- **The offline list no longer shows files that can never be downloaded as missing.** Google Drive allows two
+  folders with the same name in one place; the mount shows only one, so the other's files cannot be reached. They
+  were counted as missing on every scan. They are now listed apart, with a note to merge the folders in Drive.
+- **The daily check no longer shows a complete offline folder as downloading.** A pinned folder is shown as
+  downloading only when files are actually being downloaded.
+- **Files no longer hang when opened from a drive.** With FUSE-T's NFS backend, opening some files (a video in
+  QuickTime, a file double-clicked in Finder) could hang the app inside macOS, and after that every file in the same
+  folder; Finder then reported "There was a problem connecting to the server". FUSE-T's SMB backend opens the same
+  files at once, so it is now the default and existing installs move to it once. Mount points, Finder names and
+  aliases stay the same; NFS remains selectable in Settings.
+- **A remount takes seconds, not a minute.** Each remount used to rescan the whole local cache (190k files: about a
+  minute in which the drive could not be opened). DrivePinner now keeps the drive's cache open between remounts
+  through a local-only connection (a private socket, not a network port).
+- **A drive whose mount died is remounted within seconds.** When FUSE-T's session for a drive ended on its own, a dead
+  entry stayed in the Mac's mount table, so DrivePinner kept showing the drive online. Apps could no longer save to
+  it (TextEdit: "volume does not support permanent version storage", then save errors) until a manual remount. The
+  service now also asks rclone whether it still serves the mount, and clears the dead entry and remounts if not.
+
 ## 0.9.7 — 2026-12-10
 
 ### Fixed

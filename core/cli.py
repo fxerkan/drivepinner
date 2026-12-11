@@ -59,13 +59,14 @@ def fetch(d, rel, find_args=()):
         C.log(f"fetch skipped (drive offline): {key}")
         return False
     target = os.path.join(C.mount_path(d), rel)
-    C.add_line(C.ACTIVE, key)
     par = str(C.settings()["parallelDownloads"])
+    find = subprocess.run(["find", target, "-type", "f", *find_args, "-print0"], stdout=subprocess.PIPE)
+    # only read what is missing: re-reading complete cache copies pushed the whole pin set (tens of GB) through
+    # the NFS mount every day and kept go-nfsv4 + rclone busy for hours
+    todo = uncached(d, [os.fsdecode(p) for p in find.stdout.split(b"\0") if p])
+    if todo:  # shown as downloading only when something is: the daily check of a complete pin is not a download
+        C.add_line(C.ACTIVE, key)
     try:
-        find = subprocess.run(["find", target, "-type", "f", *find_args, "-print0"], stdout=subprocess.PIPE)
-        # only read what is missing: re-reading complete cache copies pushed the whole pin set (tens of GB) through
-        # the NFS mount every day and kept go-nfsv4 + rclone busy for hours
-        todo = uncached(d, [os.fsdecode(p) for p in find.stdout.split(b"\0") if p])
         # FUSE mount serves requests in parallel, so several readers do not block Finder
         rc = subprocess.run(["xargs", "-0", "-n", "32", "-P", par, "nice", "-n", "10", "cat"],
                             input=os.fsencode("\0".join(todo)), stdout=subprocess.DEVNULL).returncode if todo else 0

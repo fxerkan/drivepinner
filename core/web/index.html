@@ -736,7 +736,7 @@ en:{
  "off.notFound":"Not found","off.queuedB":"Queued","off.downloadingB":"Downloading","off.ok":"Offline","off.checking":"Checking…","off.missN":"{n} missing",
  "off.gone":"Moved or deleted in the cloud — remove it from the list and add it again at its new place","off.ready":"{done}{total} files ready · {size}{tsize}",
  "off.onDisk":" · {size} on disk","off.retryInfo":"Files with “older version in cache” are deleted and downloaded again (the connection refreshes for a few seconds). The others are downloaded again.",
- "off.more":"… and {n} more files","off.retryTip":"Download missing files again","off.driveOffline":"Drive offline — updates resume when the connection is back",
+ "off.more":"… and {n} more files","off.hidden":"{n} files are not reachable: Google Drive has two folders with the same name here and the mount shows only one. Merge them in Drive to make these offline.","off.retryTip":"Download missing files again","off.driveOffline":"Drive offline — updates resume when the connection is back",
  "state.none":"Not downloaded","state.partial":"Partly downloaded","state.stale":"Older version in cache",
  "off.mDownload":"Download again","off.mIgnore":"Ignore (do not count as missing)","off.mDrop":"Remove the cached copy (it is downloaded fresh)","off.mOpen":"Open location in Explorer",
  "off.downloadAll":"Download all","off.ignoreAll":"Ignore all","off.unignore":"Stop ignoring","off.clearIgn":"Clear ignored list",
@@ -798,7 +798,7 @@ en:{
  "set.chunk":"Read chunk","set.chunkD":"Size asked from the cloud in one request while reading (--vfs-read-chunk-size).","set.ahead":"Read ahead","set.aheadD":"Downloaded beyond the read position; useful for video (--vfs-read-ahead).",
  "set.transfers":"Parallel uploads","set.transfersD":"Files uploaded at the same time (--transfers).",
  "set.bw":"Bandwidth limit","set.bwD":"e.g. 10M (10 MB/s), 512K, or empty for no limit. Applied immediately.","set.bwApply":"Apply","set.bwOk":"Bandwidth limit applied","set.bwSaved":"Saved; applied when rclone runs",
- "set.fuse":"FUSE-T","set.fuseSub":"the connection Finder sees","set.backend":"Connection type","set.backendD":"FUSE-T serves files to Finder over NFS or SMB. NFS is the default; try SMB only if NFS misbehaves.",
+ "set.fuse":"FUSE-T","set.fuseSub":"the connection Finder sees","set.backend":"Connection type","set.backendD":"FUSE-T serves files to Finder over SMB or NFS. SMB is the default; NFS can hang opening some files.",
  "set.attr":"Attribute cache","set.attrD":"How long Finder waits before asking again for size/date. Short = changes show at once, but every Finder/indexer look costs a round trip to rclone.",
  "set.ad":"Block ._ files","set.adD":"Stops macOS writing hidden ._file companions to the cloud (recommended).","set.xattr":"Block extended attributes","set.xattrD":"Finder tags and similar are not written to the cloud; avoids error -43 when copying (recommended).",
  "set.lan":"Phone & LAN access","set.lanSub":"open this page from your phone on the same network",
@@ -1400,7 +1400,7 @@ tr:{
  "off.notFound":"Bulunamadı","off.queuedB":"Sırada","off.downloadingB":"İndiriliyor","off.ok":"Offline","off.checking":"Kontrol ediliyor…","off.missN":"{n} eksik",
  "off.gone":"Bulutta taşınmış veya silinmiş — listeden kaldırın, yeni yerinde tekrar ekleyin","off.ready":"{done}{total} dosya hazır · {size}{tsize}",
  "off.onDisk":" · diskte {size}","off.retryInfo":"“Önbellekte eski sürüm var” olanlar silinip yeniden indirilir (bağlantı birkaç saniye yenilenir). Diğerleri yeniden indirilir.",
- "off.more":"… ve {n} dosya daha","off.retryTip":"Eksikleri tekrar indir","off.driveOffline":"Sürücü çevrimdışı — bağlantı gelince güncelleme sürer",
+ "off.more":"… ve {n} dosya daha","off.hidden":"{n} dosyaya erişilemiyor: Google Drive'da burada aynı adlı iki klasör var ve mount yalnızca birini gösterebiliyor. Bu dosyaların offline olması için Drive'da klasörleri birleştir.","off.retryTip":"Eksikleri tekrar indir","off.driveOffline":"Sürücü çevrimdışı — bağlantı gelince güncelleme sürer",
  "state.none":"İndirilmedi","state.partial":"Yarım indi","state.stale":"Önbellekte eski sürüm var",
  "off.mDownload":"Yeniden indir","off.mIgnore":"Yok say (eksik sayılmasın)","off.mDrop":"Önbellekteki kopyayı sil (yenisi indirilir)","off.mOpen":"Konumu Gezgin'de aç",
  "off.downloadAll":"Tümünü indir","off.ignoreAll":"Tümünü yok say","off.unignore":"Yok saymayı bırak","off.clearIgn":"Yok sayılanları temizle",
@@ -1462,7 +1462,7 @@ tr:{
  "set.chunk":"Okuma parçası","set.chunkD":"Dosya okunurken buluttan tek istekte istenen parça (--vfs-read-chunk-size).","set.ahead":"İleri okuma","set.aheadD":"Okunan yerin ötesinde önceden indirilecek miktar; video için faydalı (--vfs-read-ahead).",
  "set.transfers":"Paralel yükleme","set.transfersD":"Aynı anda yüklenen dosya sayısı (--transfers).",
  "set.bw":"Bant genişliği sınırı","set.bwD":"örn. 10M (10 MB/sn), 512K; sınırsız için boş bırakın. Hemen uygulanır.","set.bwApply":"Uygula","set.bwOk":"Bant genişliği sınırı uygulandı","set.bwSaved":"Kaydedildi; rclone çalışınca uygulanır",
- "set.fuse":"FUSE-T","set.fuseSub":"Finder'ın gördüğü bağlantı","set.backend":"Bağlantı türü","set.backendD":"FUSE-T dosyaları Finder'a NFS ya da SMB üzerinden sunar. NFS varsayılandır; SMB'yi yalnız NFS'te sorun görürseniz deneyin.",
+ "set.fuse":"FUSE-T","set.fuseSub":"Finder'ın gördüğü bağlantı","set.backend":"Bağlantı türü","set.backendD":"FUSE-T dosyaları Finder'a SMB ya da NFS üzerinden sunar. SMB varsayılandır; NFS bazı dosyaları açarken takılabilir.",
  "set.attr":"Öznitelik önbelleği","set.attrD":"Finder'ın dosya boyutu/tarihini yeniden sormadan önce beklediği süre. Kısa = değişiklikler hemen görünür, ama Finder/indeksleyicinin her bakışı rclone'a bir tur daha demek.",
  "set.ad":"._ dosyalarını engelle","set.adD":"macOS'un buluta ._dosya adlı gizli ek dosyalar yazmasını önler (önerilir).","set.xattr":"Genişletilmiş öznitelikleri engelle","set.xattrD":"Finder etiketleri gibi ek bilgileri buluta yazmaz; kopyalamada -43 hatasını önler (önerilir).",
  "set.lan":"Telefon ve yerel ağ erişimi","set.lanSub":"bu sayfayı aynı ağdaki telefonunuzdan açın",
@@ -2105,7 +2105,7 @@ function pinRow(p){
       <div style="padding:8px 10px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-mclearign="${esc(p.key)}">${t("off.clearIgn")}</button></div></div>`:"";
   const ignBtn=p.ignoredCount?` <button class="linkbtn" data-showign="${esc(p.key)}" aria-expanded="${showIgn.has(p.key)}">${esc(t(showIgn.has(p.key)?"off.hideIgn":"off.showIgn",{n:num(p.ignoredCount)}))}</button>`:"";
   return `<li class="item"><div class="ico ${p.isDir?"folder":""}">${p.isDir?I.folder:I.file}</div>
-    <div style="min-width:0"><div class="name">${p.exists?pathLink(p.key,p.isDir):esc(base(p.path)||dname(p.drive))}</div><div class="path">${p.exists?folderLink(p.key):esc(dname(p.drive))}</div><div class="meta" style="white-space:normal">${meta}${ignBtn}</div>${bar}${missHtml}${ignHtml}</div>
+    <div style="min-width:0"><div class="name">${p.exists?pathLink(p.key,p.isDir):esc(base(p.path)||dname(p.drive))}</div><div class="path">${p.exists?folderLink(p.key):esc(dname(p.drive))}</div><div class="meta" style="white-space:normal">${meta}${ignBtn}</div>${p.hiddenCount?`<div class="meta" style="white-space:normal" title="${esc((p.hidden||[]).slice(0,10).join("\n"))}">${esc(t("off.hidden",{n:num(p.hiddenCount)}))}</div>`:""}${bar}${missHtml}${ignHtml}</div>
     <div class="right">${badge}${p.missingCount&&!p.active&&!p.queued&&!showMiss&&!dOff?`<button class="btn ghost" data-retry="${esc(p.key)}" title="${t("off.retryTip")}" aria-label="${t("off.retryTip")}">${I.refresh}</button>`:""}${p.exists&&CAN_REVEAL?`<button class="btn ghost" data-reveal="${esc(p.key)}" data-isdir="${p.isDir?1:""}" title="${t("a.finder")}" aria-label="${t("a.finder")}">${I.finder}</button>`:""}
     <button class="btn ${conf?"danger":"ghost"}" data-unpin="${esc(p.key)}">${conf?t("btn.sure"):t("btn.remove")}</button></div></li>`;
 }
@@ -2593,7 +2593,7 @@ function vSettings(d){
   </section>
   <section class="card"><div class="sec-h"><h3>${IS_MAC?t("set.fuse"):"FUSE"}</h3><span class="sub">${IS_MAC?t("set.fuseSub"):""}</span></div>
     ${IS_MAC?`<div class="field"><div><label for="s-fuseBackend">${t("set.backend")}</label><div class="d">${t("set.backendD")}</div></div>
-      <select id="s-fuseBackend" data-set="fuseBackend">${["nfs","smb"].map(v=>`<option value="${v}" ${s.fuseBackend===v?"selected":""}>${v.toUpperCase()}</option>`).join("")}</select></div>`:""}
+      <select id="s-fuseBackend" data-set="fuseBackend">${["smb","nfs"].map(v=>`<option value="${v}" ${s.fuseBackend===v?"selected":""}>${v.toUpperCase()}</option>`).join("")}</select></div>`:""}
     ${f("attrTimeoutSec",t("set.attr"),t("set.attrD"),unit("s"),0,3600)}
     ${IS_MAC?cb("fuseNoAppleDouble",t("set.ad"),t("set.adD"))+cb("fuseNoAppleXattr",t("set.xattr"),t("set.xattrD")):""}
   <div class="form-foot"><button class="btn" data-settings-reset>${t("btn.cancel")}</button><button class="btn primary" data-settings-save>${t("btn.save")}</button></div></section>
