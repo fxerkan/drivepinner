@@ -733,6 +733,11 @@ def main():
     if not version:
         m = re.search(r'data-version="([^"]+)"', (SITE / "index.html").read_text(encoding="utf-8"))
         version = m.group(1) if m else ""
+    if version:  # keep the home page's version in step with VERSION
+        home = SITE / "index.html"
+        s = home.read_text(encoding="utf-8")
+        s = re.sub(r'(data-version="|"softwareVersion": "|<span data-version>)[0-9][^"<]*', rf"\g<1>{version}", s)
+        home.write_text(s, encoding="utf-8")
     today = datetime.date.today().isoformat()
     index = {}
     ids = {}
