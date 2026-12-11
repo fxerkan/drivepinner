@@ -244,7 +244,8 @@ def mounts_table():
         m = re.match(r"^(.*?) on (.*?) \((.*)\)$", l)
         if m:
             src, mp, opts = m.groups()
-            out[mp] = "FUSE-T" if src.startswith("fuse-t:") else ("NFS" if "nfs" in opts else opts.split(",")[0])
+            fuse_t = src.startswith(("fuse-t:", "DrivePinner:")) or "._smb._tcp." in src  # NFS / SMB backend
+            out[mp] = "FUSE-T" if fuse_t else ("NFS" if "nfs" in opts else opts.split(",")[0])
     return out
 
 
@@ -297,6 +298,8 @@ def scan_pin(key):
     info = {"exists": True, "isDir": bool(st.get("IsDir")), "files": 0, "bytes": 0, "okFiles": 0, "okBytes": 0,
             "disk": 0, "missingCount": 0, "missing": [], "scannedAt": int(time.time())}
     skip = ignored(key)
+    mounted = C.state().get(d["id"], {}).get("mode") == "online"
+    info["hidden"], info["hiddenCount"] = [], 0
     for it in items:
         if it.get("IsDir") or TEMP_RE.search(it["Path"]):
             continue
@@ -307,6 +310,12 @@ def scan_pin(key):
             info["okFiles"] += 1; info["okBytes"] += max(0, size)
         elif it["Path"] in skip:
             continue  # ignored by the user: neither missing nor offline
+        elif mounted and not os.path.lexists(os.path.join(C.mount_path(d), it["Path"])):
+            # the provider lists it but the mount cannot show it: on Google Drive, two folders with the same name
+            # in one place show as one, the other's files are unreachable and can never be made offline
+            info["files"] -= 1; info["bytes"] -= max(0, size); info["hiddenCount"] += 1
+            if len(info["hidden"]) < 500:
+                info["hidden"].append(it["Path"])
         else:
             info["missingCount"] += 1
             if len(info["missing"]) < 500:
@@ -380,7 +389,7 @@ def pin_info(key, active, pending=()):
     p = {"key": key, "drive": d["id"] if d else key.split(":")[0], "path": rel if d else key.partition(":")[2],
          "active": key in active, "queued": key in pending and key not in active, "exists": d is not None,
          "isDir": True, "totalFiles": None, "totalBytes": None, "cachedFiles": 0, "cachedBytes": 0, "diskBytes": 0,
-         "missingCount": 0, "missing": [], "scannedAt": None}
+         "missingCount": 0, "missing": [], "scannedAt": None, "hiddenCount": 0, "hidden": []}
     ign = ignored(key)
     p["ignored"], p["ignoredCount"] = sorted(ign)[:200], len(ign)
     if t:
@@ -389,7 +398,8 @@ def pin_info(key, active, pending=()):
         gone = len(t.get("missing", [])) - len(miss)
         p.update(exists=t["exists"], isDir=t["isDir"], totalFiles=t["files"], totalBytes=t["bytes"],
                  cachedFiles=t.get("okFiles", 0), cachedBytes=t.get("okBytes", 0), diskBytes=t.get("disk", 0),
-                 missingCount=max(0, t.get("missingCount", 0) - gone), missing=miss[:50], scannedAt=t.get("scannedAt"))
+                 missingCount=max(0, t.get("missingCount", 0) - gone), missing=miss[:50], scannedAt=t.get("scannedAt"),
+                 hiddenCount=t.get("hiddenCount", 0), hidden=t.get("hidden", [])[:50])
     if p["active"] and d:  # live progress while downloading: count cache files (local disk, cheap)
         c = os.path.join(C.cache_dir(d), rel)
         p["cachedFiles"], p["diskBytes"] = walk_size(c) if os.path.exists(c) else (0, 0)

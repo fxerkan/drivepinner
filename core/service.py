@@ -148,6 +148,30 @@ def merge_stray(d, path):
                           f"Sürücü kapalıyken yazılan bazı dosyalar içeri kopyalanamadı. {src_root} içinde güvende."), "error")
 
 
+def rclone_serves(path):
+    """Is rclone still serving this mount? A dead FUSE-T/NFS session can leave its entry in the mount table, so
+    is_mounted() alone keeps a dead drive "online" and apps fail to save (DP-60)."""
+    try:
+        mps = C.rc("mount/listmounts", timeout=5).get("mountPoints") or []
+    except Exception:
+        return True  # rc busy or restarting: don't tear down a mount on a hiccup
+    path = os.path.realpath(path)
+    return any(os.path.realpath(m.get("MountPoint", "")) == path for m in mps)
+
+
+def migrate_backend():
+    """0.9.7: FUSE-T's NFS backend hangs opening some files (QuickTime, Finder; DP-61), its SMB backend does not, and
+    SMB is the default now. settings.json holds every default, so move a saved "nfs" once; choosing NFS again sticks."""
+    try:
+        raw = json.load(open(C.SETTINGS_FILE))
+    except (OSError, ValueError):
+        return
+    if raw.get("fuseBackendSmb"):
+        return
+    raw["fuseBackend"], raw["fuseBackendSmb"] = "smb", True
+    C.write_json(C.SETTINGS_FILE, raw)
+
+
 UNMOUNT_CMDS = ((["umount", "-f"], ["diskutil", "unmount", "force"]) if C.MAC else
                 (["fusermount3", "-uz"], ["fusermount", "-uz"], ["umount", "-l"]))  # lazy: never blocks on a busy mount
 
@@ -174,6 +198,34 @@ def stuck_reads(dump):
     return out
 
 
+HANDLE_FILE = ".drivepinner"   # held open on FUSE-T SMB mounts, see hold_handle
+
+
+def hold_handle(path):
+    """FUSE-T 1.2.9 SMB backend bug: a file created while rclone hands out file handle 0 (no other file open on the
+    mount) is answered with the attributes of the root folder, so the create fails with EISDIR / EIO ("echo > f",
+    TextEdit and Word saves, cp). Holding one file open from right after the mount keeps handle 0 taken. DP-63."""
+    p = os.path.join(path, HANDLE_FILE)
+    try:
+        if not os.path.exists(p):
+            try:
+                os.close(os.open(p, os.O_CREAT | os.O_RDONLY, 0o600))
+            except OSError:
+                pass  # this very create can hit the bug; the file is made anyway
+        return os.open(p, os.O_RDONLY)
+    except OSError as e:
+        C.log(f"{path}: could not hold a file handle (new files may fail to save): {e}")
+        return None
+
+
+def kill_stale_servers(path):
+    """FUSE-T 1.2.9 SMB: the go-nfsv4 server outlives its unmount (and ignores SIGTERM), keeping a port and a Bonjour
+    name. Kill what is left for this mount point before mounting it again."""
+    if C.MAC and not is_mounted(path):
+        subprocess.run(["pkill", "-9", "-f", f"^/usr/local/bin/go-nfsv4 .* {re.escape(os.path.realpath(path))}$"],
+                       capture_output=True)
+
+
 class DriveMount:
     def __init__(self, d):
         self.d = d
@@ -184,11 +236,17 @@ class DriveMount:
         self.offline_proc = None
         self.bad = self.good = 0
         self.tries, self.retry_at = 0, 0.0   # transient provider errors (rate limits): retries with backoff
+        self.hold = None                      # (rclone serve id, vfsOpt) keeping this drive's VFS alive, see hold_vfs
+        self.handle = None                    # fd held open on a FUSE-T SMB mount, see hold_handle
 
     # ---- cloud mount through RC
     def mount_online(self):
         s = C.settings()
+        opts = vfs_opt(s)
+        if self.hold and self.hold[1] != opts:
+            self.release_vfs()  # settings changed: the mount gets a new VFS, which must not share the cache with the old
         os.makedirs(self.path, exist_ok=True)
+        kill_stale_servers(self.path)
         last = ""
         for mtype in MOUNT_TYPES:
             for _ in range(3):  # apps may write into the bare folder during the slow mount call: set aside, retry
@@ -196,12 +254,15 @@ class DriveMount:
                 try:
                     # a big cache is scanned before the mount answers (225k objects: ~2 min), so wait long
                     C.rc("mount/mount", timeout=900, fs=self.d["remote"], mountPoint=self.path, mountType=mtype,
-                         vfsOpt=vfs_opt(s), mountOpt=mount_opt(s, self.d))
+                         vfsOpt=opts, mountOpt=mount_opt(s, self.d))
                     time.sleep(3)  # a FUSE mount can be accepted, then dropped seconds later
                     if is_mounted(self.path):
+                        if mtype == "cmount" and s["fuseBackend"] == "smb":
+                            self.handle = hold_handle(self.path)
                         self.set("online", "" if mtype != "nfsmount" else C.msg("fuseFallback"))
                         C.log(f"{self.d['id']}: online ({mtype})")
                         merge_stray(self.d, self.path)
+                        self.hold_vfs(opts)
                         return True
                     last = f"{mtype}: mount disappeared"
                 except Exception as e:
@@ -214,6 +275,9 @@ class DriveMount:
         return False
 
     def unmount_online(self):
+        if self.handle is not None:
+            os.close(self.handle)  # an open file would keep the unmount busy
+            self.handle = None
         try:
             C.rc("mount/unmount", timeout=15, mountPoint=self.path)
         except Exception:
@@ -223,6 +287,31 @@ class DriveMount:
             C.rc("mount/unmount", timeout=10, mountPoint=self.path)
         except Exception:
             pass
+
+    def hold_vfs(self, opts):
+        """Keep the drive's VFS alive across remounts: a local-only HTTP serve of the drive on a unix socket (mode 0600)
+        with the mount's exact vfsOpt. rclone reuses a VFS with the same remote and options, so a remount takes seconds
+        instead of rescanning the whole cache (225k objects: ~1 min of an unreachable drive). DP-61.
+        ponytail: the VFS also stays up while the offline view reads the same cache; it may evict a file then."""
+        if self.hold:
+            return
+        sock = os.path.join(C.CONF, f"hold-{self.d['id']}.sock")
+        try:
+            if os.path.exists(sock):
+                os.unlink(sock)
+            r = C.rc("serve/start", timeout=30, type="http", fs=self.d["remote"], addr="unix://" + sock, vfsOpt=opts)
+            os.chmod(sock, 0o600)
+            self.hold = (r["id"], opts)
+        except Exception as e:
+            C.log(f"{self.d['id']}: could not hold the VFS (remounts will rescan the cache): {e}")
+
+    def release_vfs(self):
+        h, self.hold = self.hold, None
+        if h:
+            try:
+                C.rc("serve/stop", timeout=10, id=h[0])
+            except Exception:
+                pass
 
     # ---- offline mount of the local cache
     def mount_offline(self, reason):
@@ -307,8 +396,9 @@ class DriveMount:
             # break the folder bookmarks they saved (e.g. Xnip's save location turns "unspecified").
             if self.bad == SWITCH_AFTER:
                 C.log(f"{self.d['id']}: no connection to {C.host_of(self.d)}; keeping the cloud mount")
-            if not is_mounted(self.path):
+            if not is_mounted(self.path) or not rclone_serves(self.path):
                 C.log(f"{self.d['id']}: cloud mount vanished, remounting")
+                self.unmount_online()  # clears a dead entry left in the mount table
                 self.go_online()
         elif self.mode in ("offline", "error", "connecting"):
             if self.offline_proc and self.offline_proc.poll() is not None:
@@ -407,7 +497,7 @@ class Service:
         for did in list(self.mounts):
             if did not in wanted or wanted[did]["mount"] != self.mounts[did].d["mount"]:
                 m = self.mounts.pop(did)
-                m.stop_offline(); m.unmount_online()
+                m.stop_offline(); m.unmount_online(); m.release_vfs()
         for did, d in wanted.items():
             if did not in self.mounts:
                 m = self.mounts[did] = DriveMount(d)
@@ -420,6 +510,7 @@ class Service:
     def run(self):
         signal.signal(signal.SIGTERM, lambda *_: self.stop())
         signal.signal(signal.SIGINT, lambda *_: self.stop())
+        migrate_backend()
         for d in C.drives():  # stale mounts of a previous run (crash, kill -9)
             force_unmount(C.mount_path(d))
         self.start_rclone()
