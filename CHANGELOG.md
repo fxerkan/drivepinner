@@ -3,6 +3,25 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.9 — 2026-12-14
+
+### Changed
+- **The menu bar icon turns red only when something needs you.** Issues now have a level: *critical* (sign in again,
+  storage full, an edit that has not reached the cloud for an hour) alerts; everything else is retried by DrivePinner
+  and listed under *DrivePinner is working on it*. Settings › *Alert me about* can include every error. Issues you
+  ignored no longer colour the icon, and one slow status answer no longer shows as an outage.
+- **Issues resolve themselves.** An error moves to *Resolved automatically* once its file was uploaded or downloaded, or
+  when it has not come back for a day. OneDrive's locked Personal Vault is explained instead of reported daily.
+- **All missing offline files are downloaded automatically.** It used to be 20 files per pass (every 6 hours for big
+  folders), and a file that failed once was skipped. Failures are now retried after 5, 10, 20… minutes; a file is
+  flagged only after three failures.
+- **Missing files are shown in pages**, in a table that fits the window and phones.
+
+### Fixed
+- Files edited while a big folder was being checked were listed as "older version in cache" for hours.
+- Same-named files in one Google Drive folder, and leftover temporary files of rsync, sed and Python, counted as missing.
+- Cached copies of files deleted in OneDrive were never cleaned up when the account has a locked Personal Vault.
+
 ## 0.9.8 — 2026-12-11
 
 ### Fixed

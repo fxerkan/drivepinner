@@ -16,8 +16,9 @@ DRIVEPINNER_USER + DRIVEPINNER_PASSWORD preseed it. The access token (DRIVEPINNE
 <config>/web-token) stays as a recovery / API method: /?t=<token> or the X-DP-Lan header. Signed-in users manage
 drives like the Mac user does locally.
 """
-import hashlib, json, os, platform, re, secrets, socket, subprocess, sys, threading, time, urllib.parse, uuid
+import copy, hashlib, json, os, platform, re, secrets, socket, subprocess, sys, threading, time, urllib.parse, uuid
 from collections import OrderedDict, deque
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -85,7 +86,9 @@ EXT_ID = f"{C.LABEL}.finder"
 SERVICE_LABEL = f"{C.LABEL}.service"
 # lock and temp files (Office ~$x, LibreOffice .~lock.x#, editors' x.tmp.123.ab12 / .swp, Finder .DS_Store and
 # AppleDouble ._x): short-lived or local-only, never worth keeping offline, counting as missing or listing as activity
-TEMP_RE = re.compile(r"(^|/)(~\$|\.~lock\.|~WRL|\._)[^/]*$|(^|/)\.DS_Store$|\.(tmp|swp)$|\.tmp\.\d+(\.[0-9a-f]+)?$", re.I)
+TEMP_RE = re.compile(r"(^|/)(~\$|\.~lock\.|~WRL|\._)[^/]*$|(^|/)\.DS_Store$|\.(tmp|swp)$|\.tmp\.\d+(\.[0-9a-f]+)?$|"
+                     r"(^|/)\.!\d+![^/]*$|\.pyc\.\d+$|"      # sed -i / python writing a file
+                     r"(^|/)\.[^/]+\.[^/.]+\.(?-i:(?=[a-z]*[A-Z0-9])[A-Za-z0-9]{6})$", re.I)  # rsync: .name.ext.Xy12Zq
 IGNORED_FILE = f"{C.CONF}/ignored.json"   # pin key -> drive-relative paths the user chose to leave out (Offline page)
 IGNORED_LOCK = threading.Lock()
 
@@ -120,8 +123,14 @@ BENIGN = {
     "mount not found": "unmount",
     "source file is being updated": "updating",   # changed while uploading: rclone uploads it again once stable
     "is unexpectedly larger than the remote object": "larger",  # cloud still has the empty placeholder: the cached copy is uploaded
+    "ObjectHandle is Invalid": "vault",            # OneDrive's Personal Vault is locked for every app but Microsoft's
     "failed to read input JSON": "rcclosed",      # an RC caller (status probe) hung up before sending its request
 }
+ISSUE_DAYS = 1           # an error that did not come back for a day is over (the daily check touches every offline item)
+UPLOAD_STUCK = 3600      # s: an edit that still is not in the cloud after this needs the user
+HEAL_TRIES = 3           # failed automatic downloads before a missing file is flagged
+MISSING_KEEP = 5000      # missing files remembered per offline item (the page shows them in pages)
+MISSING_PAGE = 20
 ISSUES_IGNORED_FILE = f"{C.CONF}/issues-ignored.json"   # {"once": {issue key: last seen}, "patterns": [issue key]}
 URL_RE = re.compile(r'"?\b(?:https?)://([^/\s"?]+)(/[^\s"?]*)?(\?[^\s"]*)?"?')
 
@@ -300,10 +309,22 @@ def scan_pin(key):
     skip = ignored(key)
     mounted = C.state().get(d["id"], {}).get("mode") == "online"
     info["hidden"], info["hiddenCount"] = [], 0
+    sizes = {}
+    for it in items:
+        sizes.setdefault(it["Path"], []).append(it.get("Size", 0))
     for it in items:
         if it.get("IsDir") or TEMP_RE.search(it["Path"]):
             continue
-        size = it.get("Size", 0)
+        size, twins = it.get("Size", 0), sizes.pop(it["Path"], None)
+        if twins is None:
+            continue  # Google Drive: another file with the same name in the same folder, counted with the first one
+        if len(twins) > 1:  # the mount shows one of them: that one counts, the others are unreachable
+            try:
+                size = os.lstat(os.path.join(C.mount_path(d), it["Path"])).st_size if mounted else size
+            except OSError:
+                pass
+            info["hiddenCount"] += len(twins) - 1
+            info["hidden"] = (info["hidden"] + [it["Path"]])[:500]
         state, disk = C.local_state(d, it["Path"], size)
         info["files"] += 1; info["bytes"] += max(0, size); info["disk"] += disk
         if state == "ok":
@@ -318,8 +339,60 @@ def scan_pin(key):
                 info["hidden"].append(it["Path"])
         else:
             info["missingCount"] += 1
-            if len(info["missing"]) < 500:
-                info["missing"].append({"path": it["Path"], "size": size, "state": state})
+            if len(info["missing"]) < MISSING_KEEP:
+                info["missing"].append({"path": it["Path"], "size": size, "state": state,
+                                        **({"twin": True} if len(twins) > 1 else {})})
+    return info
+
+
+def still_missing(d, m, tries=None):
+    """The current record of a missing file, or None when it is local by now or gone. A listing of a big folder takes
+    minutes: a file edited on this Mac meanwhile differs from its listed size although the local copy is the newest."""
+    p = os.path.join(C.mount_path(d), m["path"])
+    try:
+        size = os.lstat(p).st_size
+    except FileNotFoundError:
+        return None
+    except OSError:
+        return m
+    if m["state"] == "stale" and not m.get("twin"):
+        try:  # only the provider knows whether the mount's view is the old one
+            it = C.rc("operations/stat", timeout=60, fs=d["remote"], remote=m["path"]).get("item")
+        except Exception:
+            return m
+        if not it:
+            return None
+        size = it.get("Size", size)
+    elif m["size"] < 0:
+        size = m["size"]  # Google Docs have no size
+    state, _ = C.local_state(d, m["path"], size)
+    return None if state == "ok" else {**m, "size": size, "state": state}
+
+
+def settle(d, info, paths=None):
+    """Look again at the missing files of a scan (all, or only `paths`) and update its counts."""
+    try:
+        if not os.listdir(C.mount_path(d)):
+            return info  # mount gone (empty mount point): nothing can be said about the files
+    except OSError:
+        return info
+    todo = [m for m in info.get("missing", []) if paths is None or m["path"] in paths]
+    with ThreadPoolExecutor(6) as pool:
+        now = dict(zip((m["path"] for m in todo), pool.map(lambda m: still_missing(d, m), todo)))
+    keep = []
+    for m in info.get("missing", []):
+        if m["path"] not in now:
+            keep.append(m); continue
+        cur = now[m["path"]]
+        if cur:
+            keep.append(cur); continue
+        info["missingCount"] -= 1
+        if os.path.lexists(os.path.join(C.mount_path(d), m["path"])):
+            info["okFiles"] += 1; info["okBytes"] += max(0, m["size"])
+        else:
+            info["files"] -= 1; info["bytes"] -= max(0, m["size"])
+        HEAL.pop(C.key_of(d, m["path"]), None)
+    info["missing"] = keep
     return info
 
 
@@ -328,39 +401,50 @@ def recent_file_errors():
     out = {}
     for l in tail(LOGS["rclone"], 5000):
         m = re.match(r"^\S+ \S+ ERROR\s*:\s*(.+?): (.*)$", l)
-        if m:
+        if m and not any(b in l for b in BENIGN):
             out[m.group(1)] = SECRET_RE.sub(r"\1=***", m.group(2))[:300]
     return out
+
+
+def store_scan(key, info):
+    pins = C.lines(C.PINS)
+    if key not in pins:
+        return  # removed from the list meanwhile
+    with SCANS_LOCK:
+        SCANS[key] = info
+        for k in [k for k in SCANS if k not in pins]:
+            del SCANS[k]
+        snapshot = dict(SCANS)
+    save_json(SCANS_FILE, snapshot)
 
 
 def scan_worker():
     quick = 0
     while True:
-        errs = recent_file_errors()
         partial = False
         for key in C.lines(C.PINS):
             d, _ = C.split_key(key)
             if d is None or not online(d):
                 continue  # offline drive: keep the last facts, never ask a provider we cannot reach
             with SCANS_LOCK:
-                prev = SCANS.get(key) or {}
-            # big trees (200k+ files) cost thousands of API calls: rescan them every 6 h
-            if (prev.get("files") or 0) > 20000 and time.time() - prev.get("scannedAt", 0) < 6 * 3600:
-                continue
+                prev = copy.deepcopy(SCANS.get(key) or {})
             try:
-                info = scan_pin(key)
-            except Exception:
+                # big trees (200k+ files) cost thousands of API calls: rescan them every 6 h, in between only look
+                # again at the files that were missing
+                if (prev.get("files") or 0) > 20000 and time.time() - prev.get("scannedAt", 0) < 6 * 3600:
+                    if not prev.get("missing"):
+                        continue
+                    info = prev
+                else:
+                    info = scan_pin(key)
+                if info.get("missing"):
+                    settle(d, info)
+                store_scan(key, info)
+                heal(d, key, info)
+            except Exception as e:
+                if not isinstance(e, (OSError, ValueError)):
+                    C.log(f"offline check of {key}: {type(e).__name__}: {e}")
                 continue  # RC busy/restarting: keep previous facts
-            for m in info.get("missing", []):
-                if m["path"] in errs:
-                    m["error"] = errs[m["path"]]
-            with SCANS_LOCK:
-                SCANS[key] = info
-                for k in [k for k in SCANS if k not in C.lines(C.PINS)]:
-                    del SCANS[k]
-                snapshot = dict(SCANS)
-            save_json(SCANS_FILE, snapshot)
-            heal(d, info)
             partial |= any(m.get("state") == "partial" for m in info.get("missing", []))
         # a download that just finished can still look partial: the reader's close reaches rclone after `cat`
         # returns (FUSE release is asynchronous) and rclone writes the cache record then; look again shortly
@@ -368,18 +452,63 @@ def scan_worker():
         SCAN_NOW.wait(10 if quick else 300); SCAN_NOW.clear()
 
 
-def heal(d, info):
-    """Read files of an offline item that changed in the cloud (or were evicted) so they are local again."""
-    if not online(d):
-        return
-    # shortcut: 20 files per scan pass; a big backlog is left to the daily warm / Retry
-    for m in [m for m in info.get("missing", []) if not m.get("error")][:20]:
-        try:
-            with open(os.path.join(C.mount_path(d), m["path"]), "rb") as f:
-                while f.read(8 << 20):
-                    pass
-        except OSError:
-            pass
+HEAL = {}   # file key -> [failed automatic downloads in a row, time of the next try]
+
+
+def read_through(d, rel):
+    """Read a file through the mount: rclone downloads what is missing into its cache. '' or the error."""
+    try:
+        with open(os.path.join(C.mount_path(d), rel), "rb") as f:
+            while f.read(8 << 20):
+                pass
+        return ""
+    except OSError as e:
+        return e.strerror or str(e)
+
+
+def heal(d, key, info, budget=300):
+    """Download the missing files of an offline item (new or changed in the cloud, or evicted). A file that fails is
+    tried again after 5, 10, 20... minutes (at most 6 h); the page flags it after HEAL_TRIES failures."""
+    end = time.time() + budget  # a big backlog continues in the next pass, so other items are looked at too
+    due = [m for m in info.get("missing", []) if HEAL.get(C.key_of(d, m["path"]), (0, 0))[1] <= time.time()]
+    for i in range(0, len(due), 100):
+        if (time.time() > end or not online(d) or C.settings()["transfersPaused"]
+                or key in C.lines(C.ACTIVE) or key in C.lines(C.PENDING)):
+            return
+        part = due[i:i + 100]
+        # an older version: the mount may not know about the new one yet, re-read those folders first
+        for folder in {rel_parent(m["path"]) for m in part if m["state"] == "stale"}:
+            try:
+                C.rc("vfs/refresh", timeout=60, fs=d["remote"], recursive="false", **({"dir": folder} if folder else {}))
+            except Exception:
+                pass
+        with ThreadPoolExecutor(C.settings()["parallelDownloads"]) as pool:
+            res = dict(zip((m["path"] for m in part), pool.map(lambda m: read_through(d, m["path"]), part)))
+        time.sleep(1)  # rclone writes the cache record just after the last close
+        settle(d, info, set(res))
+        if online(d):  # a connection that dropped meanwhile is not the files' fault
+            errs = recent_file_errors()
+            for m in info["missing"]:
+                if m["path"] in res:
+                    k = C.key_of(d, m["path"])
+                    n = HEAL.get(k, (0, 0))[0] + 1
+                    HEAL[k] = (n, time.time() + min(6 * 3600, 300 * 2 ** (n - 1)))
+                    m["tries"], m["error"] = n, res[m["path"]] or errs.get(m["path"], "")
+        store_scan(key, info)
+
+
+def shown_missing(scan, ign):
+    """Missing files for the page, the ones that keep failing first."""
+    miss = [m for m in scan.get("missing", []) if m["path"] not in ign and not TEMP_RE.search(m["path"])]
+    return sorted(miss, key=lambda m: -(m.get("tries", 0) >= HEAL_TRIES))
+
+
+def missing_page(key, page):
+    with SCANS_LOCK:
+        miss = shown_missing(SCANS.get(key) or {}, ignored(key))
+    last = max(0, (len(miss) - 1) // MISSING_PAGE)
+    page = max(0, min(page, last))
+    return {"items": miss[page * MISSING_PAGE:(page + 1) * MISSING_PAGE], "page": page, "pages": last + 1}
 
 
 def pin_info(key, active, pending=()):
@@ -389,16 +518,17 @@ def pin_info(key, active, pending=()):
     p = {"key": key, "drive": d["id"] if d else key.split(":")[0], "path": rel if d else key.partition(":")[2],
          "active": key in active, "queued": key in pending and key not in active, "exists": d is not None,
          "isDir": True, "totalFiles": None, "totalBytes": None, "cachedFiles": 0, "cachedBytes": 0, "diskBytes": 0,
-         "missingCount": 0, "missing": [], "scannedAt": None, "hiddenCount": 0, "hidden": []}
+         "missingCount": 0, "stuckCount": 0, "missing": [], "scannedAt": None, "hiddenCount": 0, "hidden": []}
     ign = ignored(key)
     p["ignored"], p["ignoredCount"] = sorted(ign)[:200], len(ign)
     if t:
         # ignored after the last scan: leave them out now (the next scan does not count them at all)
-        miss = [m for m in t.get("missing", []) if m["path"] not in ign and not TEMP_RE.search(m["path"])]
+        miss = shown_missing(t, ign)
         gone = len(t.get("missing", [])) - len(miss)
         p.update(exists=t["exists"], isDir=t["isDir"], totalFiles=t["files"], totalBytes=t["bytes"],
                  cachedFiles=t.get("okFiles", 0), cachedBytes=t.get("okBytes", 0), diskBytes=t.get("disk", 0),
-                 missingCount=max(0, t.get("missingCount", 0) - gone), missing=miss[:50], scannedAt=t.get("scannedAt"),
+                 missingCount=max(0, t.get("missingCount", 0) - gone), missing=miss[:MISSING_PAGE],
+                 stuckCount=sum(m.get("tries", 0) >= HEAL_TRIES for m in miss), scannedAt=t.get("scannedAt"),
                  hiddenCount=t.get("hiddenCount", 0), hidden=t.get("hidden", [])[:50])
     if p["active"] and d:  # live progress while downloading: count cache files (local disk, cheap)
         c = os.path.join(C.cache_dir(d), rel)
@@ -445,7 +575,10 @@ def retry_pin(key):
     d, _ = C.split_key(key)
     if d is None:
         return 0
-    removed = drop_cached(d, [p for p, m in missing_of(key).items() if m["state"] == "stale"])
+    miss = missing_of(key)
+    for p in miss:
+        HEAL.pop(C.key_of(d, p), None)
+    removed = drop_cached(d, [p for p, m in miss.items() if m["state"] == "stale"])
     C.add_line(C.PINS, key); C.add_line(C.PENDING, key)
     enqueue("pin", key)
     return removed
@@ -459,15 +592,12 @@ def redownload(key, paths, drop=False):
     paths = [p for p in paths if p in miss]
     if d is None or not paths:
         return 0
+    for p in paths:
+        HEAL.pop(C.key_of(d, p), None)
     drop_cached(d, [p for p in paths if miss[p]["state"] in (("stale", "partial") if drop else ("stale",))])
     if not drop and online(d):
         for p in paths:
-            try:
-                with open(os.path.join(C.mount_path(d), p), "rb") as f:
-                    while f.read(8 << 20):
-                        pass
-            except OSError:
-                pass
+            read_through(d, p)
     SCAN_NOW.set()
     return len(paths)
 
@@ -523,6 +653,43 @@ def item_key(item, ds):
     return {"key": C.key_of(ds[0], rel), "isDir": False} if len(ds) == 1 else None
 
 
+def resolved_by(e, now):
+    """Why an issue is over ('expired' | 'uploaded' | 'downloaded'), or '' while it is not. e["all"]: its files -> first time."""
+    if e["last"] and e["last"] < datetime.fromtimestamp(now - ISSUE_DAYS * 86400).strftime("%Y-%m-%d %H:%M:%S"):
+        return "expired"
+    m = re.match(r"download failed under (.+)$", e["message"])
+    if m:
+        with SCANS_LOCK:
+            s = SCANS.get(m.group(1)) or {}
+        fresh = e["last"] < datetime.fromtimestamp(s.get("scannedAt") or 0).strftime("%Y-%m-%d %H:%M:%S")
+        return "downloaded" if m.group(1) not in C.lines(C.PINS) or fresh and not s.get("missingCount") else ""
+    if e["message"].startswith("Failed to copy") and e["all"] and not any(waiting_upload(i) for i in e["all"]):
+        return "uploaded"
+    return ""
+
+
+def waiting_upload(item):
+    """Does any drive's cache hold an edit of this file that is not in the cloud yet?"""
+    rel = C.clean_rel(item)
+    for d in C.drives(False) if rel else ():
+        try:
+            with open(os.path.join(C.meta_dir(d), rel)) as f:
+                if json.load(f).get("Dirty"):
+                    return True
+        except (OSError, ValueError):
+            pass
+    return False
+
+
+def issue_level(e, now):
+    """critical: the user has to act (sign in again, free space, an edit that does not reach the cloud);
+    warning: DrivePinner keeps trying by itself."""
+    if C.error_kind(e["message"]) in ("auth", "storageFull") or "prune aborted" in e["message"]:
+        return "critical"
+    hour_ago = datetime.fromtimestamp(now - UPLOAD_STUCK).strftime("%Y-%m-%d %H:%M:%S")
+    return "critical" if any(t and t < hour_ago and waiting_upload(i) for i, t in e["all"].items()) else "warning"
+
+
 def errors():
     cleared = C.settings()["errorsClearedAt"]
     agg = OrderedDict()
@@ -538,19 +705,26 @@ def errors():
             msg = readable(msg)
             item, _, detail = msg.partition(": ") if ": " in msg and not msg.startswith("nfs:") else ("", "", msg)
             key = issue_key(detail or msg)
-            e = agg.setdefault(key, {"source": src, "message": detail or msg, "count": 0, "items": [], "last": ""})
+            e = agg.setdefault(key, {"source": src, "message": detail or msg, "count": 0, "items": [], "last": "",
+                                      "all": {}})
             e["count"] += 1
+            if item and len(e["all"]) < 200:
+                e["all"].setdefault(item, when)
             e["last"] = when
             if item and item not in e["items"] and len(e["items"]) < 3:
                 e["items"].append(item)
-    out, ds = [], C.drives()
+    out, ds, now, alert_on = [], C.drives(), time.time(), C.settings()["alertLevel"]
     ign = C.read_json(ISSUES_IGNORED_FILE, {})
     once, pats = ign.get("once") or {}, set(ign.get("patterns") or [])
     for k, e in agg.items():
-        hint = next((h for b, h in BENIGN.items() if b in e["message"]), None)
+        hint = next((h for b, h in BENIGN.items() if b in e["message"]), None) or resolved_by(e, now) or None
         # "Ignore": hidden until it happens again; "Ignore similar": this kind of message is always set aside
         ignored = "similar" if k in pats else "once" if once.get(k) and e["last"] <= once[k] else ""
-        out.append({**e, "id": k, "benign": bool(hint), "hint": hint, "ignored": ignored,
+        level = "info" if hint else issue_level(e, now)
+        e.pop("all")
+        # alert: colours the menu bar icon, counts in the sidebar and sends a notification
+        alert = not ignored and (level == "critical" or level == alert_on)
+        out.append({**e, "id": k, "benign": bool(hint), "hint": hint, "ignored": ignored, "level": level, "alert": alert,
                     "keys": [item_key(i, ds) for i in e["items"]]})
     return sorted(out, key=lambda e: e["last"], reverse=True)[:40]
 
@@ -1415,30 +1589,22 @@ def _quiet(fn):
 
 
 # ---------------------------------------------------------------- background: error notifications, watchdog
-def watch_logs():
-    pos = {p: os.path.getsize(p) if os.path.exists(p) else 0 for p in LOGS.values()}
-    last_sent = {}
+def watch_issues():
+    """Notify about issues that need the user (errors() decides which), each at most once in 6 hours."""
+    sent = None
     while True:
         time.sleep(3)
-        for src, path in LOGS.items():
-            try:
-                size = os.path.getsize(path)
-            except OSError:
-                continue
-            if size < pos[path]:
-                pos[path] = 0  # log rotated/truncated
-            if size == pos[path]:
-                continue
-            with open(path, "rb") as f:
-                f.seek(pos[path]); chunk = f.read().decode(errors="replace"); pos[path] = size
-            for l in chunk.splitlines():
-                if not ERR_RE.search(l) or any(k in l for k in BENIGN):
-                    continue
-                msg = SECRET_RE.sub(r"\1=***", re.sub(r"^\S+ \S+ (ERROR|CRITICAL)\s*:\s*", "", l))
-                key = re.sub(r"\d+", "#", msg)[:80]  # same error with different numbers = one notification
-                if time.time() - last_sent.get(key, 0) > 120:
-                    last_sent[key] = time.time()
-                    C.notify(C.tr(f"{src} error", f"{src} hatası"), msg, "error")
+        snap = SNAP["status"]
+        if not snap:
+            continue
+        alerts = [e for e in snap.get("errors", []) if e["alert"]]
+        if sent is None:  # after a start: what is already on the Issues page is not news
+            sent = {e["id"]: time.time() for e in alerts}
+        for e in alerts:
+            if time.time() - sent.get(e["id"], 0) > 6 * 3600:
+                sent[e["id"]] = time.time()
+                C.notify(C.tr(f"{e['source']} error", f"{e['source']} hatası"),
+                         ": ".join(e["items"][:1] + [e["message"]]), "error" if e["level"] == "critical" else "warning")
 
 
 def watchdog():
@@ -1788,6 +1954,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, self._auth_state())
         if path == "/api/status":
             return self._send(200, SNAP["status"] or {"loading": True})
+        if path == "/api/missing":  # one page of the missing files of an offline item
+            page = q.get("page", ["0"])[0]
+            return self._send(200, missing_page(q.get("key", [""])[0], int(page) if page.isdigit() else 0))
         if path == "/api/drives":
             snap = SNAP["status"] or {}
             return self._send(200, {"drives": snap.get("drives") or [drive_record(d, C.state(), mounts_table()) for d in C.drives(False)]})
@@ -2217,7 +2386,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     _load_hist_seen()
-    workers = [poller, watch_logs, scan_worker, stats_worker, dirsize_worker, about_worker, analyze_worker]
+    workers = [poller, watch_issues, scan_worker, stats_worker, dirsize_worker, about_worker, analyze_worker]
     if not ISOLATED and C.MAC:
         workers.append(watchdog)
     for target in workers:

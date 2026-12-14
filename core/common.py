@@ -175,14 +175,14 @@ DEFAULTS = {"cacheMaxSizeGB": 60, "cacheMaxAgeHours": 168, "writeBackSeconds": 5
             "offlineFallback": True, "probeSeconds": 5, "bwLimit": "", "language": "auto",
             "lanAccess": False, "lanToken": "", "transfersPaused": False,
             "maxDelete": 100, "scanMaxFiles": 100000, "scanMaxMinutes": 10, "theme": "auto",
-            "organizeAi": "off"}
+            "organizeAi": "off", "alertLevel": "critical"}
 LIMITS = {"cacheMaxSizeGB": (1, 2000), "cacheMaxAgeHours": (1, 87600), "writeBackSeconds": (1, 600),
           "pollIntervalSeconds": (10, 3600), "chunkStreams": (1, 16), "parallelDownloads": (1, 16),
           "dailyHour": (0, 23), "dailyMinute": (0, 59), "readChunkSizeMB": (1, 2048), "readAheadMB": (0, 4096),
           "attrTimeoutSec": (0, 3600), "transfers": (1, 32), "probeSeconds": (2, 120),
           "maxDelete": (1, 100000), "scanMaxFiles": (1000, 5000000), "scanMaxMinutes": (1, 240)}
 CHOICES = {"fuseBackend": ("nfs", "smb"), "language": ("auto", "tr", "en"), "theme": ("auto", "light", "dark"),
-           "organizeAi": ("off", "claude")}
+           "organizeAi": ("off", "claude"), "alertLevel": ("critical", "warning")}
 STRINGS = {"bwLimit": re.compile(r"^$|^\d+(\.\d+)?[KMG]?$|^off$", re.I)}
 
 
@@ -463,8 +463,10 @@ class Exists(_Keyed, FileExistsError):
 
 
 def notify(title, text, kind="info"):
-    """Queue a Mac notification; the menu bar app posts it under DrivePinner's name and icon."""
-    if not settings()["notifications"]:
+    """Queue a Mac notification; the menu bar app posts it under DrivePinner's name and icon. kind: info | error |
+    warning (DrivePinner is dealing with it: shown only when Settings > alert level includes warnings)."""
+    s = settings()
+    if not s["notifications"] or (kind == "warning" and s["alertLevel"] != "warning"):
         return
     with open(NOTIFY, "a") as f:
         f.write(json.dumps({"kind": kind, "title": title, "body": text[:300]}) + "\n")

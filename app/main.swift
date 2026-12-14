@@ -48,6 +48,7 @@ let strings: [String: (en: String, tr: String)] = [
     "preparing": ("%d offline item(s) preparing", "%d offline öğe hazırlanıyor"),
     "uploading": ("%d file(s) uploading", "%d dosya yükleniyor"),
     "downloading": ("%d file(s) downloading", "%d dosya iniyor"),
+    "notes": ("%@ · %d minor issue(s), handled automatically", "%@ · %d küçük sorun, otomatik ilgileniliyor"),
     "upToDate": ("Everything is up to date", "Her şey güncel"),
     "openApp": ("Open DrivePinner", "DrivePinner'ı aç"),
     "drives": ("Drive folders", "Sürücü klasörleri"),
@@ -85,6 +86,7 @@ final class Bar: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelega
     var notifyOffset: UInt64 = 0
     var summary = ""
     var lastState = ""
+    var misses = 0  // status requests without an answer in a row
 
     func applicationDidFinishLaunching(_ n: Notification) {
         if let b = item.button {
@@ -182,10 +184,17 @@ final class Bar: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelega
 
     func apply(_ j: [String: Any]?, _ err: Error?) {
         guard let j = j, j["loading"] == nil else {
-            return setState("down", err == nil ? L("starting") : L("noService"))
+            // one slow answer is not an outage: keep the icon until the third miss (~10 s)
+            misses += 1
+            return misses < 3 ? () : setState("down", err == nil ? L("starting") : L("noService"))
         }
+        misses = 0
         let drives = driveList().filter { $0.mode != "disabled" }
-        let errors = ((j["errors"] as? [[String: Any]]) ?? []).filter { ($0["benign"] as? Bool) != true }
+        // the server decides what needs the user ("alert"); the rest is retried or already resolved
+        let all = (j["errors"] as? [[String: Any]]) ?? []
+        let errors = all.filter { ($0["alert"] as? Bool) == true }
+        let minor = all.filter { ($0["level"] as? String) == "warning" && ($0["alert"] as? Bool) != true
+            && (($0["ignored"] as? String) ?? "").isEmpty }.count
         if (j["rcOk"] as? Bool) == false { return setState("down", L("rcDown")) }
         let failed = drives.filter { $0.mode == "error" }.map { $0.name }
         if !failed.isEmpty { return setState("err", L("notMounted", failed.joined(separator: ", "))) }
@@ -206,7 +215,7 @@ final class Bar: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelega
             return setState("sync", p.isEmpty ? L("loading") : p.joined(separator: " · "))
         }
         if drives.isEmpty { return setState("ok", L("noDrives")) }
-        setState("ok", L("upToDate"))
+        setState("ok", minor > 0 ? L("notes", L("upToDate"), minor) : L("upToDate"))
     }
 
     func readNotifications() {
