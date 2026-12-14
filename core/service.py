@@ -560,7 +560,7 @@ class Service:
             C.log(f"watchdog: {len(old)} mount read(s) waiting {mins}+ min on a download; the mount stays")
             C.notify(C.tr("Cloud is slow to answer", "Bulut yanıt vermekte gecikiyor"),
                      C.tr(f"{len(old)} file(s) have been opening for {mins}+ min. The drive stays mounted; it clears by itself.",
-                          f"{len(old)} dosya {mins}+ dk'dır açılıyor. Sürücü bağlı kalıyor; kendiliğinden düzelir."), "error")
+                          f"{len(old)} dosya {mins}+ dk'dır açılıyor. Sürücü bağlı kalıyor; kendiliğinden düzelir."), "warning")
         elif not old and self.reported:
             self.reported = False
             C.log("watchdog: mount reads flowing again")

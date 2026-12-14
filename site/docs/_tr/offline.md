@@ -15,7 +15,10 @@ DrivePinner tüm dosyaları arka planda indirir; **Offline** sayfası her öğen
 ![Offline](img/offline.png)
 
 - **Offline** (yeşil): her dosya en yeni sürümüyle bu Mac'te.
-- **N eksik**: bazı dosyalar henüz indirilmedi ya da bulutta değişti. Hangileri olduğunu görmek için tıklayın. Her
+- **N güncelleniyor** (mavi): bulutta yeni olan ya da değişen dosyalar indiriliyor; bir şey yapmanız gerekmez. İnemeyen
+  dosya 5, 10, 20… dakika sonra yeniden denenir.
+- **N eksik** (turuncu): bu dosyalar art arda üç kez inemedi ya da sürücü çevrimdışı. Dosyaları sayfa başına 20'şer
+  görmek için iki rozetten birine tıklayın. Her
   dosyada **Yeniden indir**, **Yok say** (artık eksik sayılmaz), **Önbellekteki kopyayı sil** (yalnızca eski ya da
   yarım inmiş bir kopya için; yüklenmeyi bekleyen değişiklikleri olan dosyalara asla dokunulmaz), **Konumu aç**
   (Gezgin) ve **Finder'da göster** bulunur. **Tümünü indir** ve **Tümünü yok say** öğenin tüm eksik dosyalarına

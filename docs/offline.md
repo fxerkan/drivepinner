@@ -17,7 +17,10 @@ DrivePinner downloads every file in the background; **Offline** shows the progre
 ![Offline](img/offline.png)
 
 - **Offline** (green): every file is on this Mac in its newest version.
-- **N missing**: some files are not downloaded yet or changed in the cloud. Click it to see which. Each file has
+- **N updating** (blue): files that are new or changed in the cloud are being downloaded; nothing to do. A file that
+  fails is tried again after 5, 10, 20… minutes.
+- **N missing** (orange): these files failed three times in a row, or the drive is offline. Click either badge to see
+  the files, 20 per page. Each file has
   **Download again**, **Ignore** (it no longer counts as missing), **Remove the cached copy** (only for an older or
   partly downloaded copy; files with edits waiting for upload are never touched), **Open location** (Explorer) and
   **Show in Finder**. **Download all** and **Ignore all** act on every missing file of the item; **N ignored — show**

@@ -6,6 +6,11 @@
 satırda gruplanır. rclone mesajlarındaki uzun web adresleri sunucuya ve yolun başına kısaltılır. Bir hatadaki dosya
 yolları, dosyaya Gezgin'de giden bağlantılardır (dosya artık yoksa bir aramaya).
 
+Menü çubuğu simgesini yalnızca **Dikkat gerektirenler** altındaki sorunlar kırmızı yapar ve bildirim gönderir: süresi
+dolan oturum, dolu depolama ya da bir saattir buluta ulaşamayan bir değişiklik. Diğerleri **DrivePinner ilgileniyor**
+altında listelenir ve otomatik yeniden denenir. Dosyası sonradan aktarılan ya da bir gündür yinelenmeyen sorun
+*Kendiliğinden çözülenler*e geçer. Her hatada uyarılmak için **Ayarlar › Beni ne zaman uyar** seçeneğini değiştirin.
+
 Her sorunda **Yok say** (yeniden olana kadar gizlenir), **Benzerlerini yok say** (bu tür mesajlar hep bir kenara
 konur; **Yok saymayı bırak** bunu geri alır), **Dosyayı aç** (Gezgin) ve **Finder'da göster** bulunur. Sorun olmayan
 mesajlar — örneğin *source file is being updated*: dosya yüklenirken değişti ve DrivePinner, değişmesi durunca onu

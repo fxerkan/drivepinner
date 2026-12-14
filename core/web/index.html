@@ -220,12 +220,25 @@ table.files td.num,table.files th.num{text-align:right}
 .rows .ico{width:24px;height:24px}
 .rows .ico svg{width:15px;height:15px}
 /* offline */
-.miss{margin:8px 0 2px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.miss table{width:100%;border-collapse:collapse;font-size:12.5px}
-.miss td{padding:6px 10px;border-top:1px solid var(--line);vertical-align:top}
-.miss tr:first-child td{border-top:0}
+.item>.miss{grid-column:2/-1;min-width:0}
+.miss{border:1px solid var(--line);border-radius:10px;overflow:hidden;container-type:inline-size}
+.miss table{display:block;font-size:12.5px}
+.miss tbody{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:12px}
+.miss tr{display:grid;grid-column:1/-1;grid-template-columns:subgrid;row-gap:4px;align-items:center;padding:6px 10px;border-top:1px solid var(--line)}
+.miss tr:first-child{border-top:0}
+.miss td{padding:0;min-width:0}
+.miss tr>td:nth-child(2):last-child{grid-column:2/-1}
+.miss .sz{text-align:right}
+.miss .foot{padding:8px 10px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.miss .foot .meta{white-space:normal;flex:1 1 220px}
+.pager{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 10px;border-top:1px solid var(--line)}
+@container (max-width:620px){
+  .miss tbody{grid-template-columns:minmax(0,1fr) auto}
+  .miss tr>td:first-child:not(:nth-last-child(2)){grid-column:1/-1}
+  .miss .macts{grid-column:1/-1;text-align:left}
+}
 .miss .err{color:var(--err);font-size:12px;word-break:break-word}
-.miss .macts{white-space:nowrap;text-align:right;width:1%}.miss .macts .rv:disabled{opacity:.35;cursor:default}
+.miss .macts{white-space:nowrap;text-align:right}.miss .macts .rv:disabled{opacity:.35;cursor:default}
 .linkbtn{appearance:none;border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;padding:0;text-decoration:underline;text-underline-offset:2px}
 .dgroup{margin-top:16px}
 .dgroup>.sec-h{padding:14px 18px 6px}
@@ -448,7 +461,8 @@ details.tech code{display:block;white-space:pre-wrap;word-break:break-all;max-he
   table.files tr.grp td{display:block;flex:1}
   .sub-sm{display:block;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item{grid-template-columns:32px minmax(0,1fr);row-gap:8px}
-  .item>.right{grid-column:1/-1;justify-content:flex-start}
+  .item>.right,.item>.miss{grid-column:1/-1}
+  .item>.right{justify-content:flex-start;flex-wrap:wrap}
   .issue{grid-template-columns:20px minmax(0,1fr)}
   .issue .when{grid-column:2}
   .kv{grid-template-columns:1fr;gap:2px}
@@ -733,10 +747,10 @@ en:{
  "off.title":"Available offline","off.items":"{n} items","off.empty":"No offline items yet","off.emptySub":"Press “Make offline” next to a folder in the Explorer, or right-click in Finder → Make available offline.",
  "off.summary":"{n} items · {total} in the cloud · {disk} on disk","off.downloading":"{n} downloading","off.queued":"{n} queued","off.missing":"{n} with missing files",
  "off.search":"Search offline items…","off.info":"Offline items are kept as full copies on this Mac and open without internet; when they change in the cloud the new version downloads automatically. “On disk” is the space they really use. Other files download only when you open them and are removed after {h} hours unused.",
- "off.notFound":"Not found","off.queuedB":"Queued","off.downloadingB":"Downloading","off.ok":"Offline","off.checking":"Checking…","off.missN":"{n} missing",
+ "off.notFound":"Not found","off.queuedB":"Queued","off.downloadingB":"Downloading","off.ok":"Offline","off.checking":"Checking…","off.missN":"{n} missing","off.healN":"{n} updating","off.healTip":"Downloaded automatically; click to see the files",
  "off.gone":"Moved or deleted in the cloud — remove it from the list and add it again at its new place","off.ready":"{done}{total} files ready · {size}{tsize}",
  "off.onDisk":" · {size} on disk","off.retryInfo":"Files with “older version in cache” are deleted and downloaded again (the connection refreshes for a few seconds). The others are downloaded again.",
- "off.more":"… and {n} more files","off.hidden":"{n} files are not reachable: Google Drive has two folders with the same name here and the mount shows only one. Merge them in Drive to make these offline.","off.retryTip":"Download missing files again","off.driveOffline":"Drive offline — updates resume when the connection is back",
+ "off.more":"… and {n} more files","off.page":"Page {p} of {n}","off.prev":"Previous page","off.next":"Next page","off.tries":"failed {n} times, retried automatically","off.autoInfo":"These files are downloaded automatically, nothing to do. A file that fails is tried again by itself.","off.hidden":"{n} files are not reachable: Google Drive has folders or files with the same name here and the mount shows only one of them. Merge or rename them in Drive to make these offline.","off.retryTip":"Download missing files again","off.driveOffline":"Drive offline — updates resume when the connection is back",
  "state.none":"Not downloaded","state.partial":"Partly downloaded","state.stale":"Older version in cache",
  "off.mDownload":"Download again","off.mIgnore":"Ignore (do not count as missing)","off.mDrop":"Remove the cached copy (it is downloaded fresh)","off.mOpen":"Open location in Explorer",
  "off.downloadAll":"Download all","off.ignoreAll":"Ignore all","off.unignore":"Stop ignoring","off.clearIgn":"Clear ignored list",
@@ -756,13 +770,17 @@ en:{
  "st.topDown":"Top download day","st.topUp":"Top upload day","st.busiest":"Busiest day","st.cacheFiles":"Files in cache","st.daily":"Daily transfers (last 30 days)",
  "st.biggest":"Biggest transfers","st.most":"Most downloaded files","st.folders":"Folders with most transfers","st.cacheFolders":"Biggest in cache","st.byFolder":"by folder",
  "st.cacheBig":"Biggest files in cache","st.noData":"No data","st.noRecords":"No records yet","st.times":"{n}×","st.nFiles":"{n} files","st.nTransfers":"{n} transfers",
- "is.attention":"Needs attention","is.count":"{n} issue(s)","is.none":"none","is.okTitle":"All good","is.okSub":"You also get a Mac notification if a new error happens.","is.info":"For information","is.infoSub":"no action needed — with explanations","is.times":"{n}×",
+ "is.attention":"Needs attention","is.working":"DrivePinner is working on it","is.workingSub":"{n} — retried automatically; they leave this list when fixed, or after a day without a repeat","is.count":"{n} issue(s)","is.none":"none","is.okTitle":"All good","is.okSub":"You also get a Mac notification if a new error happens.","is.info":"For information","is.infoSub":"no action needed — with explanations","is.times":"{n}×",
  "hint.exclusive":"Finder asked to create a file in “fail if it exists” mode; the NFS server reported it does not support that and Finder used the normal mode. The file was created. Not seen in FUSE mode.",
  "hint.canceled":"A read or upload was interrupted: the app that opened the file closed it, or the same file was saved again. The latest version is uploaded separately; no data lost.",
  "hint.novfs":"The connection was not ready yet while the service started; it fixed itself a few seconds later.",
  "hint.unmount":"The old connection was already gone while the service restarted; a new one was opened.",
  "hint.updating":"The file changed while it was uploading; DrivePinner uploads it again automatically once it stops changing.",
  "hint.larger":"The cloud still had an empty placeholder of a file written locally (e.g. a recording in progress); the local copy is kept and uploaded. No data lost.",
+ "hint.vault":"OneDrive's Personal Vault is locked: Microsoft lets only its own apps open it, so its files are not shown here. Everything else on the drive works.",
+ "hint.expired":"It has not happened again for at least a day.",
+ "hint.uploaded":"The files were uploaded afterwards (or no longer exist); nothing is waiting.",
+ "hint.downloaded":"The missing files were downloaded afterwards, or the item is no longer in the offline list.",
  "hint.rcclosed":"A status check closed its connection before rclone answered; the next check worked.",
  "is.resolved":"Resolved automatically","is.resolvedSub":"{n} — no action needed, or set aside by you",
  "is.ignore":"Ignore","is.ignoreSimilar":"Ignore similar","is.unignore":"Stop ignoring","is.openFile":"Open file",
@@ -790,7 +808,7 @@ en:{
  "set.cacheAge":"Keep unused files","set.cacheAgeD":"Files you opened (not offline) are removed after this time.","set.wb":"Upload delay","set.wbD":"A saved file is uploaded after waiting this long.",
  "set.poll":"Change check","set.pollD":"How often to ask the cloud for changes made elsewhere.","set.par":"Parallel offline downloads","set.parD":"Files downloaded at the same time when making something offline.",
  "set.daily":"Daily offline refresh","set.dailyD":"Offline items are checked at this time; unchanged files are not downloaded again.",
- "set.notif":"Mac notifications","set.notifD":"Notify about errors and when an item is ready offline.",
+ "set.notif":"Mac notifications","set.notifD":"Notify about errors and when an item is ready offline.","set.alert":"Alert me about","set.alertD":"What turns the menu bar icon red, counts in the sidebar and sends a notification. Everything else is handled automatically and listed on the Issues page.","set.alertCritical":"Only what needs me","set.alertWarning":"Every error",
  "set.lang":"Language","set.langD":"Language of this page and of notifications.","set.auto":"Automatic","set.offline":"Offline mode","set.offlineSub":"when a provider is unreachable",
  "set.fallback":"Offline view","set.fallbackD":"When a provider is unreachable, show the downloaded files in the drive folder (read-only) instead of an error.",
  "set.probe":"Connection check","set.probeD":"How often each provider is checked.",
@@ -1397,10 +1415,10 @@ tr:{
  "off.title":"Offline erişilebilir","off.items":"{n} öğe","off.empty":"Henüz offline öğe yok","off.emptySub":"Gezgin'de bir klasörün yanındaki “Offline yap”a basın ya da Finder'da sağ tık → Make available offline.",
  "off.summary":"{n} öğe · bulutta {total} · diskte {disk}","off.downloading":"{n} indiriliyor","off.queued":"{n} sırada","off.missing":"{n} öğede eksik",
  "off.search":"Offline öğelerde ara…","off.info":"Offline öğeler bu Mac'te tam kopya olarak durur ve internet olmadan açılır; bulutta değişirse yeni hali otomatik iner. “Diskte” değeri dosyaların gerçekten kapladığı yerdir. Diğer dosyalar yalnız açtığınızda iner ve {h} saat kullanılmazsa silinir.",
- "off.notFound":"Bulunamadı","off.queuedB":"Sırada","off.downloadingB":"İndiriliyor","off.ok":"Offline","off.checking":"Kontrol ediliyor…","off.missN":"{n} eksik",
+ "off.notFound":"Bulunamadı","off.queuedB":"Sırada","off.downloadingB":"İndiriliyor","off.ok":"Offline","off.checking":"Kontrol ediliyor…","off.missN":"{n} eksik","off.healN":"{n} güncelleniyor","off.healTip":"Otomatik indiriliyor; dosyaları görmek için tıklayın",
  "off.gone":"Bulutta taşınmış veya silinmiş — listeden kaldırın, yeni yerinde tekrar ekleyin","off.ready":"{done}{total} dosya hazır · {size}{tsize}",
  "off.onDisk":" · diskte {size}","off.retryInfo":"“Önbellekte eski sürüm var” olanlar silinip yeniden indirilir (bağlantı birkaç saniye yenilenir). Diğerleri yeniden indirilir.",
- "off.more":"… ve {n} dosya daha","off.hidden":"{n} dosyaya erişilemiyor: Google Drive'da burada aynı adlı iki klasör var ve mount yalnızca birini gösterebiliyor. Bu dosyaların offline olması için Drive'da klasörleri birleştir.","off.retryTip":"Eksikleri tekrar indir","off.driveOffline":"Sürücü çevrimdışı — bağlantı gelince güncelleme sürer",
+ "off.more":"… ve {n} dosya daha","off.page":"Sayfa {p} / {n}","off.prev":"Önceki sayfa","off.next":"Sonraki sayfa","off.tries":"{n} kez başarısız oldu, otomatik yeniden deneniyor","off.autoInfo":"Bu dosyalar otomatik indirilir, bir şey yapmanız gerekmez. İnemeyen dosya kendiliğinden yeniden denenir.","off.hidden":"{n} dosyaya erişilemiyor: Google Drive'da burada aynı adlı klasör ya da dosyalar var ve mount yalnızca birini gösterebiliyor. Bu dosyaların offline olması için Drive'da birleştirin ya da yeniden adlandırın.","off.retryTip":"Eksikleri tekrar indir","off.driveOffline":"Sürücü çevrimdışı — bağlantı gelince güncelleme sürer",
  "state.none":"İndirilmedi","state.partial":"Yarım indi","state.stale":"Önbellekte eski sürüm var",
  "off.mDownload":"Yeniden indir","off.mIgnore":"Yok say (eksik sayılmasın)","off.mDrop":"Önbellekteki kopyayı sil (yenisi indirilir)","off.mOpen":"Konumu Gezgin'de aç",
  "off.downloadAll":"Tümünü indir","off.ignoreAll":"Tümünü yok say","off.unignore":"Yok saymayı bırak","off.clearIgn":"Yok sayılanları temizle",
@@ -1420,13 +1438,17 @@ tr:{
  "st.topDown":"En çok indirilen gün","st.topUp":"En çok yüklenen gün","st.busiest":"En yoğun gün","st.cacheFiles":"Önbellekteki dosya","st.daily":"Günlük aktarım (son 30 gün)",
  "st.biggest":"En büyük aktarımlar","st.most":"En çok indirilen dosyalar","st.folders":"En çok aktarım yapılan klasörler","st.cacheFolders":"Önbellekte en çok yer kaplayanlar","st.byFolder":"klasöre göre",
  "st.cacheBig":"Önbellekteki en büyük dosyalar","st.noData":"Veri yok","st.noRecords":"Henüz kayıt yok","st.times":"{n} kez","st.nFiles":"{n} dosya","st.nTransfers":"{n} aktarım",
- "is.attention":"Dikkat gerektirenler","is.count":"{n} sorun","is.none":"yok","is.okTitle":"Her şey yolunda","is.okSub":"Yeni bir hata olursa Mac bildirimi de gelir.","is.info":"Bilgi amaçlı","is.infoSub":"işlem gerektirmez — açıklamalarıyla","is.times":"{n} kez",
+ "is.attention":"Dikkat gerektirenler","is.working":"DrivePinner ilgileniyor","is.workingSub":"{n} — otomatik yeniden denenir; düzelince ya da bir gün yinelenmeyince listeden çıkar","is.count":"{n} sorun","is.none":"yok","is.okTitle":"Her şey yolunda","is.okSub":"Yeni bir hata olursa Mac bildirimi de gelir.","is.info":"Bilgi amaçlı","is.infoSub":"işlem gerektirmez — açıklamalarıyla","is.times":"{n} kez",
  "hint.exclusive":"Finder dosya oluştururken 'aynı adda dosya varsa hata ver' modunu istedi; NFS sunucusu bunu desteklemediğini bildirdi ve Finder normal moda geçti. Dosya yine oluşturuldu. FUSE modunda görülmez.",
  "hint.canceled":"Bir okuma/yükleme yarıda bırakıldı: dosyayı açan uygulama kapattı ya da aynı dosya yeniden kaydedildi. Son hali ayrıca yüklenir; veri kaybı yok.",
  "hint.novfs":"Servis açılırken bağlantı henüz kurulmamıştı; birkaç saniye sonra kendiliğinden düzeldi.",
  "hint.unmount":"Servis yeniden başlarken eski bağlantı zaten kopmuştu; yeni bağlantı açıldı.",
  "hint.updating":"Dosya yüklenirken değişti; değişmesi durunca DrivePinner onu otomatik olarak yeniden yükler.",
  "hint.larger":"Bulutta, yerelde yazılan dosyanın (ör. süren bir kayıt) yalnızca boş bir yer tutucusu vardı; yerel kopya korunur ve yüklenir. Veri kaybı yok.",
+ "hint.vault":"OneDrive'ın Kişisel Kasa'sı kilitli: Microsoft onu yalnızca kendi uygulamalarına açar, bu yüzden içindeki dosyalar burada görünmez. Sürücünün geri kalanı çalışır.",
+ "hint.expired":"En az bir gündür yinelenmedi.",
+ "hint.uploaded":"Dosyalar sonradan yüklendi (ya da artık yok); bekleyen bir şey kalmadı.",
+ "hint.downloaded":"Eksik dosyalar sonradan indirildi ya da öğe artık offline listesinde değil.",
  "hint.rcclosed":"Bir durum kontrolü rclone yanıt vermeden bağlantıyı kapattı; sonraki kontrol başarılı oldu.",
  "is.resolved":"Kendiliğinden çözülenler","is.resolvedSub":"{n} — işlem gerekmez ya da sizin bir kenara koydukları",
  "is.ignore":"Yok say","is.ignoreSimilar":"Benzerlerini yok say","is.unignore":"Yok saymayı bırak","is.openFile":"Dosyayı aç",
@@ -1454,7 +1476,7 @@ tr:{
  "set.cacheAge":"Kullanılmayan dosyaları tut","set.cacheAgeD":"Offline olmayan, açıp kapattığınız dosyalar bu süre sonra yerden silinir.","set.wb":"Yükleme gecikmesi","set.wbD":"Kaydettiğiniz dosya bu kadar bekledikten sonra yüklenir.",
  "set.poll":"Değişiklik kontrolü","set.pollD":"Bulutta başka yerden yapılan değişiklikleri bu sıklıkla sorar.","set.par":"Paralel offline indirme","set.parD":"Offline yaparken aynı anda inen dosya sayısı.",
  "set.daily":"Günlük offline tazeleme","set.dailyD":"Offline öğeler bu saatte kontrol edilir; değişmeyen dosya tekrar inmez.",
- "set.notif":"Mac bildirimleri","set.notifD":"Hata olduğunda ve bir öğe offline hazır olduğunda bildirim göster.",
+ "set.notif":"Mac bildirimleri","set.notifD":"Hata olduğunda ve bir öğe offline hazır olduğunda bildirim göster.","set.alert":"Beni ne zaman uyar","set.alertD":"Menü çubuğu simgesini kırmızı yapan, kenar çubuğunda sayılan ve bildirim gönderen hatalar. Geri kalanı otomatik halledilir ve Sorunlar sayfasında listelenir.","set.alertCritical":"Yalnız bana iş düşerse","set.alertWarning":"Her hatada",
  "set.lang":"Dil","set.langD":"Bu sayfanın ve bildirimlerin dili.","set.auto":"Otomatik","set.offline":"Çevrimdışı mod","set.offlineSub":"bir sağlayıcıya ulaşılamadığında",
  "set.fallback":"Çevrimdışı görünüm","set.fallbackD":"Sağlayıcıya ulaşılamadığında hata yerine sürücü klasöründe indirilmiş dosyaları (salt okunur) göster.",
  "set.probe":"Bağlantı kontrolü","set.probeD":"Her sağlayıcının ne sıklıkla kontrol edildiği.",
@@ -1951,9 +1973,11 @@ function modeBadge(m){const c={online:"ok",offline:"warn",error:"err",connecting
 function dialog(title,body,buttons){$("dlg-h").textContent=title;$("dlg-b").innerHTML=body;$("dlg-f").innerHTML=buttons||`<button class="btn" data-dlg-close>${t("btn.close")}</button>`;$("dlg").showModal()}
 
 // ---------------------------------------------------------------- chrome: sidebar, tabs, header, banners
+// missing files download by themselves; an offline item needs the user only when some keep failing
+const needsUser=p=>p.stuckCount>0&&!p.active&&!p.queued;
 function navCounts(){
-  const errs=(S?.errors||[]).filter(e=>!e.benign&&!e.ignored).length, busy=(S?.transferCount||0)+(S?.uploads||[]).length+(S?.jobs||[]).filter(j=>j.status==="running"&&j.kind!=="search").length;
-  const miss=(S?.pins||[]).filter(p=>p.missingCount&&!p.active&&!p.queued).length;
+  const errs=(S?.errors||[]).filter(e=>e.alert).length, busy=(S?.transferCount||0)+(S?.uploads||[]).length+(S?.jobs||[]).filter(j=>j.status==="running"&&j.kind!=="search").length;
+  const miss=(S?.pins||[]).filter(needsUser).length;
   const bad=(S?.drives||[]).filter(d=>d.mode==="error").length;
   return {issues:errs?`<span class="cnt">${errs}</span>`:"",activity:busy?`<span class="cnt info">${busy}</span>`:"",offline:miss?`<span class="cnt">${miss}</span>`:"",drives:bad?`<span class="cnt">${bad}</span>`:""};
 }
@@ -2024,7 +2048,7 @@ function heroState(d){
   const rld=en.filter(rateLimited);
   if(rld.length)return{c:"warn",i:I.sync,t:t("conn.heroT",{n:rld.length})+": "+rld.map(x=>esc(x.name)).join(", "),s:esc(t("conn.rateLimit",{provider:rld[0].providerName}))+" "+esc(t("conn.heroSub"))};
   const prep=(d.pins||[]).filter(p=>p.active), up=(d.uploads||[]).length, dn=d.transferCount||0;
-  const q=(d.queuedPins||[]).length, miss=(d.pins||[]).filter(p=>p.missingCount&&!p.active&&!p.queued);
+  const q=(d.queuedPins||[]).length, miss=(d.pins||[]).filter(needsUser);
   if(prep.length)return{c:"info",i:I.sync,t:t("hero.prep",{name:esc(base(prep[0].path)||dname(prep[0].drive))}),s:t("hero.prepSub",{done:num(prep[0].cachedFiles),total:prep[0].totalFiles?" / "+num(prep[0].totalFiles):""})+(q?t("hero.queuedSuffix",{n:q}):"")};
   if(q)return{c:"info",i:I.sync,t:t("hero.queued",{n:q}),s:t("hero.queuedSub")};
   if(up||dn){const p=[];if(up)p.push(t("hero.up",{n:up}));if(dn)p.push(t("hero.down",{n:dn}));
@@ -2056,7 +2080,7 @@ function driveCard(d,asButton){
 function vOverview(d){
   const h=heroState(d), pins=d.pins||[], ds=d.drives||[];
   const lim=(d.settings?.cacheMaxSizeGB||60)*1024**3, used=ds.reduce((a,x)=>a+(x.cache?.bytesUsed||0),0), files=ds.reduce((a,x)=>a+(x.cache?.files||0),0);
-  const pinDisk=pins.reduce((a,p)=>a+(p.diskBytes||0),0), errs=(d.errors||[]).filter(e=>!e.benign&&!e.ignored);
+  const pinDisk=pins.reduce((a,p)=>a+(p.diskBytes||0),0), errs=(d.errors||[]).filter(e=>e.alert);
   const on=ds.filter(x=>x.mode==="online").length, off=ds.filter(x=>x.mode==="offline").length;
   return `<div class="ph"><span class="lead">${esc(t("slogan"))}</span><span class="sp"></span><button class="btn primary" data-wizard>${I.plus}${t("btn.addDrive")}</button></div>
   <section class="card hero" aria-live="polite"><div class="hero-main"><div class="hero-icon" style="background:${tone[h.c][0]};color:${tone[h.c][1]}">${h.i}</div>
@@ -2084,7 +2108,7 @@ function pinRow(p){
   else if(p.active){badge=`<span class="badge info">${t("off.downloadingB")}</span>`;bar=`<div class="bar ${p.totalFiles?"":"indet"}"><i style="width:${pct}%"></i></div>`}
   else if(complete)badge=`<span class="badge ok">${I.check.replace("<svg",'<svg width="12" height="12"')}${t("off.ok")}</span>`;
   else if(!scanned)badge=`<span class="badge mut">${dOff?esc(t("mode."+drv(p.drive).mode)):t("off.checking")}</span>`;
-  else{badge=`<button class="badge warn" style="border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:580" data-miss="${esc(p.key)}" aria-expanded="${openMissing.has(p.key)}">${esc(t("off.missN",{n:num(p.missingCount)}))} ▾</button>`;bar=`<div class="bar"><i style="width:${pct}%"></i></div>`}
+  else{const u=p.stuckCount||dOff;badge=`<button class="badge ${u?"warn":"info"}" style="border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:580" data-miss="${esc(p.key)}" aria-expanded="${openMissing.has(p.key)}" ${u?"":`title="${esc(t("off.healTip"))}"`}>${esc(t(u?"off.missN":"off.healN",{n:num(p.stuckCount||p.missingCount)}))} ${openMissing.has(p.key)?"▴":"▾"}</button>`;bar=`<div class="bar"><i style="width:${pct}%"></i></div>`}
   const disk=p.diskBytes?t("off.onDisk",{size:fmt(p.diskBytes)}):"";
   const meta=!p.exists?t("off.gone"):p.isDir?t("off.ready",{done:num(p.cachedFiles),total:scanned?" / "+num(p.totalFiles):"",size:fmt(p.cachedBytes),tsize:scanned?" / "+fmt(p.totalBytes):""})+disk
       :`${fmt(p.totalBytes||p.cachedBytes)}${disk}`;
@@ -2092,11 +2116,13 @@ function pinRow(p){
   // per missing file: download again, ignore, remove the wrong cached copy (stale/partial only; edits waiting for
   // upload never show up as missing), open its folder in Explorer, reveal in Finder
   const mk=m=>p.drive+":"+m.path, ab=(attr,icon,tip,dis)=>`<button class="rv" ${attr} title="${esc(tip)}" aria-label="${esc(tip)}" ${dis?"disabled":""}>${icon}</button>`;
-  const missHtml=showMiss?`<div class="miss"><table>${p.missing.map(m=>`<tr><td style="width:50%"><div class="name" style="font-weight:500">${pathLink(mk(m),false)}</div><div class="path">${folderLink(mk(m))}</div></td>
-      <td><span class="badge ${m.state==="stale"?"err":"warn"}">${esc(t("state."+m.state))}</span>${m.error?`<div class="err" style="margin-top:4px">${esc(m.error)}</div>`:""}</td><td class="meta" style="text-align:right">${m.size>=0?fmt(m.size):t("gdoc")}</td>
+  const pg=showMiss&&missPage(p);
+  const missHtml=showMiss?`<div class="miss"><table>${pg.items.map(m=>`<tr><td><div class="name" style="font-weight:500">${pathLink(mk(m),false)}</div><div class="path">${folderLink(mk(m))}</div>${m.tries>=3?`<div class="err">${esc((m.error?m.error+" — ":"")+t("off.tries",{n:m.tries}))}</div>`:""}</td>
+      <td><span class="badge ${m.state==="stale"?"err":"warn"}">${esc(t("state."+m.state))}</span></td><td class="meta sz">${m.size>=0?fmt(m.size):t("gdoc")}</td>
       <td class="macts">${ab(`data-mdl="${esc(m.path)}" data-mkey="${esc(p.key)}"`,I.down,t("off.mDownload"),dOff)}${ab(`data-mign="${esc(m.path)}" data-mkey="${esc(p.key)}"`,I.x,t("off.mIgnore"))}${m.state==="stale"||m.state==="partial"?ab(`data-mdrop="${esc(m.path)}" data-mkey="${esc(p.key)}"`,I.trash,t("off.mDrop"),dOff):""}<a class="rv" href="${exLink(mk(m),false)}" title="${esc(t("off.mOpen"))}" aria-label="${esc(t("off.mOpen"))}">${I.explorer}</a>${rvBtn(mk(m),false)}</td></tr>`).join("")}
-      ${p.missingCount>p.missing.length?`<tr><td colspan="4" class="meta">${esc(t("off.more",{n:num(p.missingCount-p.missing.length)}))}</td></tr>`:""}</table>
-      <div style="padding:8px 10px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="meta" style="white-space:normal;flex:1;min-width:200px">${t("off.retryInfo")}</span>
+      </table>
+      ${pg.pages>1?`<div class="pager">${[[-1,"off.prev","‹"],[1,"off.next","›"]].map(([s,k,c])=>`<button class="btn ghost" data-mpage="${esc(p.key)}" data-to="${pg.page+s}" aria-label="${t(k)}" title="${t(k)}" ${pg.page+s<0||pg.page+s>=pg.pages?"disabled":""}>${c}</button>`).join(`<span class="meta">${esc(t("off.page",{p:num(pg.page+1),n:num(pg.pages)}))}</span>`)}</div>`:""}
+      <div class="foot"><span class="meta">${t(p.stuckCount?"off.retryInfo":"off.autoInfo")}</span>
       <button class="btn" data-mignall="${esc(p.key)}">${I.x}${t("off.ignoreAll")}</button>
       <button class="btn primary" data-retry="${esc(p.key)}" ${dOff?"disabled":""}>${I.down}${t("off.downloadAll")}</button></div></div>`:"";
   const ignHtml=showIgn.has(p.key)&&p.ignoredCount?`<div class="miss"><div class="meta" style="padding:8px 10px;white-space:normal">${esc(t("off.ignInfo"))}</div><table>${p.ignored.map(r=>`<tr><td><div class="name" style="font-weight:500">${pathLink(p.drive+":"+r,false)}</div><div class="path">${folderLink(p.drive+":"+r)}</div></td>
@@ -2105,9 +2131,24 @@ function pinRow(p){
       <div style="padding:8px 10px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-mclearign="${esc(p.key)}">${t("off.clearIgn")}</button></div></div>`:"";
   const ignBtn=p.ignoredCount?` <button class="linkbtn" data-showign="${esc(p.key)}" aria-expanded="${showIgn.has(p.key)}">${esc(t(showIgn.has(p.key)?"off.hideIgn":"off.showIgn",{n:num(p.ignoredCount)}))}</button>`:"";
   return `<li class="item"><div class="ico ${p.isDir?"folder":""}">${p.isDir?I.folder:I.file}</div>
-    <div style="min-width:0"><div class="name">${p.exists?pathLink(p.key,p.isDir):esc(base(p.path)||dname(p.drive))}</div><div class="path">${p.exists?folderLink(p.key):esc(dname(p.drive))}</div><div class="meta" style="white-space:normal">${meta}${ignBtn}</div>${p.hiddenCount?`<div class="meta" style="white-space:normal" title="${esc((p.hidden||[]).slice(0,10).join("\n"))}">${esc(t("off.hidden",{n:num(p.hiddenCount)}))}</div>`:""}${bar}${missHtml}${ignHtml}</div>
+    <div style="min-width:0"><div class="name">${p.exists?pathLink(p.key,p.isDir):esc(base(p.path)||dname(p.drive))}</div><div class="path">${p.exists?folderLink(p.key):esc(dname(p.drive))}</div><div class="meta" style="white-space:normal">${meta}${ignBtn}</div>${p.hiddenCount?`<div class="meta" style="white-space:normal" title="${esc((p.hidden||[]).slice(0,10).join("\n"))}">${esc(t("off.hidden",{n:num(p.hiddenCount)}))}</div>`:""}${bar}</div>
     <div class="right">${badge}${p.missingCount&&!p.active&&!p.queued&&!showMiss&&!dOff?`<button class="btn ghost" data-retry="${esc(p.key)}" title="${t("off.retryTip")}" aria-label="${t("off.retryTip")}">${I.refresh}</button>`:""}${p.exists&&CAN_REVEAL?`<button class="btn ghost" data-reveal="${esc(p.key)}" data-isdir="${p.isDir?1:""}" title="${t("a.finder")}" aria-label="${t("a.finder")}">${I.finder}</button>`:""}
-    <button class="btn ${conf?"danger":"ghost"}" data-unpin="${esc(p.key)}">${conf?t("btn.sure"):t("btn.remove")}</button></div></li>`;
+    <button class="btn ${conf?"danger":"ghost"}" data-unpin="${esc(p.key)}">${conf?t("btn.sure"):t("btn.remove")}</button></div>${missHtml}${ignHtml}</li>`;
+}
+// missing files come a page at a time; the first page is part of the status, so it opens at once
+const missPages={};
+function missPage(p){
+  const sig=p.scannedAt+"|"+p.missingCount+"|"+p.missing.map(m=>m.path+m.state+(m.tries||0)).join(), c=missPages[p.key]??={page:0};
+  const pages=Math.max(1,Math.ceil(p.missingCount/20));
+  if(!c.page)return{items:p.missing,page:0,pages};
+  if(c.sig!==sig+c.page){c.sig=sig+c.page;loadMissing(p.key,c.page)}
+  return{items:c.items||p.missing,page:c.page,pages:c.pages||pages};
+}
+async function loadMissing(key,page){
+  try{const r=await fetch(`/api/missing?key=${encodeURIComponent(key)}&page=${page}`,{cache:"no-store"});if(!r.ok)throw Error(r.status);const j=await r.json();
+    if(missPages[key].page!==page)return;  // another page was asked for meanwhile
+    Object.assign(missPages[key],j);draw(true)}
+  catch(e){missPages[key].sig=""}
 }
 function pinsCard(pins,compact){
   return `<section class="card"><div class="sec-h"><h3>${t("off.title")}</h3><span class="sub">${compact?"":esc(t("off.items",{n:(S.pins||[]).length}))}</span><span class="sp"></span>
@@ -2133,7 +2174,7 @@ function treeHtml(node,depth){
 function vOffline(d){
   const all=d.pins||[], q=offQ.toLowerCase(), pins=all.filter(p=>!q||p.key.toLowerCase().includes(q)||dname(p.drive).toLowerCase().includes(q));
   const disk=all.reduce((a,p)=>a+(p.diskBytes||0),0), total=all.reduce((a,p)=>a+(p.totalBytes||0),0);
-  const queued=all.filter(p=>p.queued).length, active=all.filter(p=>p.active).length, miss=all.filter(p=>p.missingCount&&!p.active&&!p.queued).length;
+  const queued=all.filter(p=>p.queued).length, active=all.filter(p=>p.active).length, miss=all.filter(needsUser).length;
   const ids=[...new Set([...(d.drives||[]).map(x=>x.id),...pins.map(p=>p.drive)])].filter(id=>pins.some(p=>p.drive===id));
   return `<div class="ph"><span class="chip">${esc(t("off.summary",{n:num(all.length),total:fmt(total),disk:fmt(disk)}))}</span>
     ${active?`<span class="chip"><span class="dot info"></span>${esc(t("off.downloading",{n:active}))}</span>`:""}${queued?`<span class="chip">${esc(t("off.queued",{n:queued}))}</span>`:""}${miss?`<span class="chip"><span class="dot err"></span>${esc(t("off.missing",{n:miss}))}</span>`:""}
@@ -2247,10 +2288,10 @@ let isDoneOpen=false;
 // provider errors (JSON, long API replies) as one sentence + Technical details; readable messages stay as they are
 function issueMsg(m){const e=perr(m,"","");return e.raw&&e.kind!=="other"||e.raw&&m.length>240?perrHtml(m,e.kind,""):esc(m)}
 function vIssues(d){
-  const errs=d.errors||[], real=errs.filter(e=>!e.benign&&!e.ignored), done=errs.filter(e=>e.benign||e.ignored);
+  const errs=d.errors||[], done=errs.filter(e=>e.benign||e.ignored), open=errs.filter(e=>!e.benign&&!e.ignored), real=open.filter(e=>e.alert), work=open.filter(e=>!e.alert);
   const row=e=>{const quiet=e.benign||e.ignored, k0=(e.keys||[]).find(Boolean), ab=(attr,label)=>`<button class="btn ghost sm" ${attr}>${label}</button>`;
-    return `<div class="issue"><span style="color:${quiet?"var(--faint)":"var(--err)"}">${quiet?I.info:I.alert}</span>
-    <div><div class="msg">${issueMsg(e.message)}${e.count>1?` <span class="badge ${quiet?"mut":"err"}">${esc(t("is.times",{n:num(e.count)}))}</span>`:""}${e.ignored?` <span class="badge mut">${t(e.ignored==="similar"?"is.ignoredSimilar":"is.ignoredOnce")}</span>`:""}</div>
+    return `<div class="issue"><span style="color:${quiet?"var(--faint)":e.level==="critical"?"var(--err)":"var(--warn)"}">${quiet?I.info:I.alert}</span>
+    <div><div class="msg">${issueMsg(e.message)}${e.count>1?` <span class="badge ${quiet?"mut":e.level==="critical"?"err":"warn"}">${esc(t("is.times",{n:num(e.count)}))}</span>`:""}${e.ignored?` <span class="badge mut">${t(e.ignored==="similar"?"is.ignoredSimilar":"is.ignoredOnce")}</span>`:""}</div>
     ${e.hint?`<div class="hint">${esc(t("hint."+e.hint))}</div>`:""}${e.items.length?`<div class="files">${e.items.map((it,i)=>{const k=(e.keys||[])[i];return k?pathLink(k.key,k.isDir,it)+rvBtn(k.key,k.isDir):`<a class="plink" href="#analyze/search/${encodeURIComponent(base(it))}" title="${esc(t("a.findIt"))}">${esc(it)}</a>`}).join(" · ")}</div>`:""}
     <div class="iacts">${e.ignored?ab(`data-isign="none" data-iid="${esc(e.id)}"`,t("is.unignore")):e.benign?"":ab(`data-isign="once" data-iid="${esc(e.id)}" data-ilast="${esc(e.last)}"`,t("is.ignore"))+ab(`data-isign="similar" data-iid="${esc(e.id)}"`,t("is.ignoreSimilar"))}
       ${k0?`<a class="btn ghost sm" href="${exLink(k0.key,k0.isDir)}">${I.explorer}${t("is.openFile")}</a>${CAN_REVEAL?`<button class="btn ghost sm" data-reveal="${esc(k0.key)}" data-isdir="${k0.isDir?1:""}">${I.finder}${t("a.finder")}</button>`:""}`:""}</div></div>
@@ -2258,6 +2299,7 @@ function vIssues(d){
   return `<div class="ph"><span class="sp"></span>${errs.length?`<button class="btn" data-clear-errors>${t("btn.clear")}</button>`:""}</div>
   <section class="card"><div class="sec-h"><h3>${t("is.attention")}</h3><span class="sub">${real.length?esc(t("is.count",{n:real.length})):t("is.none")}</span></div>
     ${real.length?real.map(row).join(""):`<div class="empty"><b>${t("is.okTitle")}</b>${t("is.okSub")}</div>`}</section>
+  ${work.length?`<section class="card"><div class="sec-h"><h3>${t("is.working")}</h3><span class="sub">${esc(t("is.workingSub",{n:num(work.length)}))}</span></div>${work.map(row).join("")}</section>`:""}
   ${done.length?`<details class="card isdone" ${isDoneOpen?"open":""}><summary class="sec-h"><h3>${t("is.resolved")}</h3><span class="sub">${esc(t("is.resolvedSub",{n:num(done.length)}))}</span></summary>${done.map(row).join("")}</details>`:""}`;
 }
 
@@ -2573,6 +2615,8 @@ function vSettings(d){
     <div class="field"><div><label for="s-daily">${t("set.daily")}</label><div class="d">${t("set.dailyD")}</div></div>
       <input type="time" id="s-daily" value="${String(s.dailyHour).padStart(2,"0")}:${String(s.dailyMinute).padStart(2,"0")}"></div>
     ${cb("notifications",t("set.notif"),t("set.notifD"))}
+    <div class="field"><div><label for="s-alertLevel">${t("set.alert")}</label><div class="d">${t("set.alertD")}</div></div>
+      <select id="s-alertLevel" data-set="alertLevel">${[["critical","set.alertCritical"],["warning","set.alertWarning"]].map(([v,k])=>`<option value="${v}" ${s.alertLevel===v?"selected":""}>${t(k)}</option>`).join("")}</select></div>
   </section>
   <section class="card"><div class="sec-h"><h3>${t("set.offline")}</h3><span class="sub">${t("set.offlineSub")}</span></div>
     ${cb("offlineFallback",t("set.fallback"),t("set.fallbackD"))}
@@ -3206,7 +3250,7 @@ function healthHtml(x){
 function viewKey(){
   if(!S)return"";
   switch(view){
-    case"overview":return JSON.stringify([S.drives,S.rcOk,S.serviceRunning,S.speed,S.pins,S.uploads,S.transferring,S.completed,S.errors?.length,S.pendingRequests,actTab,confirmUnpin,S.settings?.cacheMaxSizeGB]);
+    case"overview":return JSON.stringify([S.drives,S.rcOk,S.serviceRunning,S.speed,S.pins,S.uploads,S.transferring,S.completed,S.errors?.map(e=>e.alert),S.pendingRequests,actTab,confirmUnpin,S.settings?.cacheMaxSizeGB]);
     case"offline":return JSON.stringify([S.pins,S.drives?.map(d=>[d.mode,d.name]),confirmUnpin,S.settings?.cacheMaxAgeHours,offQ,[...openMissing],[...retrying],[...showIgn]]);
     case"activity":return JSON.stringify([S.speedHistory?.slice(-1),S.uploads,S.transferring,S.completed,actTab,actDrive,S.jobs,S.settings?.bwLimit,S.settings?.transfersPaused]);
     case"issues":return JSON.stringify(S.errors);
@@ -3385,6 +3429,7 @@ document.addEventListener("click",async ev=>{
   if(D.sortDir!==undefined){ex.sort={...ex.sort,dir:-ex.sort.dir};store.set("sort",ex.sort);return draw(true)}
   if(D.hdir!==undefined){hist.dir=D.hdir;return loadHistory()}
   if(D.miss){openMissing.has(D.miss)?openMissing.delete(D.miss):openMissing.add(D.miss);return draw(true)}
+  if(D.mpage){const c=missPages[D.mpage]??={};c.page=Number(D.to);return draw(true)}
   if(D.showign){showIgn.has(D.showign)?showIgn.delete(D.showign):showIgn.add(D.showign);return draw(true)}
   const mact=async(key,op,body,msg)=>{tb.disabled=true;try{await post("/api/missing",{key,op,...body});toast(msg);await tick()}catch(e){toast(e.code==="offline"?t("off.driveOffline"):e.message);tb.disabled=false}};
   if(D.mdl)return mact(D.mkey,"download",{paths:[D.mdl]},t("off.mDownloadToast",{name:base(D.mdl)}));

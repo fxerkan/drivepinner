@@ -8,6 +8,11 @@
 with a count. Long web addresses in rclone's messages are shortened to the server and the start of the path.
 File paths in an error are links to the file in Explorer (or a search when the file is gone).
 
+Only issues under **Needs attention** turn the menu bar icon red and send a notification: an expired sign-in, full
+storage, or an edit that has not reached the cloud for an hour. Others are listed under **DrivePinner is working on it**
+and are retried automatically. An issue moves to *Resolved automatically* when its file was transferred after all, or
+when it has not come back for a day. To be alerted about every error, change **Settings › Alert me about**.
+
 Each issue offers **Ignore** (hidden until it happens again), **Ignore similar** (this kind of message is always set
 aside; **Stop ignoring** undoes it), **Open file** (Explorer) and **Show in Finder**. Messages that are not a problem —
 for example *source file is being updated*: the file changed while it was uploading and DrivePinner uploads it again

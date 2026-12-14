@@ -76,7 +76,7 @@ def fetch(d, rel, find_args=()):
     if not ok:
         C.log(f"ERROR download failed under {key}")
         C.notify(C.tr("Offline download incomplete", "Offline indirme tamamlanamadı"),
-                 C.tr(f"{key} — details and Retry: DrivePinner > Offline", f"{key} — ayrıntı ve Tekrar dene: DrivePinner > Offline"), "error")
+                 C.tr(f"{key} — details and Retry: DrivePinner > Offline", f"{key} — ayrıntı ve Tekrar dene: DrivePinner > Offline"), "warning")  # the web UI retries by itself
     return ok
 
 
@@ -234,6 +234,21 @@ def clean():
                             "--include", "._*", "--include", ".DS_Store", "-q"])
 
 
+def unreadable_dirs(err):
+    """Folders an `lsf -R` could not list ("ERROR : Personal Vault: error listing: ..."), or None when the failure is
+    not limited to single folders. OneDrive's locked Personal Vault fails on every listing."""
+    dirs = set()
+    for l in err.splitlines():
+        m = re.search(r"ERROR\s*:\s*(.*)$", l)
+        if not m or re.match(r"Attempt \d+/\d+ failed", m.group(1)):
+            continue
+        d = re.match(r"(.+?): error listing: ", m.group(1))
+        if not d:
+            return None
+        dirs.add(d.group(1))
+    return dirs or None
+
+
 def prune_candidates(cached, remote_files, keep):
     """Cached rel paths that no longer exist on the provider. Names are compared NFC (the FUSE-T mount and
     some providers hand back NFD), and anything in `keep` (pending uploads, just-written files) stays."""
@@ -266,9 +281,12 @@ def prune(dry=False):
             continue
         r = subprocess.run([C.rclone_bin(), "lsf", "-R", "--files-only", "--fast-list", d["remote"]],
                            capture_output=True, text=True)
-        if r.returncode or not r.stdout.strip():
+        locked = unreadable_dirs(r.stderr) if r.returncode else set()
+        if locked is None or not r.stdout.strip():
             C.log(f"prune skipped ({d['id']}): provider listing failed")
             continue
+        nfc = lambda p: unicodedata.normalize("NFC", p)
+        keep |= {p for p in cached if any(nfc(p).startswith(nfc(x) + "/") for x in locked)}
         gone = prune_candidates(cached, r.stdout.splitlines(), keep)
         if len(gone) > max(1000, len(cached) // 2):  # ponytail: fail-safe against a partial listing
             C.log(f"ERROR prune aborted ({d['id']}): {len(gone)} of {len(cached)} cached files look deleted")
