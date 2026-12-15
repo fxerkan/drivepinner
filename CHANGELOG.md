@@ -3,6 +3,18 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.10 — 2026-12-15
+
+### Added
+- **Online-only exceptions inside an offline folder.** *Make online-only* on a folder or file inside an offline folder
+  now keeps only that item online-only; the rest of the folder, including files and folders added later, stays
+  offline. It used to do nothing: the item stayed offline because of its parent. Finder badges, the Explorer, the
+  daily refresh and the missing-file counts all respect the exception; making the item offline again removes it.
+
+### Fixed
+- **Making something online-only frees the disk right away.** Its cached copies used to stay until they aged out of
+  the cache (7 days by default). Files with edits waiting for upload are kept.
+
 ## 0.9.9 — 2026-12-14
 
 ### Changed

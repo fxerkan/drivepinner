@@ -307,14 +307,15 @@ def scan_pin(key):
     info = {"exists": True, "isDir": bool(st.get("IsDir")), "files": 0, "bytes": 0, "okFiles": 0, "okBytes": 0,
             "disk": 0, "missingCount": 0, "missing": [], "scannedAt": int(time.time())}
     skip = ignored(key)
+    pins, ex = C.lines(C.PINS), C.lines(C.EXCLUDES)
     mounted = C.state().get(d["id"], {}).get("mode") == "online"
     info["hidden"], info["hiddenCount"] = [], 0
     sizes = {}
     for it in items:
         sizes.setdefault(it["Path"], []).append(it.get("Size", 0))
     for it in items:
-        if it.get("IsDir") or TEMP_RE.search(it["Path"]):
-            continue
+        if it.get("IsDir") or TEMP_RE.search(it["Path"]) or ex and not C.offline(C.key_of(d, it["Path"]), pins, ex):
+            continue  # folder / temp file / made online-only inside this offline item
         size, twins = it.get("Size", 0), sizes.pop(it["Path"], None)
         if twins is None:
             continue  # Google Drive: another file with the same name in the same folder, counted with the first one
@@ -1217,9 +1218,9 @@ def browse_key(key, fresh=False):
 
 def shape(d, rel, items, fetched_at, can_fetch=True):
     """Shape a folder listing (from the rclone API, so the Explorer works even while the mount is busy)."""
-    pins = C.lines(C.PINS)
+    pins, ex = C.lines(C.PINS), C.lines(C.EXCLUDES)
     key0 = C.key_of(d, rel)
-    inherited = any(under(key0, p) for p in pins)
+    inherited = key0 not in pins and C.offline(key0, pins, ex)
     no_pin = bool(d.get("onlineOnly"))
     entries = []
     for it in items:
@@ -1233,7 +1234,7 @@ def shape(d, rel, items, fetched_at, can_fetch=True):
         except ValueError:
             mtime = 0
         e = {"name": it["Name"], "path": k, "rel": r, "drive": d["id"], "isDir": it["IsDir"], "size": it.get("Size", 0),
-             "mtime": mtime, "pinned": k in pins, "inherited": inherited and k not in pins, "noPin": no_pin,
+             "mtime": mtime, "pinned": k in pins, "inherited": k not in pins and C.offline(k, pins, ex), "noPin": no_pin,
              "ext": "" if it["IsDir"] else os.path.splitext(it["Name"])[1][1:].upper()}
         if it["IsDir"]:
             hit, stale = dir_size(k, can_fetch)
@@ -2146,15 +2147,15 @@ class Handler(BaseHTTPRequestHandler):
                 if stale:  # moved/deleted in the cloud: just drop it from the list
                     C.remove_line(C.PINS, key); C.remove_line(C.PENDING, key)
                     return self._send(200, {"ok": True})
+                C.unpin_key(key)  # shown right away; the queue frees the cache
                 enqueue("unpin", key)
-                C.remove_line(C.PINS, key); C.remove_line(C.PENDING, key)
                 return self._send(200, {"ok": True})
             if op == "pin":
                 if d.get("onlineOnly"):
                     return self._send(400, {"error": C.msg("onlineOnly"), "code": "onlineOnly"})
                 if not rel:
                     return self._send(400, {"error": C.msg("wholeDrive"), "code": "wholeDrive"})
-                C.add_line(C.PINS, key); C.add_line(C.PENDING, key)  # shown as queued right away
+                C.pin_key(key); C.add_line(C.PENDING, key)  # shown as queued right away
                 enqueue("pin", key)
                 return self._send(200, {"ok": True})
             if op == "reveal":

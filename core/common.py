@@ -30,6 +30,7 @@ DRIVES_FILE = f"{CONF}/drives.json"
 SETTINGS_FILE = f"{CONF}/settings.json"
 STATE_FILE = f"{CONF}/state.json"               # written by the service: per-drive online/offline/error
 PINS = f"{CONF}/pins.txt"                       # one key per line
+EXCLUDES = f"{CONF}/excludes.txt"               # online-only exceptions inside offline folders
 PENDING = f"{CONF}/pending.txt"                 # pins waiting for their first download
 ACTIVE = f"{CONF}/active.txt"                   # pins downloading right now
 RECENT = f"{CONF}/recent.txt"                   # keys whose last-30-day files are kept offline daily
@@ -248,6 +249,41 @@ def add_line(path, item):
     if item not in lines(path):
         with open(path, "a") as f:
             f.write(item + "\n")
+
+
+def under(key, rule):
+    """key is rule or inside it ('gdrive:' is the whole drive)."""
+    return key == rule or key.startswith(rule if rule.endswith(":") else rule + "/")
+
+
+def offline(key, pins=None, excludes=None):
+    """Is key kept offline? The deepest rule wins: inside a pin and not inside a deeper exclude (a pin inside an
+    exclude wins again). Items added later inside a pin are offline; only the excluded paths stay online-only."""
+    pins = lines(PINS) if pins is None else pins
+    excludes = lines(EXCLUDES) if excludes is None else excludes
+    rules = [(len(r), True) for r in pins if under(key, r)] + [(len(r), False) for r in excludes if under(key, r)]
+    return max(rules, default=(0, False))[1]
+
+
+def pin_key(key):
+    """Make key offline: drop the exceptions at or inside it. An existing pin (Retry, warm) keeps its exceptions."""
+    if key in lines(PINS):
+        return
+    add_line(PINS, key)
+    ex = lines(EXCLUDES)
+    if any(under(e, key) for e in ex):
+        write_lines(EXCLUDES, [e for e in ex if not under(e, key)])
+
+
+def unpin_key(key):
+    """Make key online-only: drop pins, pending downloads and exceptions at or inside it; if an offline folder
+    above still covers it, add it as an exception."""
+    for f in (PINS, PENDING, EXCLUDES):
+        cur = lines(f)
+        if any(under(x, key) for x in cur):
+            write_lines(f, [x for x in cur if not under(x, key)])
+    if offline(key):
+        add_line(EXCLUDES, key)
 
 
 def remove_line(path, item):

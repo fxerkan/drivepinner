@@ -2346,7 +2346,7 @@ const grpBtn=g=>`<button class="grph" data-grp="${esc(g.key)}" aria-expanded="${
 const grpRow=(g,n)=>`<tr class="grp"><td colspan="${n}">${grpBtn(g)}</td></tr>`;
 function actions(e,compact){
   const dr=drv(e.drive)||{}, canPin=!e.noPin&&!dr.onlineOnly;
-  const act=e.pinned?`<button class="btn ghost" data-unpin="${esc(e.path)}">${t("btn.onlineOnly")}</button>`:(e.inherited||!canPin)?"":`<button class="btn" data-pin="${esc(e.path)}">${t("btn.makeOffline")}</button>`;
+  const act=(e.pinned||e.inherited)?`<button class="btn ghost" data-unpin="${esc(e.path)}">${t("btn.onlineOnly")}</button>`:(e.inherited||!canPin)?"":`<button class="btn" data-pin="${esc(e.path)}">${t("btn.makeOffline")}</button>`;
   const web=`<button class="btn ghost" data-web="${esc(e.path)}" title="${esc(t("a.web",{provider:dr.providerName||""}))}" aria-label="${esc(t("a.web",{provider:dr.providerName||""}))}">${I.web}</button>`;
   const fin=CAN_REVEAL?`<button class="btn ghost hide-sm" data-reveal="${esc(e.path)}" data-isdir="${e.isDir?1:""}" title="${t("a.finder")}" aria-label="${t("a.finder")}">${I.finder}</button>`:"";
   const lnk=dr.mode==="online"&&!compact&&ex.data?.publicLink!==false?`<button class="btn ghost" data-plink="${esc(e.path)}" title="${t("a.link")}" aria-label="${t("a.link")}">${I.link}</button>`:"";
@@ -2376,7 +2376,7 @@ function vGrid(rows,thumbs){
     const canPin=!e.noPin&&!(drv(e.drive)||{}).onlineOnly;
     return `<div class="tile ${e.name===ex.hl?"hl":""}" data-row="${esc(e.name)}">${selMode?`<span class="tsel">${selBox(e)}</span>`:""}${st.k!=="cloud"?`<span class="sdot" title="${st.k==="offline"?t("es.offline"):t("es.local")}">${I.checkc}</span>`:""}
       ${e.isDir?`<button class="open" data-go="${esc(e.path)}">${inner}</button>`:CAN_REVEAL?`<button class="open" data-reveal="${esc(e.path)}" title="${t("a.finder")}">${inner}</button>`:`<div class="open">${inner}</div>`}
-      <div class="tact">${e.pinned?`<button class="btn ghost" data-unpin="${esc(e.path)}" style="font-size:12px">${t("btn.onlineOnly")}</button>`:(e.inherited||!canPin)?"":`<button class="btn ghost" data-pin="${esc(e.path)}" style="font-size:12px">${t("btn.makeOffline")}</button>`}</div></div>`}).join("")}</div>`;
+      <div class="tact">${(e.pinned||e.inherited)?`<button class="btn ghost" data-unpin="${esc(e.path)}" style="font-size:12px">${t("btn.onlineOnly")}</button>`:(e.inherited||!canPin)?"":`<button class="btn ghost" data-pin="${esc(e.path)}" style="font-size:12px">${t("btn.makeOffline")}</button>`}</div></div>`}).join("")}</div>`;
 }
 function vRoot(){
   const ents=ex.data?.entries||[], q=ex.filter.toLowerCase(), live=new Map((S?.drives||[]).map(d=>[d.id,d]));
