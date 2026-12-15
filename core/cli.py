@@ -141,20 +141,22 @@ def pin(d, rel):
 def evict(d, rel):
     """Drop cached copies under rel now instead of waiting for CacheMaxAge; unsaved local edits stay."""
     root, meta, freed = C.cache_dir(d), C.meta_dir(d), 0
-    for dp, _, fs in os.walk(os.path.join(root, rel)):
-        for f in fs:
-            p = os.path.relpath(os.path.join(dp, f), root)
+    top = os.path.join(root, rel)
+    files = [os.path.join(dp, f) for dp, _, fs in os.walk(top) for f in fs] if os.path.isdir(top) else \
+        [top] if os.path.isfile(top) else []  # os.walk() yields nothing for a single file
+    for full in files:
+        p = os.path.relpath(full, root)
+        try:
+            if json.load(open(os.path.join(meta, p))).get("Dirty"):
+                continue
+        except (OSError, ValueError):
+            pass
+        for base in (root, meta):
             try:
-                if json.load(open(os.path.join(meta, p))).get("Dirty"):
-                    continue
-            except (OSError, ValueError):
+                freed += os.path.getsize(os.path.join(base, p)) if base == root else 0
+                os.remove(os.path.join(base, p))
+            except OSError:
                 pass
-            for base in (root, meta):
-                try:
-                    freed += os.path.getsize(os.path.join(base, p)) if base == root else 0
-                    os.remove(os.path.join(base, p))
-                except OSError:
-                    pass
     return freed
 
 

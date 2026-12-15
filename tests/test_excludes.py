@@ -22,9 +22,11 @@ assert C.offline(N + "/Day 1/a.pptx") and not C.offline(N + "/b.pptx")
 C.unpin_key(N + "/Day 1")                             # back: no extra exception, N already covers it
 assert C.lines(C.EXCLUDES) == [N] and not C.offline(N + "/Day 1/a.pptx")
 
-C.pin_key(N)                                          # make it offline again: exception gone
-assert C.lines(C.EXCLUDES) == [] and C.offline(N + "/b.pptx")
+C.pin_key(N)                                          # make it offline again: exception gone, no extra pin
+assert C.lines(C.EXCLUDES) == [] and C.offline(N + "/b.pptx") and N not in C.lines(C.PINS)
 
 C.unpin_key(N); C.unpin_key(P)                        # unpin the parent: its exceptions go too
+C.pin_key("g:K/X")                                    # a plain new pin is still added
+assert "g:K/X" in C.lines(C.PINS); C.unpin_key("g:K/X")
 assert C.lines(C.PINS) == ["g:K/HR"] and C.lines(C.EXCLUDES) == [] and C.lines(C.PENDING) == []
 print("ok")

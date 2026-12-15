@@ -266,13 +266,15 @@ def offline(key, pins=None, excludes=None):
 
 
 def pin_key(key):
-    """Make key offline: drop the exceptions at or inside it. An existing pin (Retry, warm) keeps its exceptions."""
+    """Make key offline: drop the exceptions at or inside it. An existing pin (Retry, warm) keeps its exceptions; an
+    exception inside an offline folder just goes away (no extra pin under the folder)."""
     if key in lines(PINS):
         return
-    add_line(PINS, key)
     ex = lines(EXCLUDES)
     if any(under(e, key) for e in ex):
         write_lines(EXCLUDES, [e for e in ex if not under(e, key)])
+    if not offline(key):
+        add_line(PINS, key)
 
 
 def unpin_key(key):

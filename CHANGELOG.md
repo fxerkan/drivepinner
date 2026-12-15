@@ -3,6 +3,21 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.11 — 2026-12-15
+
+### Added
+- **Online-only exceptions are listed on the Offline page**, each with the offline folder it is inside and a
+  *Make offline* button.
+- **Bulk changes on the Offline page.** Tick offline items and exceptions (or *Select all*), then *Make offline (N)*
+  or *Make online-only (N)* in one go.
+
+### Changed
+- Making an exception offline again just removes the exception; it no longer adds a separate offline item under the
+  folder.
+
+### Fixed
+- Making a single **file** online-only kept its cached copy (folders were cleaned, files were not).
+
 ## 0.9.10 — 2026-12-15
 
 ### Added

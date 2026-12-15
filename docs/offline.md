@@ -37,6 +37,14 @@ Explorer). Only that item becomes online-only and its copies leave the cache; ev
 folders added later, stays offline. Make it available offline again to undo the exception. Exceptions are kept in
 `~/.config/drivepinner/excludes.txt`.
 
+The **Offline** page lists them under **Online-only exceptions**, with the offline folder each one is inside.
+
+### Change many items at once
+
+Tick the boxes next to offline items and exceptions on the **Offline** page (**Select all** picks every offline
+item; the box in the exceptions header picks every exception). A bar shows **Make offline (N)** for the ticked
+exceptions and **Make online-only (N)** for the ticked offline items; the second asks for a second click.
+
 ### Badges in Finder
 
 - A drive's own folder (its mount point and its entry in `~/DrivePinner`) carries the **provider badge**: a rounded

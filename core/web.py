@@ -537,6 +537,17 @@ def pin_info(key, active, pending=()):
     return p
 
 
+def excludes_info():
+    """Online-only exceptions inside offline folders, with the offline folder that holds each."""
+    pins = C.lines(C.PINS)
+    out = []
+    for key in C.lines(C.EXCLUDES):
+        did, _, rel = key.partition(":")
+        parent = max((p for p in pins if key != p and C.under(key, p)), key=len, default="")
+        out.append({"key": key, "drive": did, "path": rel, "parent": parent})
+    return out
+
+
 def drop_cached(d, paths):
     """Delete the cached copy (data + record) of files whose cache holds a wrong version. Never a Dirty file
     (an edit not uploaded yet). rclone keeps cache records in memory: a service restart makes it forget them."""
@@ -856,7 +867,8 @@ def refresh_snapshot():
     snap = SNAP["status"]
     if snap:
         active, pending = set(C.lines(C.ACTIVE)), C.lines(C.PENDING)
-        SNAP["status"] = dict(snap, errors=errors(), pins=[pin_info(p, active, pending) for p in C.lines(C.PINS)])
+        SNAP["status"] = dict(snap, errors=errors(), pins=[pin_info(p, active, pending) for p in C.lines(C.PINS)],
+                              excludes=excludes_info())
 
 
 def poller():
@@ -874,6 +886,7 @@ def poller():
         prev_active, prev_pins, prev_pending = active, pins, set(pending)
         snap["pins"] = [pin_info(p, active, pending) for p in C.lines(C.PINS)]
         snap["queuedPins"] = [p for p in pending if p not in active]
+        snap["excludes"] = excludes_info()
         snap["pendingRequests"] = len([f for f in os.listdir(C.QUEUE) if f.endswith(".req")])
         snap["errors"] = errors()
         if C.MAC:

@@ -121,6 +121,8 @@ a.btn{text-decoration:none}
 .list{list-style:none;margin:0;padding:0 8px 8px}
 .item{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px}
 .item+.item{border-top:1px solid var(--line)}
+.item.sel{grid-template-columns:18px 32px minmax(0,1fr) auto}
+.item.sel>.miss{grid-column:3/-1}
 .ico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--surface2);color:var(--muted);flex:none}
 .ico svg{width:18px;height:18px}
 .ico.folder{color:#4f86ec;background:var(--accent-soft)}
@@ -461,6 +463,7 @@ details.tech code{display:block;white-space:pre-wrap;word-break:break-all;max-he
   table.files tr.grp td{display:block;flex:1}
   .sub-sm{display:block;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item{grid-template-columns:32px minmax(0,1fr);row-gap:8px}
+  .item.sel{grid-template-columns:18px 32px minmax(0,1fr)}
   .item>.right,.item>.miss{grid-column:1/-1}
   .item>.right{justify-content:flex-start;flex-wrap:wrap}
   .issue{grid-template-columns:20px minmax(0,1fr)}
@@ -744,7 +747,7 @@ en:{
  "drive.uploads":"Upload queue","drive.mount":"Folder","drive.since":"since {t}","drive.offlineFiles":"{n} downloaded files available","drive.stale":"last known",
  "drive.onlineOnly":"Online-only","drive.browse":"Browse",
  "ov.drives":"Your drives",
- "off.title":"Available offline","off.items":"{n} items","off.empty":"No offline items yet","off.emptySub":"Press “Make offline” next to a folder in the Explorer, or right-click in Finder → Make available offline.",
+ "off.title":"Available offline","off.exTitle":"Online-only exceptions","off.exInfo":"Items inside an offline folder that you made online-only. Everything else in the folder, including new files, stays offline.","off.exIn":"inside {name}","off.selAll":"Select all","off.selNone":"Clear selection","off.selN":"{n} selected","off.bulkPin":"Make offline ({n})","off.bulkUnpin":"Make online-only ({n})","off.bulkDone":"{n} items updated","off.items":"{n} items","off.empty":"No offline items yet","off.emptySub":"Press “Make offline” next to a folder in the Explorer, or right-click in Finder → Make available offline.",
  "off.summary":"{n} items · {total} in the cloud · {disk} on disk","off.downloading":"{n} downloading","off.queued":"{n} queued","off.missing":"{n} with missing files",
  "off.search":"Search offline items…","off.info":"Offline items are kept as full copies on this Mac and open without internet; when they change in the cloud the new version downloads automatically. “On disk” is the space they really use. Other files download only when you open them and are removed after {h} hours unused.",
  "off.notFound":"Not found","off.queuedB":"Queued","off.downloadingB":"Downloading","off.ok":"Offline","off.checking":"Checking…","off.missN":"{n} missing","off.healN":"{n} updating","off.healTip":"Downloaded automatically; click to see the files",
@@ -1412,7 +1415,7 @@ tr:{
  "drive.uploads":"Yükleme kuyruğu","drive.mount":"Klasör","drive.since":"{t} itibarıyla","drive.offlineFiles":"İndirilmiş {n} dosya açılabilir","drive.stale":"son bilinen",
  "drive.onlineOnly":"Yalnız çevrimiçi","drive.browse":"Gözat",
  "ov.drives":"Sürücüleriniz",
- "off.title":"Offline erişilebilir","off.items":"{n} öğe","off.empty":"Henüz offline öğe yok","off.emptySub":"Gezgin'de bir klasörün yanındaki “Offline yap”a basın ya da Finder'da sağ tık → Make available offline.",
+ "off.title":"Offline erişilebilir","off.exTitle":"Yalnız çevrimiçi istisnalar","off.exInfo":"Offline bir klasörün içinde yalnız çevrimiçi yaptığınız öğeler. Klasördeki diğer her şey, yeni dosyalar dahil, offline kalır.","off.exIn":"{name} içinde","off.selAll":"Tümünü seç","off.selNone":"Seçimi temizle","off.selN":"{n} seçili","off.bulkPin":"Offline yap ({n})","off.bulkUnpin":"Yalnız çevrimiçi yap ({n})","off.bulkDone":"{n} öğe güncellendi","off.items":"{n} öğe","off.empty":"Henüz offline öğe yok","off.emptySub":"Gezgin'de bir klasörün yanındaki “Offline yap”a basın ya da Finder'da sağ tık → Make available offline.",
  "off.summary":"{n} öğe · bulutta {total} · diskte {disk}","off.downloading":"{n} indiriliyor","off.queued":"{n} sırada","off.missing":"{n} öğede eksik",
  "off.search":"Offline öğelerde ara…","off.info":"Offline öğeler bu Mac'te tam kopya olarak durur ve internet olmadan açılır; bulutta değişirse yeni hali otomatik iner. “Diskte” değeri dosyaların gerçekten kapladığı yerdir. Diğer dosyalar yalnız açtığınızda iner ve {h} saat kullanılmazsa silinir.",
  "off.notFound":"Bulunamadı","off.queuedB":"Sırada","off.downloadingB":"İndiriliyor","off.ok":"Offline","off.checking":"Kontrol ediliyor…","off.missN":"{n} eksik","off.healN":"{n} güncelleniyor","off.healTip":"Otomatik indiriliyor; dosyaları görmek için tıklayın",
@@ -2098,7 +2101,7 @@ function vOverview(d){
 }
 
 // ---------------------------------------------------------------- offline
-function pinRow(p){
+function pinRow(p,selectable){
   const pct=p.totalFiles?Math.min(100,p.cachedFiles/p.totalFiles*100):(p.cachedFiles?100:0);
   const scanned=p.totalFiles!=null, complete=p.exists&&!p.active&&scanned&&!p.missingCount;
   const isRetry=retrying.has(p.key), dOff=drv(p.drive)&&drv(p.drive).mode!=="online";
@@ -2130,7 +2133,7 @@ function pinRow(p){
       ${p.ignoredCount>p.ignored.length?`<tr><td colspan="2" class="meta">${esc(t("off.more",{n:num(p.ignoredCount-p.ignored.length)}))}</td></tr>`:""}</table>
       <div style="padding:8px 10px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-mclearign="${esc(p.key)}">${t("off.clearIgn")}</button></div></div>`:"";
   const ignBtn=p.ignoredCount?` <button class="linkbtn" data-showign="${esc(p.key)}" aria-expanded="${showIgn.has(p.key)}">${esc(t(showIgn.has(p.key)?"off.hideIgn":"off.showIgn",{n:num(p.ignoredCount)}))}</button>`:"";
-  return `<li class="item"><div class="ico ${p.isDir?"folder":""}">${p.isDir?I.folder:I.file}</div>
+  return `<li class="item${selectable?" sel":""}">${selectable?offBox(p.key,p.path):""}<div class="ico ${p.isDir?"folder":""}">${p.isDir?I.folder:I.file}</div>
     <div style="min-width:0"><div class="name">${p.exists?pathLink(p.key,p.isDir):esc(base(p.path)||dname(p.drive))}</div><div class="path">${p.exists?folderLink(p.key):esc(dname(p.drive))}</div><div class="meta" style="white-space:normal">${meta}${ignBtn}</div>${p.hiddenCount?`<div class="meta" style="white-space:normal" title="${esc((p.hidden||[]).slice(0,10).join("\n"))}">${esc(t("off.hidden",{n:num(p.hiddenCount)}))}</div>`:""}${bar}</div>
     <div class="right">${badge}${p.missingCount&&!p.active&&!p.queued&&!showMiss&&!dOff?`<button class="btn ghost" data-retry="${esc(p.key)}" title="${t("off.retryTip")}" aria-label="${t("off.retryTip")}">${I.refresh}</button>`:""}${p.exists&&CAN_REVEAL?`<button class="btn ghost" data-reveal="${esc(p.key)}" data-isdir="${p.isDir?1:""}" title="${t("a.finder")}" aria-label="${t("a.finder")}">${I.finder}</button>`:""}
     <button class="btn ${conf?"danger":"ghost"}" data-unpin="${esc(p.key)}">${conf?t("btn.sure"):t("btn.remove")}</button></div>${missHtml}${ignHtml}</li>`;
@@ -2153,7 +2156,7 @@ async function loadMissing(key,page){
 function pinsCard(pins,compact){
   return `<section class="card"><div class="sec-h"><h3>${t("off.title")}</h3><span class="sub">${compact?"":esc(t("off.items",{n:(S.pins||[]).length}))}</span><span class="sp"></span>
     ${compact?`<a class="btn ghost" href="#offline">${t("btn.all")}</a>`:""}<a class="btn primary" href="#explorer">${I.plus}${t("btn.add")}</a></div>
-    <ul class="list">${pins.length?pins.map(pinRow).join(""):`<li class="empty"><b>${t("off.empty")}</b>${t("off.emptySub")}</li>`}</ul></section>`;
+    <ul class="list">${pins.length?pins.map(p=>pinRow(p)).join(""):`<li class="empty"><b>${t("off.empty")}</b>${t("off.emptySub")}</li>`}</ul></section>`;
 }
 let offQ="";
 function pinTree(pins){
@@ -2167,23 +2170,55 @@ function treeHtml(node,depth){
     let head=n, label=[n.name];
     while(!head.pin&&Object.keys(head.children).length===1){head=Object.values(head.children)[0];if(head.pin)break;label.push(head.name)}
     if(head.pin){const inner=Object.keys(head.children).length?`<div style="margin-left:22px">${treeHtml(head,depth+1)}</div>`:"";
-      return `<div><ul class="list" style="padding:0">${pinRow(head.pin)}</ul>${inner}</div>`}
+      return `<div><ul class="list" style="padding:0">${pinRow(head.pin,true)}</ul>${inner}</div>`}
     return `<details open style="margin-left:${depth?14:0}px"><summary style="cursor:pointer;padding:8px 10px;font-weight:600;color:var(--muted);display:flex;gap:8px;align-items:center;min-height:40px">
       <span class="ico folder" style="width:24px;height:24px">${I.folder}</span>${esc(label.join(" / "))}</summary><div style="margin-left:14px">${treeHtml(head,depth+1)}</div></details>`}).join("");
+}
+// Offline page selection: offline items (-> online-only) and online-only exceptions (-> offline), in bulk
+let offSel=new Set(), bulkConfirm=false;
+function offBox(key,path){return `<input type="checkbox" class="selck" data-offsel="${esc(key)}" ${offSel.has(key)?"checked":""} aria-label="${esc(t("sel.one",{name:base(path)||key}))}">`}
+function excludesCard(list){
+  if(!list.length)return"";
+  const all=list.every(x=>offSel.has(x.key));
+  return `<section class="card dgroup"><div class="sec-h"><input type="checkbox" class="selck" data-offselall="ex" ${all?"checked":""} aria-label="${esc(t("off.selAll"))}"><h3>${t("off.exTitle")}</h3><span class="sub">${esc(t("off.items",{n:list.length}))}</span></div>
+    <div class="meta" style="padding:0 18px 8px;white-space:normal">${esc(t("off.exInfo"))}</div>
+    <ul class="list" style="padding:0 8px 10px">${list.map(x=>`<li class="item sel">${offBox(x.key,x.path)}<div class="ico">${I.cloud||I.folder}</div>
+      <div style="min-width:0"><div class="name">${pathLink(x.key,true)}</div><div class="path">${folderLink(x.key)}</div>${x.parent?`<div class="meta">${esc(t("off.exIn",{name:base(x.parent.split(":").slice(1).join(":"))||dname(x.drive)}))}</div>`:""}</div>
+      <div class="right"><button class="btn ghost" data-pin="${esc(x.key)}">${t("btn.makeOffline")}</button></div></li>`).join("")}</ul></section>`;
+}
+function bulkBar(pins,exs){
+  const keys=[...offSel], nOn=pins.filter(p=>offSel.has(p.key)).length, nOff=exs.filter(x=>offSel.has(x.key)).length;
+  if(!keys.length)return"";
+  return `<div class="card pad" style="max-width:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:8px;z-index:5">
+    <b>${esc(t("off.selN",{n:num(nOn+nOff)}))}</b><span class="sp"></span>
+    <button class="btn ghost" data-offselnone>${t("off.selNone")}</button>
+    ${nOff?`<button class="btn primary" data-offbulk="pin">${I.down}${esc(t("off.bulkPin",{n:num(nOff)}))}</button>`:""}
+    ${nOn?`<button class="btn ${bulkConfirm?"danger":""}" data-offbulk="unpin">${esc(bulkConfirm?t("btn.sure"):t("off.bulkUnpin",{n:num(nOn)}))}</button>`:""}</div>`;
+}
+async function offBulk(op,tb){
+  const keys=op==="pin"?(S.excludes||[]).filter(x=>offSel.has(x.key)).map(x=>x.key):(S.pins||[]).filter(p=>offSel.has(p.key)).map(p=>p.key);
+  if(op==="unpin"&&!bulkConfirm){bulkConfirm=true;draw(true);clearTimeout(window._bc);window._bc=setTimeout(()=>{bulkConfirm=false;draw(true)},4000);return}
+  bulkConfirm=false;tb.disabled=true;let ok=0,err="";
+  for(const k of keys){try{await post("/api/"+op,{key:k});ok++;offSel.delete(k)}catch(e){err=e.message}}
+  toast(err?t(op==="pin"?"a.failAdd":"a.failRemove",{e:err}):t("off.bulkDone",{n:num(ok)}));tick();
 }
 function vOffline(d){
   const all=d.pins||[], q=offQ.toLowerCase(), pins=all.filter(p=>!q||p.key.toLowerCase().includes(q)||dname(p.drive).toLowerCase().includes(q));
   const disk=all.reduce((a,p)=>a+(p.diskBytes||0),0), total=all.reduce((a,p)=>a+(p.totalBytes||0),0);
   const queued=all.filter(p=>p.queued).length, active=all.filter(p=>p.active).length, miss=all.filter(needsUser).length;
   const ids=[...new Set([...(d.drives||[]).map(x=>x.id),...pins.map(p=>p.drive)])].filter(id=>pins.some(p=>p.drive===id));
+  const exs=(d.excludes||[]).filter(x=>!q||x.key.toLowerCase().includes(q));
+  for(const k of offSel)if(!all.some(p=>p.key===k)&&!(d.excludes||[]).some(x=>x.key===k))offSel.delete(k);  // gone meanwhile
   return `<div class="ph"><span class="chip">${esc(t("off.summary",{n:num(all.length),total:fmt(total),disk:fmt(disk)}))}</span>
     ${active?`<span class="chip"><span class="dot info"></span>${esc(t("off.downloading",{n:active}))}</span>`:""}${queued?`<span class="chip">${esc(t("off.queued",{n:queued}))}</span>`:""}${miss?`<span class="chip"><span class="dot err"></span>${esc(t("off.missing",{n:miss}))}</span>`:""}
-    <span class="sp"></span><input class="search" id="off-filter" placeholder="${t("off.search")}" aria-label="${t("off.search")}" value="${esc(offQ)}" autocomplete="off"><a class="btn primary" href="#explorer">${I.plus}${t("btn.add")}</a></div>
+    <span class="sp"></span><input class="search" id="off-filter" placeholder="${t("off.search")}" aria-label="${t("off.search")}" value="${esc(offQ)}" autocomplete="off"><button class="btn ghost" data-offselall="pins">${t(pins.length&&pins.every(p=>offSel.has(p.key))?"off.selNone":"off.selAll")}</button><a class="btn primary" href="#explorer">${I.plus}${t("btn.add")}</a></div>
   <div class="card pad lead" style="max-width:none">${esc(t("off.info",{h:d.settings?.cacheMaxAgeHours||168}))}${help("offline","offline.md","help hl0")}</div>
+  ${bulkBar(all,d.excludes||[])}
   ${ids.length?ids.map(id=>{const x=drv(id)||{name:id,color:"#888",mode:"stopped"};const mine=pins.filter(p=>p.drive===id);
     return `<section class="card dgroup"><div class="sec-h"><div class="mini" style="--pc:${esc(x.color)}">${pvArt(x.provider,x.color)}</div><h3>${esc(x.name)}</h3>${modeBadge(x.mode)}<span class="sub">${esc(t("off.items",{n:mine.length}))}</span>
       ${x.mode!=="online"&&x.mode?`<span class="sub">· ${esc(t("off.driveOffline"))}</span>`:""}</div><div style="padding:0 8px 10px">${treeHtml(pinTree(mine),0)}</div></section>`}).join("")
-   :`<section class="card dgroup"><div class="empty">${q?t("ex.noMatch"):`<b>${t("off.empty")}</b>${t("off.emptySub")}`}</div></section>`}`;
+   :`<section class="card dgroup"><div class="empty">${q?t("ex.noMatch"):`<b>${t("off.empty")}</b>${t("off.emptySub")}`}</div></section>`}
+  ${excludesCard(exs)}`;
 }
 
 // ---------------------------------------------------------------- activity
@@ -3251,7 +3286,7 @@ function viewKey(){
   if(!S)return"";
   switch(view){
     case"overview":return JSON.stringify([S.drives,S.rcOk,S.serviceRunning,S.speed,S.pins,S.uploads,S.transferring,S.completed,S.errors?.map(e=>e.alert),S.pendingRequests,actTab,confirmUnpin,S.settings?.cacheMaxSizeGB]);
-    case"offline":return JSON.stringify([S.pins,S.drives?.map(d=>[d.mode,d.name]),confirmUnpin,S.settings?.cacheMaxAgeHours,offQ,[...openMissing],[...retrying],[...showIgn]]);
+    case"offline":return JSON.stringify([S.pins,S.excludes,[...offSel],bulkConfirm,S.drives?.map(d=>[d.mode,d.name]),confirmUnpin,S.settings?.cacheMaxAgeHours,offQ,[...openMissing],[...retrying],[...showIgn]]);
     case"activity":return JSON.stringify([S.speedHistory?.slice(-1),S.uploads,S.transferring,S.completed,actTab,actDrive,S.jobs,S.settings?.bwLimit,S.settings?.transfersPaused]);
     case"issues":return JSON.stringify(S.errors);
     case"drives":return JSON.stringify([S.drives?.map(d=>[d.id,d.name,d.mode,d.error,d.enabled,d.onlineOnly,d.mountType]),confirmRemove,remotesData,healthData,sj.jobs,sj.form&&{...sj.form,name:0},sj.del,sj.hist,sj.hide,sv.list,sv.lan,sv.key,sv.ro,sv.secret,sv.del,S.jobs?.filter(j=>j.kind==="sync").map(j=>[j.id,j.status,j.progress])]);
@@ -3317,6 +3352,10 @@ document.addEventListener("click",async ev=>{
   const cj=ev.target.closest("[data-cmpjob]");if(cj){an.cmpJob={id:cj.dataset.cmpjob};return}
   const tb=ev.target.closest("button");if(!tb)return;
   const D=tb.dataset;
+  if(D.offselnone!==undefined){offSel.clear();bulkConfirm=false;return draw(true)}
+  if(D.offselall==="pins"){const q=offQ.toLowerCase(),ps=(S.pins||[]).filter(p=>!q||p.key.toLowerCase().includes(q)),all=ps.length&&ps.every(p=>offSel.has(p.key));
+    ps.forEach(p=>all?offSel.delete(p.key):offSel.add(p.key));return draw(true)}
+  if(D.offbulk)return offBulk(D.offbulk,tb);
   if(D.acctSave)return acctSave(D.acctSave);
   if(D.grp){ex.grpc.has(D.grp)?ex.grpc.delete(D.grp):ex.grpc.add(D.grp);store.set("grpc",[...ex.grpc]);return draw(true)}
   if(D.sideToggle!==undefined)return setSide(!$("app").classList.contains("sc"));
@@ -3503,6 +3542,8 @@ document.addEventListener("change",async ev=>{
   if(tg.getAttribute?.("role")==="switch")tg.setAttribute("aria-checked",String(tg.checked));
   if(id==="ex-type"){ex.type=tg.value;draw(true)}
   if(id==="sv-ro"){sv.ro=tg.checked;draw(true)}
+  if(tg.dataset?.offsel!==undefined){tg.checked?offSel.add(tg.dataset.offsel):offSel.delete(tg.dataset.offsel);bulkConfirm=false;draw(true)}
+  if(tg.dataset?.offselall==="ex"){(S.excludes||[]).forEach(x=>tg.checked?offSel.add(x.key):offSel.delete(x.key));draw(true)}
   if(sj.form&&(id==="sj-mode"||id==="sj-every"||id==="sj-wd")){sj.form[{"sj-mode":"mode","sj-every":"every","sj-wd":"weekday"}[id]]=id==="sj-wd"?+tg.value:tg.value;draw(true)}
   if(tg.dataset.orgSel){tg.checked?org.sel.add(tg.dataset.orgSel):org.sel.delete(tg.dataset.orgSel);return draw(true)}
   if(tg.dataset.sjtoggle){try{await post("/api/syncjobs/save",{id:tg.dataset.sjtoggle,enabled:tg.checked});await loadSync()}catch(e){toast(t("a.failSave",{e:e.message}));tg.checked=!tg.checked}}

@@ -36,6 +36,16 @@ Offline bir klasörün içindeki bir klasöre ya da dosyaya sağ tıklayıp › 
 klasörler dahil geri kalan her şey offline kalır. İstisnayı geri almak için öğeyi yeniden offline yapın. İstisnalar
 `~/.config/drivepinner/excludes.txt` dosyasında tutulur.
 
+**Offline** sayfası bunları **Yalnız çevrimiçi istisnalar** başlığı altında, her birinin içinde bulunduğu offline
+klasörle birlikte listeler.
+
+### Birçok öğeyi birden değiştirin {#change-many-items-at-once}
+
+**Offline** sayfasında offline öğelerin ve istisnaların yanındaki kutuları işaretleyin (**Tümünü seç** tüm offline
+öğeleri seçer; istisnalar başlığındaki kutu tüm istisnaları seçer). Çıkan çubukta işaretli istisnalar için
+**Offline yap (N)**, işaretli offline öğeler için **Yalnız çevrimiçi yap (N)** bulunur; ikincisi bir kez daha
+tıklamanızı ister.
+
 ### Finder'daki rozetler {#badges-in-finder}
 
 - Bir sürücünün kendi klasörü (bağlama noktası ve `~/DrivePinner` içindeki girdisi) **sağlayıcı rozetini** taşır:
