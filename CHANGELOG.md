@@ -16,6 +16,10 @@ All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker i
   30 s and DrivePinner fell back to NFS, with the late SMB mount stuck underneath. Mounts now connect straight to
   `127.0.0.1:<port>` with no Bonjour name (Finder lists them under the local server instead of "DrivePinner"), and a
   failed SMB attempt is cleaned up before the fallback, so a folder never holds two mounts. (DP-69)
+- **No more `<file>.docx.sb-…` folders left next to Office documents.** Word and Excel save through a temporary
+  `.sb-` folder and delete it afterwards; on the SMB mount macOS keeps a file that is deleted while still open as
+  `.smbdelete…`, so that delete failed and the folder stayed. The service now removes such a folder a minute later
+  once only Office temp files are left in it; a folder holding anything else is never touched. (DP-70)
 
 ## 0.9.11 — 2026-12-15
 

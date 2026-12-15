@@ -24,6 +24,14 @@ MASK = re.compile(r"pass=[^&\s]+")
 STUCK_AFTER = 120         # seconds a mount read may wait on a download before the watchdog reports it
 WATCH_EVERY = 30
 
+# Office's safe save works in "<file>.sb-<8 hex>-<6 chars>" next to the document and deletes it when done. On an SMB
+# mount macOS renames a file deleted while open to .smbdelete*, so Office's rmdir fails and the folder stays. Every
+# safe-save folder named in rclone's log is checked a minute later and removed if only Office temp files are left. DP-70
+SAFE_SAVE_LOG = re.compile(r" : (.+?\.sb-[0-9a-f]{8}-\w{6})/")
+SAFE_SAVE_DIR = re.compile(r"\.sb-[0-9a-f]{8}-\w{6}$")
+SAFE_SAVE_TEMP = re.compile(r"(\.?~WR[A-Z]\d+(\.tmp)?|[0-9A-F]{8}\.MACTF|\.smbdelete\w+|\.DS_Store)$")
+SAFE_SAVE_AGE = 60        # seconds Office gets to finish before its leftover folder is removed
+
 # libfuse-t plus local lock/flock ops (app/fuselock.c), bundled next to core/: without it Office opens every file
 # on a FUSE-T SMB mount read-only. DP-68
 LOCK_SHIM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib", "libdpfuse.dylib")
@@ -194,6 +202,29 @@ def stuck_reads(dump):
 
 
 HANDLE_FILE = ".drivepinner"   # held open on FUSE-T SMB mounts, see hold_handle
+
+
+def sweep_safe_save(path, now=None):
+    """Remove an Office safe-save folder that holds only Office temp files, none newer than SAFE_SAVE_AGE.
+    True when the folder is gone (or never was a safe-save folder), False to try again later."""
+    if not SAFE_SAVE_DIR.search(path) or not os.path.isdir(path):
+        return True
+    now = now or time.time()
+    names = os.listdir(path)
+    if any(not SAFE_SAVE_TEMP.match(n) for n in names):
+        return True  # something that is not Office's: leave the folder alone
+    if any(now - os.lstat(os.path.join(path, n)).st_mtime < SAFE_SAVE_AGE for n in names) or \
+            now - os.lstat(path).st_mtime < SAFE_SAVE_AGE:
+        return False
+    for n in names:
+        if not n.startswith(".smbdelete"):  # macOS deletes those when the last handle closes
+            os.remove(os.path.join(path, n))
+    try:
+        os.rmdir(path)
+    except OSError:
+        return False  # an .smbdelete file is still open
+    C.log(f"removed Office safe-save leftover {path}")
+    return True
 
 
 def hold_handle(path):
@@ -424,6 +455,7 @@ class Service:
         self.watch_at = 0
         self.waiting = {}     # stuck read -> first seen; the watchdog only reports, it never remounts
         self.reported = False
+        self.safe_saves = {}  # leftover Office safe-save folder (path in the drive) -> first seen
 
     def start_rclone(self):
         pw = secrets.token_hex(24)
@@ -455,6 +487,20 @@ class Service:
         with open(C.LOG_RCLONE, "a") as f:
             for line in self.rclone.stderr:
                 f.write(MASK.sub("pass=***", line)); f.flush()
+                m = SAFE_SAVE_LOG.search(line)
+                if m:
+                    self.safe_saves.setdefault(m.group(1), time.time())
+
+    def sweep_safe_saves(self):
+        # ponytail: the log line has no drive name; try the path under every mount (sweep is a no-op where it's absent)
+        for rel, seen in list(self.safe_saves.items()):
+            try:
+                done = all([sweep_safe_save(os.path.join(m.path, rel)) for m in list(self.mounts.values())])
+            except OSError as e:
+                done = False
+                C.log(f"safe-save cleanup {rel}: {e}")
+            if done or time.time() - seen > 3600:  # give up after an hour: a temp file stays open
+                self.safe_saves.pop(rel, None)
 
     def remount_requests(self):
         """Retry/Remount from the web UI: one drive id per line in REMOUNT (the web UI never talks to a mount)."""
@@ -535,6 +581,7 @@ class Service:
                     C.log(f"{m.d['id']}: tick error: {e}")
             self.write_state()
             self.restore_serves()
+            self.sweep_safe_saves()
             self.watchdog()
 
     def watchdog(self):
