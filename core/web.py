@@ -253,7 +253,8 @@ def mounts_table():
         m = re.match(r"^(.*?) on (.*?) \((.*)\)$", l)
         if m:
             src, mp, opts = m.groups()
-            fuse_t = src.startswith(("fuse-t:", "DrivePinner:")) or "._smb._tcp." in src  # NFS / SMB backend
+            # NFS backend, SMB backend (Bonjour name before 0.9.12, 127.0.0.1:<port> since: DP-69)
+            fuse_t = src.startswith(("fuse-t:", "DrivePinner:")) or "._smb._tcp." in src or src.startswith("//Guest:@127.0.0.1:")
             out[mp] = "FUSE-T" if fuse_t else ("NFS" if "nfs" in opts else opts.split(",")[0])
     return out
 

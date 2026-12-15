@@ -24,9 +24,21 @@ MASK = re.compile(r"pass=[^&\s]+")
 STUCK_AFTER = 120         # seconds a mount read may wait on a download before the watchdog reports it
 WATCH_EVERY = 30
 
+# Office's safe save works in "<file>.sb-<8 hex>-<6 chars>" next to the document and deletes it when done. On an SMB
+# mount macOS renames a file deleted while open to .smbdelete*, so Office's rmdir fails and the folder stays. Every
+# safe-save folder named in rclone's log is checked a minute later and removed if only Office temp files are left. DP-70
+SAFE_SAVE_LOG = re.compile(r" : (.+?\.sb-[0-9a-f]{8}-\w{6})/")
+SAFE_SAVE_DIR = re.compile(r"\.sb-[0-9a-f]{8}-\w{6}$")
+SAFE_SAVE_TEMP = re.compile(r"(\.?~WR[A-Z]\d+(\.tmp)?|[0-9A-F]{8}\.MACTF|\.smbdelete\w+|\.DS_Store)$")
+SAFE_SAVE_AGE = 60        # seconds Office gets to finish before its leftover folder is removed
+
+# libfuse-t plus local lock/flock ops (app/fuselock.c), bundled next to core/: without it Office opens every file
+# on a FUSE-T SMB mount read-only. DP-68
+LOCK_SHIM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib", "libdpfuse.dylib")
+
 ENV = dict(os.environ)
-if os.path.exists(FUSE_T_LIB):
-    ENV["CGOFUSE_LIBFUSE_PATH"] = FUSE_T_LIB  # macFUSE may be installed too: make cgofuse load FUSE-T
+if os.path.exists(FUSE_T_LIB):  # macFUSE may be installed too: make cgofuse load FUSE-T
+    ENV["CGOFUSE_LIBFUSE_PATH"] = LOCK_SHIM if os.path.exists(LOCK_SHIM) else FUSE_T_LIB
 
 
 def vfs_opt(s):
@@ -39,25 +51,16 @@ def vfs_opt(s):
             "FilePerms": 0o600 if C.MAC else 0o644}
 
 
-def has_hosts_name(name, hosts="/etc/hosts"):
-    try:
-        with open(hosts) as f:
-            return any(name.lower() in l.split("#")[0].lower().split()[1:] for l in f)
-    except OSError:
-        return False
-
-
 def mount_opt(s, d):
     if not C.MAC:  # Linux FUSE: AllowOther so the host and other containers can read the :rshared mount
         return {"VolumeName": d["name"], "AllowOther": True, "AttrTimeout": f"{s['attrTimeoutSec']}s"}
     o = {"VolumeName": d["name"], "NoAppleDouble": bool(s["fuseNoAppleDouble"]), "NoAppleXattr": bool(s["fuseNoAppleXattr"]),
          "AttrTimeout": f"{s['attrTimeoutSec']}s", "ExtraOptions": []}
-    if has_hosts_name("DrivePinner"):
-        # FUSE-T: the server name Finder lists under Locations. It must resolve (FUSE-T's installer adds
-        # "127.0.0.1 fuse-t" to /etc/hosts); an unknown name falls back to "localhost", worse than "fuse-t"
-        o["ExtraOptions"].append("location=DrivePinner")
     if s["fuseBackend"] == "smb":
-        o["ExtraOptions"].append("backend=smb")
+        # nobonjour: mount //Guest@127.0.0.1:<port> directly. A Bonjour name (location=...) is advertised with
+        # zeroconf and outlives a server that dies without a goodbye (pkill -9, service stop); the next mount
+        # resolves that ghost, mount_smbfs fails after 30 s (exit 68) and the drive falls back to NFS. DP-69
+        o["ExtraOptions"] += ["backend=smb", "nobonjour"]
     return o
 
 
@@ -201,6 +204,29 @@ def stuck_reads(dump):
 HANDLE_FILE = ".drivepinner"   # held open on FUSE-T SMB mounts, see hold_handle
 
 
+def sweep_safe_save(path, now=None):
+    """Remove an Office safe-save folder that holds only Office temp files, none newer than SAFE_SAVE_AGE.
+    True when the folder is gone (or never was a safe-save folder), False to try again later."""
+    if not SAFE_SAVE_DIR.search(path) or not os.path.isdir(path):
+        return True
+    now = now or time.time()
+    names = os.listdir(path)
+    if any(not SAFE_SAVE_TEMP.match(n) for n in names):
+        return True  # something that is not Office's: leave the folder alone
+    if any(now - os.lstat(os.path.join(path, n)).st_mtime < SAFE_SAVE_AGE for n in names) or \
+            now - os.lstat(path).st_mtime < SAFE_SAVE_AGE:
+        return False
+    for n in names:
+        if not n.startswith(".smbdelete"):  # macOS deletes those when the last handle closes
+            os.remove(os.path.join(path, n))
+    try:
+        os.rmdir(path)
+    except OSError:
+        return False  # an .smbdelete file is still open
+    C.log(f"removed Office safe-save leftover {path}")
+    return True
+
+
 def hold_handle(path):
     """FUSE-T 1.2.9 SMB backend bug: a file created while rclone hands out file handle 0 (no other file open on the
     mount) is answered with the attributes of the root folder, so the create fails with EISDIR / EIO ("echo > f",
@@ -218,10 +244,11 @@ def hold_handle(path):
         return None
 
 
-def kill_stale_servers(path):
+def kill_stale_servers(path, force=False):
     """FUSE-T 1.2.9 SMB: the go-nfsv4 server outlives its unmount (and ignores SIGTERM), keeping a port and a Bonjour
-    name. Kill what is left for this mount point before mounting it again."""
-    if C.MAC and not is_mounted(path):
+    name. Kill what is left for this mount point before mounting it again. force: also while still mounted (service
+    start: the server's rclone is gone, and `umount -f` on its smbfs hangs in the kernel until the server dies)."""
+    if C.MAC and (force or not is_mounted(path)):
         subprocess.run(["pkill", "-9", "-f", f"^/usr/local/bin/go-nfsv4 .* {re.escape(os.path.realpath(path))}$"],
                        capture_output=True)
 
@@ -268,6 +295,9 @@ class DriveMount:
                 except Exception as e:
                     last = f"{mtype}: {e}"
                 self.unmount_online()
+                if mtype == "cmount":  # its server may still mount later, under the NFS fallback: stop it. DP-69
+                    kill_stale_servers(self.path)
+                    force_unmount(self.path)
                 if "not empty" not in last:
                     break
         self.error = last
@@ -426,6 +456,7 @@ class Service:
         self.watch_at = 0
         self.waiting = {}     # stuck read -> first seen; the watchdog only reports, it never remounts
         self.reported = False
+        self.safe_saves = {}  # leftover Office safe-save folder (path in the drive) -> first seen
 
     def start_rclone(self):
         pw = secrets.token_hex(24)
@@ -457,6 +488,20 @@ class Service:
         with open(C.LOG_RCLONE, "a") as f:
             for line in self.rclone.stderr:
                 f.write(MASK.sub("pass=***", line)); f.flush()
+                m = SAFE_SAVE_LOG.search(line)
+                if m:
+                    self.safe_saves.setdefault(m.group(1), time.time())
+
+    def sweep_safe_saves(self):
+        # ponytail: the log line has no drive name; try the path under every mount (sweep is a no-op where it's absent)
+        for rel, seen in list(self.safe_saves.items()):
+            try:
+                done = all([sweep_safe_save(os.path.join(m.path, rel)) for m in list(self.mounts.values())])
+            except OSError as e:
+                done = False
+                C.log(f"safe-save cleanup {rel}: {e}")
+            if done or time.time() - seen > 3600:  # give up after an hour: a temp file stays open
+                self.safe_saves.pop(rel, None)
 
     def remount_requests(self):
         """Retry/Remount from the web UI: one drive id per line in REMOUNT (the web UI never talks to a mount)."""
@@ -512,6 +557,7 @@ class Service:
         signal.signal(signal.SIGINT, lambda *_: self.stop())
         migrate_backend()
         for d in C.drives():  # stale mounts of a previous run (crash, kill -9)
+            kill_stale_servers(C.mount_path(d), force=True)
             force_unmount(C.mount_path(d))
         self.start_rclone()
         self.sync_drives()
@@ -537,6 +583,7 @@ class Service:
                     C.log(f"{m.d['id']}: tick error: {e}")
             self.write_state()
             self.restore_serves()
+            self.sweep_safe_saves()
             self.watchdog()
 
     def watchdog(self):

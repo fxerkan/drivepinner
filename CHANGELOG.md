@@ -3,6 +3,27 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## Unreleased
+
+### Fixed
+- **Word, Excel and PowerPoint open files on the mount for editing again.** They showed "Read Only — click
+  Duplicate" for every file because FUSE-T's SMB server passed each `flock()` to rclone, which has no lock support,
+  and the error came back to Office. DrivePinner now loads FUSE-T through a small bundled library
+  (`libdpfuse.dylib`, built from `app/fuselock.c`) that answers locks locally; the SMB server still keeps its own
+  lock table. (DP-68)
+- **Restarts no longer drop Google Drive to the NFS fallback.** FUSE-T advertised each SMB server over Bonjour, and a
+  server that stopped without a goodbye left its name behind; the next mount found that stale name, timed out after
+  30 s and DrivePinner fell back to NFS, with the late SMB mount stuck underneath. Mounts now connect straight to
+  `127.0.0.1:<port>` with no Bonjour name (Finder lists them under the local server instead of "DrivePinner"), and a
+  failed SMB attempt is cleaned up before the fallback, so a folder never holds two mounts. (DP-69)
+- **No more `<file>.docx.sb-…` folders left next to Office documents.** Word and Excel save through a temporary
+  `.sb-` folder and delete it afterwards; on the SMB mount macOS keeps a file that is deleted while still open as
+  `.smbdelete…`, so that delete failed and the folder stayed. The service now removes such a folder a minute later
+  once only Office temp files are left in it; a folder holding anything else is never touched. (DP-70)
+- **A service restart no longer leaves the drives unmounted for minutes.** FUSE-T's SMB server outlived the old
+  rclone, and the new service's `umount -f` of that mount hung in the kernel; the leftover servers are now killed
+  before the stale mounts are cleaned up.
+
 ## 0.9.11 — 2026-12-15
 
 ### Added
