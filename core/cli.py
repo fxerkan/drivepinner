@@ -5,7 +5,7 @@ rclone has no real pinning: a pinned path is read once into the VFS cache and re
 cache's LRU eviction and stays available offline (see service.py for the offline view).
 
   drivepinner pin <path>...                 add to offline list and download now
-  drivepinner unpin <path>...               remove from offline list (cache ages out normally)
+  drivepinner unpin <path>...               make online-only (inside an offline folder: an exception), drop cached copies
   drivepinner status <path>...              cached files / total files
   drivepinner list                          offline items
   drivepinner warm                          re-read offline items (unchanged cached files are not re-downloaded)
@@ -63,7 +63,9 @@ def fetch(d, rel, find_args=()):
     find = subprocess.run(["find", target, "-type", "f", *find_args, "-print0"], stdout=subprocess.PIPE)
     # only read what is missing: re-reading complete cache copies pushed the whole pin set (tens of GB) through
     # the NFS mount every day and kept go-nfsv4 + rclone busy for hours
-    todo = uncached(d, [os.fsdecode(p) for p in find.stdout.split(b"\0") if p])
+    mount, pins, ex = C.mount_path(d), C.lines(C.PINS), C.lines(C.EXCLUDES)
+    files = [os.fsdecode(p) for p in find.stdout.split(b"\0") if p]
+    todo = uncached(d, [p for p in files if C.offline(C.key_of(d, os.path.relpath(p, mount)), pins, ex)])
     if todo:  # shown as downloading only when something is: the daily check of a complete pin is not a download
         C.add_line(C.ACTIVE, key)
     try:
@@ -131,16 +133,35 @@ def pin(d, rel):
     if not pin_allowed(d):
         return
     key = C.key_of(d, rel)
-    C.add_line(C.PINS, key)
+    C.pin_key(key)
     if fetch(d, rel):
         C.log(f"pinned: {key}")
 
 
+def evict(d, rel):
+    """Drop cached copies under rel now instead of waiting for CacheMaxAge; unsaved local edits stay."""
+    root, meta, freed = C.cache_dir(d), C.meta_dir(d), 0
+    for dp, _, fs in os.walk(os.path.join(root, rel)):
+        for f in fs:
+            p = os.path.relpath(os.path.join(dp, f), root)
+            try:
+                if json.load(open(os.path.join(meta, p))).get("Dirty"):
+                    continue
+            except (OSError, ValueError):
+                pass
+            for base in (root, meta):
+                try:
+                    freed += os.path.getsize(os.path.join(base, p)) if base == root else 0
+                    os.remove(os.path.join(base, p))
+                except OSError:
+                    pass
+    return freed
+
+
 def unpin(d, rel):
     key = C.key_of(d, rel)
-    for f in (C.PINS, C.PENDING):
-        C.remove_line(f, key)
-    C.log(f"unpinned: {key}")
+    C.unpin_key(key)
+    C.log(f"unpinned: {key} ({evict(d, rel) / 1e9:.2f} GB freed)")
 
 
 def queue():
@@ -167,7 +188,7 @@ def queue():
                     key = C.key_of(d, rel)
                     if op == "pin":
                         if pin_allowed(d):
-                            C.add_line(C.PINS, key); C.add_line(C.PENDING, key)
+                            C.pin_key(key); C.add_line(C.PENDING, key)
                     elif op == "unpin":
                         unpin(d, rel)
                     elif op in ("open", "link"):

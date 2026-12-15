@@ -26,7 +26,15 @@ DrivePinner tüm dosyaları arka planda indirir; **Offline** sayfası her öğen
   ya da listeyi temizleyebilirsiniz.
 - Geçici ve kilit dosyaları (`~$x.docx`, `.~lock.x#`, `x.tmp.123.ab12`, `.swp`, `.DS_Store`, `._x`) asla eksik
   sayılmaz.
-- **Kaldır** öğeyi yeniden yalnız çevrimiçi yapar; kopyalar zamanla önbellekten çıkar.
+- **Kaldır** öğeyi yeniden yalnız çevrimiçi yapar ve kopyalarını önbellekten hemen siler (yüklenmeyi bekleyen
+  değişiklikleri olan dosyalar yüklenene kadar kalır).
+
+### Offline bir klasörün içinde bir klasörü yalnız çevrimiçi tutun {#keep-one-folder-online-only-inside-an-offline-folder}
+
+Offline bir klasörün içindeki bir klasöre ya da dosyaya sağ tıklayıp › **Make online-only** (ya da Gezgin'de yanındaki
+**Yalnız çevrimiçi**). Yalnızca o öğe yalnız çevrimiçi olur ve kopyaları önbellekten çıkar; sonradan eklenen dosya ve
+klasörler dahil geri kalan her şey offline kalır. İstisnayı geri almak için öğeyi yeniden offline yapın. İstisnalar
+`~/.config/drivepinner/excludes.txt` dosyasında tutulur.
 
 ### Finder'daki rozetler {#badges-in-finder}
 

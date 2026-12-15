@@ -7,6 +7,7 @@
 	<array>
 		<string>/.config/drivepinner/drives.json</string>
 		<string>/.config/drivepinner/pins.txt</string>
+		<string>/.config/drivepinner/excludes.txt</string>
 		<string>/.config/drivepinner/settings.json</string>
 		<string>/DrivePinner/</string>
 	</array>

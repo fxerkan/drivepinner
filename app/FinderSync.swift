@@ -19,11 +19,12 @@ class FinderSync: FIFinderSync {
     lazy var conf = home.appendingPathComponent(".config/drivepinner")
     lazy var drivesFile = conf.appendingPathComponent("drives.json")
     lazy var pinsFile = conf.appendingPathComponent("pins.txt")
+    lazy var excludesFile = conf.appendingPathComponent("excludes.txt")
     lazy var settingsFile = conf.appendingPathComponent("settings.json")
     lazy var queueDir = conf.appendingPathComponent("queue")
     lazy var allDir = home.appendingPathComponent("DrivePinner")
 
-    var pinCache: (mtime: Date, pins: [String]) = (.distantPast, [])
+    var pinCache: (mtime: [Date], pins: [String]) = ([], [])
     var driveCache: (mtime: Date, drives: [Drive]) = (.distantPast, [])
     var langCache: (mtime: Date, tr: Bool)? = nil
     var iconCache: [String: NSImage] = [:]
@@ -132,25 +133,33 @@ class FinderSync: FIFinderSync {
         return best.map { ($0.0, $0.1) }
     }
 
-    // badge requests arrive once per visible item: re-read the pin list only when it changed
+    // badge requests arrive once per visible item: re-read the lists only when they changed.
+    // Online-only exceptions inside offline folders (excludes.txt) come back prefixed with "!".
     func pins() -> [String] {
-        let mtime = mtimeOf(pinsFile)
+        let mtime = [mtimeOf(pinsFile), mtimeOf(excludesFile)]
         if mtime != pinCache.mtime {
-            let list = ((try? String(contentsOf: pinsFile, encoding: .utf8)) ?? "")
-                .split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-            pinCache = (mtime, list)
+            func read(_ u: URL) -> [String] {
+                ((try? String(contentsOf: u, encoding: .utf8)) ?? "")
+                    .split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            }
+            pinCache = (mtime, read(pinsFile) + read(excludesFile).map { "!" + $0 })
         }
         return pinCache.pins
     }
 
+    /// the deepest rule wins, like core/common.py offline(): inside a pin and not inside a deeper exception
     func isPinned(_ url: URL, _ pins: [String]) -> Bool {
         guard let (d, rel) = locate(url) else { return false }
         let prefix = d.id + ":"
-        return pins.contains { p in
-            guard p.hasPrefix(prefix) else { return false }
+        var best = (len: -1, pinned: false)
+        for raw in pins {
+            let ex = raw.hasPrefix("!"), p = ex ? String(raw.dropFirst()) : raw
+            guard p.hasPrefix(prefix) else { continue }
             let pr = String(p.dropFirst(prefix.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-            return pr.isEmpty || rel == pr || rel.hasPrefix(pr + "/")
+            guard pr.isEmpty || rel == pr || rel.hasPrefix(pr + "/") else { continue }
+            if pr.count > best.len || (pr.count == best.len && !ex) { best = (pr.count, !ex) }
         }
+        return best.pinned
     }
 
     // ------------------------------------------------------------ Finder hooks

@@ -27,7 +27,15 @@ DrivePinner downloads every file in the background; **Offline** shows the progre
   lists the ignored files, where you can stop ignoring one or clear the list.
 - Temporary and lock files (`~$x.docx`, `.~lock.x#`, `x.tmp.123.ab12`, `.swp`, `.DS_Store`, `._x`) never count as
   missing.
-- **Remove** makes the item online-only again; the copies age out of the cache.
+- **Remove** makes the item online-only again and deletes its copies from the cache right away (files with edits
+  waiting for upload stay until they are uploaded).
+
+### Keep one folder online-only inside an offline folder
+
+Right-click a folder or file inside an offline folder › **Make online-only** (or **Online only** next to it in
+Explorer). Only that item becomes online-only and its copies leave the cache; everything else, including files and
+folders added later, stays offline. Make it available offline again to undo the exception. Exceptions are kept in
+`~/.config/drivepinner/excludes.txt`.
 
 ### Badges in Finder
 
