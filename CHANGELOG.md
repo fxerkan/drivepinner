@@ -20,6 +20,9 @@ All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker i
   `.sb-` folder and delete it afterwards; on the SMB mount macOS keeps a file that is deleted while still open as
   `.smbdelete…`, so that delete failed and the folder stayed. The service now removes such a folder a minute later
   once only Office temp files are left in it; a folder holding anything else is never touched. (DP-70)
+- **A service restart no longer leaves the drives unmounted for minutes.** FUSE-T's SMB server outlived the old
+  rclone, and the new service's `umount -f` of that mount hung in the kernel; the leftover servers are now killed
+  before the stale mounts are cleaned up.
 
 ## 0.9.11 — 2026-12-15
 

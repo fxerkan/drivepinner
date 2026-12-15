@@ -244,10 +244,11 @@ def hold_handle(path):
         return None
 
 
-def kill_stale_servers(path):
+def kill_stale_servers(path, force=False):
     """FUSE-T 1.2.9 SMB: the go-nfsv4 server outlives its unmount (and ignores SIGTERM), keeping a port and a Bonjour
-    name. Kill what is left for this mount point before mounting it again."""
-    if C.MAC and not is_mounted(path):
+    name. Kill what is left for this mount point before mounting it again. force: also while still mounted (service
+    start: the server's rclone is gone, and `umount -f` on its smbfs hangs in the kernel until the server dies)."""
+    if C.MAC and (force or not is_mounted(path)):
         subprocess.run(["pkill", "-9", "-f", f"^/usr/local/bin/go-nfsv4 .* {re.escape(os.path.realpath(path))}$"],
                        capture_output=True)
 
@@ -556,6 +557,7 @@ class Service:
         signal.signal(signal.SIGINT, lambda *_: self.stop())
         migrate_backend()
         for d in C.drives():  # stale mounts of a previous run (crash, kill -9)
+            kill_stale_servers(C.mount_path(d), force=True)
             force_unmount(C.mount_path(d))
         self.start_rclone()
         self.sync_drives()
