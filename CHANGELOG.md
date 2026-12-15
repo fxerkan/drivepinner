@@ -11,6 +11,11 @@ All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker i
   and the error came back to Office. DrivePinner now loads FUSE-T through a small bundled library
   (`libdpfuse.dylib`, built from `app/fuselock.c`) that answers locks locally; the SMB server still keeps its own
   lock table. (DP-68)
+- **Restarts no longer drop Google Drive to the NFS fallback.** FUSE-T advertised each SMB server over Bonjour, and a
+  server that stopped without a goodbye left its name behind; the next mount found that stale name, timed out after
+  30 s and DrivePinner fell back to NFS, with the late SMB mount stuck underneath. Mounts now connect straight to
+  `127.0.0.1:<port>` with no Bonjour name (Finder lists them under the local server instead of "DrivePinner"), and a
+  failed SMB attempt is cleaned up before the fallback, so a folder never holds two mounts. (DP-69)
 
 ## 0.9.11 — 2026-12-15
 

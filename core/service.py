@@ -43,25 +43,16 @@ def vfs_opt(s):
             "FilePerms": 0o600 if C.MAC else 0o644}
 
 
-def has_hosts_name(name, hosts="/etc/hosts"):
-    try:
-        with open(hosts) as f:
-            return any(name.lower() in l.split("#")[0].lower().split()[1:] for l in f)
-    except OSError:
-        return False
-
-
 def mount_opt(s, d):
     if not C.MAC:  # Linux FUSE: AllowOther so the host and other containers can read the :rshared mount
         return {"VolumeName": d["name"], "AllowOther": True, "AttrTimeout": f"{s['attrTimeoutSec']}s"}
     o = {"VolumeName": d["name"], "NoAppleDouble": bool(s["fuseNoAppleDouble"]), "NoAppleXattr": bool(s["fuseNoAppleXattr"]),
          "AttrTimeout": f"{s['attrTimeoutSec']}s", "ExtraOptions": []}
-    if has_hosts_name("DrivePinner"):
-        # FUSE-T: the server name Finder lists under Locations. It must resolve (FUSE-T's installer adds
-        # "127.0.0.1 fuse-t" to /etc/hosts); an unknown name falls back to "localhost", worse than "fuse-t"
-        o["ExtraOptions"].append("location=DrivePinner")
     if s["fuseBackend"] == "smb":
-        o["ExtraOptions"].append("backend=smb")
+        # nobonjour: mount //Guest@127.0.0.1:<port> directly. A Bonjour name (location=...) is advertised with
+        # zeroconf and outlives a server that dies without a goodbye (pkill -9, service stop); the next mount
+        # resolves that ghost, mount_smbfs fails after 30 s (exit 68) and the drive falls back to NFS. DP-69
+        o["ExtraOptions"] += ["backend=smb", "nobonjour"]
     return o
 
 
@@ -272,6 +263,9 @@ class DriveMount:
                 except Exception as e:
                     last = f"{mtype}: {e}"
                 self.unmount_online()
+                if mtype == "cmount":  # its server may still mount later, under the NFS fallback: stop it. DP-69
+                    kill_stale_servers(self.path)
+                    force_unmount(self.path)
                 if "not empty" not in last:
                     break
         self.error = last
