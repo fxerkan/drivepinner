@@ -47,6 +47,14 @@ mkdir -p "$CORE"
 cp ../core/*.py ../core/oauth_clients.json "$CORE/"
 [[ -d ../core/web ]] && rsync -a --exclude __pycache__ --exclude '*.pyc' --exclude .DS_Store ../core/web "$CORE/"
 
+# libfuse-t with local lock/flock for rclone (DP-68): service.py points CGOFUSE_LIBFUSE_PATH at it
+if [[ -e /usr/local/lib/libfuse-t.dylib ]]; then
+  mkdir -p "$OUT/Contents/Resources/lib"
+  clang -dynamiclib -O2 -arch arm64 -arch x86_64 -I"/Library/Application Support/fuse-t/include/fuse" fuselock.c \
+    -Wl,-reexport_library,/usr/local/lib/libfuse-t.dylib -Wl,-rpath,/usr/local/lib -o "$OUT/Contents/Resources/lib/libdpfuse.dylib"
+  codesign --force --timestamp=none -s "$IDENTITY" "$OUT/Contents/Resources/lib/libdpfuse.dylib"
+fi
+
 codesign --force --options runtime --timestamp=none --entitlements ext.entitlements -s "$IDENTITY" "$EXT"
 codesign --force --options runtime --timestamp=none -s "$IDENTITY" "$OUT"
 codesign --verify --deep --strict "$OUT"

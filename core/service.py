@@ -24,9 +24,13 @@ MASK = re.compile(r"pass=[^&\s]+")
 STUCK_AFTER = 120         # seconds a mount read may wait on a download before the watchdog reports it
 WATCH_EVERY = 30
 
+# libfuse-t plus local lock/flock ops (app/fuselock.c), bundled next to core/: without it Office opens every file
+# on a FUSE-T SMB mount read-only. DP-68
+LOCK_SHIM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib", "libdpfuse.dylib")
+
 ENV = dict(os.environ)
-if os.path.exists(FUSE_T_LIB):
-    ENV["CGOFUSE_LIBFUSE_PATH"] = FUSE_T_LIB  # macFUSE may be installed too: make cgofuse load FUSE-T
+if os.path.exists(FUSE_T_LIB):  # macFUSE may be installed too: make cgofuse load FUSE-T
+    ENV["CGOFUSE_LIBFUSE_PATH"] = LOCK_SHIM if os.path.exists(LOCK_SHIM) else FUSE_T_LIB
 
 
 def vfs_opt(s):

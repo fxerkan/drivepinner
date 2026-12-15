@@ -3,6 +3,15 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## Unreleased
+
+### Fixed
+- **Word, Excel and PowerPoint open files on the mount for editing again.** They showed "Read Only — click
+  Duplicate" for every file because FUSE-T's SMB server passed each `flock()` to rclone, which has no lock support,
+  and the error came back to Office. DrivePinner now loads FUSE-T through a small bundled library
+  (`libdpfuse.dylib`, built from `app/fuselock.c`) that answers locks locally; the SMB server still keeps its own
+  lock table. (DP-68)
+
 ## 0.9.11 — 2026-12-15
 
 ### Added
