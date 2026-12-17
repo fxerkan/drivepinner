@@ -1,0 +1,173 @@
+{
+ "label": "A2",
+ "files": [
+  {
+   "state": "online",
+   "file": "belge.pdf",
+   "open": [
+    true,
+    2.37
+   ],
+   "save": [
+    true,
+    0.04
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "online",
+   "file": "rapor.docx",
+   "open": [
+    true,
+    1.65
+   ],
+   "save": [
+    true,
+    3.78
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "online",
+   "file": "resim.png",
+   "open": [
+    true,
+    1.65
+   ],
+   "save": [
+    true,
+    0.07
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "online",
+   "file": "tablo.xlsx",
+   "open": [
+    true,
+    1.01
+   ],
+   "save": [
+    true,
+    6.6
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "offline",
+   "file": "belge.pdf",
+   "open": [
+    true,
+    0.06
+   ],
+   "save": [
+    true,
+    0.04
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "offline",
+   "file": "rapor.docx",
+   "open": [
+    true,
+    0.04
+   ],
+   "save": [
+    true,
+    3.65
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "offline",
+   "file": "resim.png",
+   "open": [
+    true,
+    0.05
+   ],
+   "save": [
+    true,
+    0.05
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "offline",
+   "file": "tablo.xlsx",
+   "open": [
+    true,
+    0.04
+   ],
+   "save": [
+    true,
+    6.71
+   ],
+   "check": true,
+   "err": []
+  }
+ ],
+ "copies": [
+  {
+   "dir": "big",
+   "write": [
+    true,
+    3.9
+   ],
+   "upload": 42.6,
+   "read": [
+    true,
+    5.57
+   ],
+   "identical": true,
+   "err": []
+  },
+  {
+   "dir": "small",
+   "write": [
+    true,
+    46.57
+   ],
+   "upload": 430.5,
+   "read": [
+    true,
+    277.29
+   ],
+   "identical": true,
+   "err": []
+  }
+ ],
+ "note": "reconstructed from the run log; bench stopped in its final upload wait after the failed server swap",
+ "stall": {
+  "ls_ok": 0,
+  "read_ok": 0,
+  "probes": 12,
+  "max_ls": 15.01,
+  "max_read": 15.01,
+  "reader_ended_after_unstall": 0.0,
+  "reader_rc": 1,
+  "save_after": [
+   true,
+   15.03
+  ]
+ },
+ "restart": {
+  "back_after": null,
+  "save_after": [
+   null,
+   120.01
+  ],
+  "err": "TIMEOUT"
+ },
+ "identity": {
+  "mount_after": "mount gone after swap"
+ },
+ "monitor": {}
+}

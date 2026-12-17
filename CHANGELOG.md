@@ -3,9 +3,46 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
-## Unreleased
+## 0.9.12 — 2026-12-17
+
+### Added
+- **Analyze: filter All / On disk / Online only** in Space (both charts and the list, one drive or all) and Large files.
+  It is measured from the files really on this computer, not from the offline marks. (DP-76)
+
+- **Duplicates can be cleaned up where they are found.** Choose the copy that stays by rule (shortest path, deepest
+  folder, newest, oldest, offline, a trusted folder) or by clicking it, compare copies side by side with thumbnails and a
+  preview, then delete the others or set them aside in `_Duplicates`. Identical folders are found too. (DP-78)
+- **Organize: insight cards with buttons, and an "i" on every suggestion** that says what happens, what you gain, what to
+  watch for and how to undo it. Click a file type to list its biggest files. The destination of *Sort loose files* can be
+  changed, and single files can be left out. (DP-79)
+- **Explorer: Online-only for files that are not offline but still have a copy on this Mac** ("Partly downloaded", "On
+  this Mac"), on one item or on everything selected. It deletes the cached copy only; offline files, open files and
+  edits waiting for upload are kept. The status shows how much is on disk, and the *On this Mac* filter says where the
+  copies are. (DP-77)
+
+### Changed
+- **Organize ticks only system leftovers at the start**; junk is listed by type and folder instead of "Remove 100
+  junk/empty files" several times. `__init__.py`, `.gitkeep` and similar empty files are no longer junk. (DP-79)
+- **Online-only exceptions are shown as a folder tree per drive**, like the offline items above them. (DP-75)
 
 ### Fixed
+- **A frozen drive no longer hangs the Mac for hours.** FUSE-T's server could stay alive but stop answering, and every app
+  touching the drive hung with it. DrivePinner now probes each mount, and restarts the server of one that stops
+  answering while the provider is reachable. You get a notification.
+- **Offline files are no longer removed from the cache after a week without use** and downloaded again the next night.
+  *Keep unused files* now applies only to files that are not offline, once a day. (DP-72)
+- **Office files open for editing on the NFS fallback too** (local file locks). (DP-71)
+- **Leftover `._name` and Office `~$name` files are cleaned up** shortly after they are written, never while the document
+  is open. (DP-73)
+- **Organize compares copies again right before deleting one.** It trusted the last scan, so a copy could be deleted
+  although the other one had changed or was gone. Empty files are checked again too. (DP-78)
+- **Ticks in Organize no longer move to other suggestions after the plan is refreshed.** (DP-79)
+- **Undo works after merging or moving folders.** On some providers the cleanup of the empty folder failed, and the moves
+  were not recorded. (DP-78)
+- **Reading a small part of a file no longer counts as downloading all of it.** Listing a 15.6 GB zip with `unzip -l`
+  reads a few MB, but Statistics and Activity showed 15.6 GB each time. The bytes really transferred are recorded
+  now, with "part of 15.6 GB" next to them, and opens that read nothing are left out. Older history rows keep the
+  size they were recorded with. (DP-74)
 - **Word, Excel and PowerPoint open files on the mount for editing again.** They showed "Read Only — click
   Duplicate" for every file because FUSE-T's SMB server passed each `flock()` to rclone, which has no lock support,
   and the error came back to Office. DrivePinner now loads FUSE-T through a small bundled library

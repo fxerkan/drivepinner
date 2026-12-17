@@ -16,7 +16,7 @@ DRIVEPINNER_USER + DRIVEPINNER_PASSWORD preseed it. The access token (DRIVEPINNE
 <config>/web-token) stays as a recovery / API method: /?t=<token> or the X-DP-Lan header. Signed-in users manage
 drives like the Mac user does locally.
 """
-import copy, hashlib, json, os, platform, re, secrets, socket, subprocess, sys, threading, time, urllib.parse, uuid
+import copy, hashlib, json, os, platform, re, secrets, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse, uuid
 from collections import OrderedDict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -854,8 +854,10 @@ def collect():
     record_history(done)
     comp = []
     for t in done[-300:]:
+        if empty_read(t):
+            continue
         did, direction = transfer_drive(t)
-        comp.append({"name": t["name"], "drive": did, "size": t.get("size", 0), "error": t.get("error", ""),
+        comp.append({"name": t["name"], "drive": did, "size": moved_bytes(t), "error": t.get("error", ""),
                      "at": (t.get("completed_at") or "")[11:19], "upload": direction == "up"})
     out["completed"] = group(comp[::-1])[:20]
     out["drives"] = [drive_record(d, st, mt) for d in C.drives(False)]
@@ -921,11 +923,38 @@ def _load_hist_seen():
             pass
 
 
+def choice_of(body):
+    """The user's choices sent with an organize request, as plain strings (organize.chosen_form checks them)."""
+    strs = lambda v: {str(k): str(x) for k, x in v.items()} if isinstance(v, dict) else {}
+    skip = body.get("skip")
+    return {"keep": strs(body.get("keep")), "dest": strs(body.get("dest")), "dup": "move" if body.get("dup") == "move" else "delete",
+            "skip": [str(k) for k in skip][:20000] if isinstance(skip, list) else []}
+
+
 def parse_ts(s):
     try:  # "2026-12-03T10:43:46.459079+03:00" -> epoch seconds
         return datetime.fromisoformat(s).timestamp()
     except (ValueError, TypeError):
         return time.time()
+
+
+def moved_bytes(t):
+    """Bytes a finished rclone transfer really moved. rclone reports a read of a few KB inside a 15 GB zip as a transfer
+    of a 15 GB file. Only reads through a mount (no destination) can be partial; server-side moves report 0. DP-74"""
+    full = t.get("size", 0) or 0
+    return full if t.get("dstFs") or t.get("bytes") is None else t["bytes"]
+
+
+def empty_read(t):
+    """A file opened and closed (or continued by another reader) before any data came: not a download."""
+    return not t.get("error") and (t.get("size") or 0) > 0 and moved_bytes(t) == 0
+
+
+def history_row(t, ts, did, direction):
+    """One finished rclone transfer as a history row: "size" = bytes transferred, "full" = file size if only a part came."""
+    full, got = t.get("size", 0) or 0, moved_bytes(t)
+    return {"t": ts, "drive": did, "name": t["name"], "size": got, "dir": direction, "error": t.get("error", ""),
+            **({"full": full} if got < full else {})}
 
 
 def record_history(done):
@@ -935,11 +964,10 @@ def record_history(done):
             ts = round(parse_ts(t.get("completed_at") or t.get("started_at") or ""), 3)
             did, direction = transfer_drive(t)
             k = f"{did}|{t['name']}|{ts}"
-            if k in HIST_SEEN or TEMP_RE.search(t["name"]):
+            if k in HIST_SEEN or TEMP_RE.search(t["name"]) or empty_read(t):
                 continue
             HIST_SEEN.add(k)
-            new.append({"t": ts, "drive": did, "name": t["name"], "size": t.get("size", 0) or 0, "dir": direction,
-                        "error": t.get("error", "")})
+            new.append(history_row(t, ts, did, direction))
         if new:
             with open(C.HISTORY, "a") as f:
                 f.writelines(json.dumps(r) + "\n" for r in new)
@@ -1001,11 +1029,12 @@ STATS, STATS_NOW = {}, threading.Event()
 
 
 def _count_names(hist, direction):
+    """(drive, name) -> [times, bytes transferred]"""
     c = {}
     for r in hist:
         if r["dir"] == direction:
-            k = (r["drive"], r["name"])
-            c[k] = c.get(k, 0) + 1
+            e = c.setdefault((r["drive"], r["name"]), [0, 0])
+            e[0] += 1; e[1] += r["size"]
     return c
 
 
@@ -1038,7 +1067,7 @@ def compute_stats(hist, caches, drive_ids):
                    "down": sum(r["size"] for r in hist if r["dir"] == "down"), "errors": sum(bool(r.get("error")) for r in hist),
                    "since": min((r["t"] for r in hist), default=None)},
         "biggestTransfers": sorted(hist, key=lambda r: r["size"], reverse=True)[:10],
-        "mostDownloaded": [{"drive": k[0], "name": k[1], "count": v} for k, v in
+        "mostDownloaded": [{"drive": k[0], "name": k[1], "count": v[0], "bytes": v[1]} for k, v in
                            sorted(_count_names(hist, "down").items(), key=lambda kv: kv[1], reverse=True)[:10]],
         "topFolders": sorted(folders.values(), key=lambda e: e["bytes"], reverse=True)[:10],
         "cacheFiles": n, "cacheBiggest": [{"drive": did, "path": r, "disk": sz} for sz, did, r in big],
@@ -1048,15 +1077,26 @@ def compute_stats(hist, caches, drive_ids):
     }
 
 
+DISK = {}   # drive id -> {file path (NFC): bytes of it really on this disk}, from the last cache_walk (Analyze, DP-76)
+
+
 def cache_walk(d):
-    """Biggest files and space per top-level folder of one drive's local cache (local disk only)."""
-    base, big, top, n = C.cache_dir(d), [], {}, 0
+    """Biggest files and space per top-level folder of one drive's local cache (local disk only). Fills DISK."""
+    base, big, top, n, files = C.cache_dir(d), [], {}, 0, {}
     for root, _, names in os.walk(base):
         for nm in names:
-            fp = os.path.join(root, nm); sz = C.disk_usage(fp); n += 1
+            fp = os.path.join(root, nm)
+            try:
+                st = os.stat(fp)
+            except OSError:
+                continue
+            sz = st.st_blocks * 512; n += 1
             rel = os.path.relpath(fp, base); t = rel.split("/")[0] if "/" in rel else ""
             top[t] = top.get(t, 0) + sz
             big.append((sz, rel))
+            # cache files are sparse (st_size = whole file), blocks are rounded up: the smaller one is the content
+            files[unicodedata.normalize("NFC", rel)] = min(sz, st.st_size)
+    DISK[d["id"]] = files
     return {"big": sorted(big, reverse=True)[:15], "top": top, "n": n, "disk": sum(top.values())}
 
 
@@ -1115,32 +1155,89 @@ def dir_size(key, can_fetch):
 THUMB_SEM = threading.Semaphore(2)
 
 
-def thumbnail(key):
-    d, rel = C.split_key(key)
-    if not d or not rel:
-        return None
-    src = os.path.join(C.cache_dir(d), rel)
+PREVIEW_MAX, AUTO_MAX = 200 << 20, 10 << 20   # largest file fetched for a preview: on request / images shown by themselves
+PREVIEW_RE = re.compile(r"\.(png|jpe?g|gif|heic|heif|webp|tiff?|bmp|pdf|mp4|mov|m4v|docx?|xlsx?|pptx?|key|pages|numbers|rtf)$", re.I)
+TEXT_RE = re.compile(r"\.(txt|md|csv|tsv|json|jsonl|log|ya?ml|sql|py|sh|js|ts|css|html?|xml|plist|eml|ini|conf|cfg|toml|svg|java|cs|rb|go|r|ipynb|srt|vtt)$", re.I)
+
+
+def quicklook(src, name, px):
+    """PNG of a local file made by Quick Look, kept as <name>.png. None if it cannot show this type."""
+    out = os.path.join(THUMBS, name + ".png")
+    if not os.path.exists(out):
+        with tempfile.TemporaryDirectory() as tmp:
+            with THUMB_SEM:
+                subprocess.run(["qlmanage", "-t", "-s", str(px), "-o", tmp, src], capture_output=True, timeout=30)
+            made = [f for f in os.listdir(tmp) if f.endswith(".png")]
+            if not made:
+                return None
+            os.makedirs(THUMBS, exist_ok=True)
+            shutil.move(os.path.join(tmp, made[0]), out)
+    return open(out, "rb").read()
+
+
+def cached_file(d, rel):
+    """Path of the complete local copy of a file, or None."""
     try:
-        meta_size = json.load(open(os.path.join(C.meta_dir(d), rel))).get("Size", -2)
+        size = json.load(open(os.path.join(C.meta_dir(d), rel))).get("Size", -2)
     except (OSError, ValueError):
         return None
-    if C.local_state(d, rel, meta_size)[0] != "ok":
+    return os.path.join(C.cache_dir(d), rel) if C.local_state(d, rel, size)[0] == "ok" else None
+
+
+def thumbnail(key):
+    d, rel = C.split_key(key)
+    src = cached_file(d, rel) if d and rel else None
+    if not src or not C.MAC:  # thumbnails come from Quick Look (qlmanage); the page shows the file icon instead
         return None
-    if not C.MAC:  # thumbnails come from Quick Look (qlmanage); the page shows the file icon instead
+    return quicklook(src, hashlib.sha1(f"{key}|{os.path.getmtime(src)}".encode()).hexdigest(), 256)
+
+
+def preview_png(key, big=False, auto=False):
+    """Picture of any scanned file, also one that is only in the cloud: it is read into a temporary folder by a separate
+    rclone, so it lands neither in the cache nor in the download history. Copies with the same hash share the picture.
+    auto: shown without a click, so only local files and images up to 10 MB."""
+    d, rel = C.split_key(key)
+    if not d or not rel or not C.MAC or not PREVIEW_RE.search(rel):
         return None
-    h = hashlib.sha1(f"{key}|{os.path.getmtime(src)}".encode()).hexdigest()
-    out = os.path.join(THUMBS, h + ".png")
-    if not os.path.exists(out):
-        tmp = os.path.join(THUMBS, h)
-        os.makedirs(tmp, exist_ok=True)
-        with THUMB_SEM:
-            subprocess.run(["qlmanage", "-t", "-s", "256", "-o", tmp, src], capture_output=True, timeout=20)
-        made = [f for f in os.listdir(tmp) if f.endswith(".png")]
-        if not made:
-            return None
-        os.replace(os.path.join(tmp, made[0]), out)
-        os.rmdir(tmp)
-    return open(out, "rb").read()
+    f = next((f for f in (ops.load_index(d["id"]) or {"files": []})["files"] if f[0] == rel), None)
+    if not f:
+        return None
+    px = 1000 if big else 256
+    name = hashlib.sha1(f"{f[3] or key + f[2]}|{os.path.splitext(rel)[1].lower()}|{px}".encode()).hexdigest()
+    have = os.path.join(THUMBS, name + ".png")
+    if os.path.exists(have):
+        return open(have, "rb").read()
+    src = cached_file(d, rel)
+    if src:
+        return quicklook(src, name, px)
+    if not online(d) or f[1] > (AUTO_MAX if auto else PREVIEW_MAX) or auto and not ops.IMAGE_RE.search(rel):
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        src = os.path.join(tmp, "preview" + os.path.splitext(rel)[1])
+        with open(src, "wb") as out:
+            ok = subprocess.run([C.rclone_bin(), "cat", C.fs_of(d, rel)], stdout=out, stderr=subprocess.DEVNULL, timeout=180).returncode == 0
+        return quicklook(src, name, px) if ok and os.path.getsize(src) == f[1] else None
+
+
+def preview_text(key):
+    """{"text"} = start of a text file, {"files", "total"} = what a folder holds (from the scan), {} = nothing to show."""
+    d, rel = C.split_key(key)
+    if not d or not rel:
+        return {}
+    files = (ops.load_index(d["id"]) or {"files": []})["files"]
+    if not any(f[0] == rel for f in files):
+        inside = [[f[0][len(rel) + 1:], f[1]] for f in files if f[0].startswith(rel + "/")]
+        return {"files": inside[:200], "total": len(inside)} if inside else {}
+    if not TEXT_RE.search(rel):
+        return {}
+    src = cached_file(d, rel)
+    if src:
+        raw = open(src, "rb").read(64 << 10)
+    elif online(d):
+        raw = subprocess.run([C.rclone_bin(), "cat", "--count", str(64 << 10), C.fs_of(d, rel)], capture_output=True, timeout=60).stdout
+    else:
+        return {}
+    return {"text": raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8", "replace")}
 
 
 # ---------------------------------------------------------------- explorer
@@ -1258,7 +1355,7 @@ def shape(d, rel, items, fetched_at, can_fetch=True):
             e["local"], e["disk"] = C.local_state(d, r, e["size"])
         entries.append(e)
     entries.sort(key=lambda x: (not x["isDir"], x["name"].lower()))
-    return {"path": key0, "drive": d["id"], "rel": rel, "inherited": inherited, "noPin": no_pin, "entries": entries,
+    return {"path": key0, "drive": d["id"], "rel": rel, "cacheDir": os.path.join(C.cache_dir(d), rel), "inherited": inherited, "noPin": no_pin, "entries": entries,
             "fetchedAt": int(fetched_at or time.time()), "sizesPending": sum(bool(e.get("sizePending")) for e in entries)}
 
 
@@ -1301,6 +1398,39 @@ def features(d):
 ANALYZE_Q = deque()
 
 
+def disk_tree(did, rel):
+    """Bytes on this disk two levels below rel: {child: {"bytes", "kids": {grand: bytes}}}, names NFC. None = not
+    measured yet (stats_worker walks the cache at start and every 10 minutes)."""
+    files = DISK.get(did)
+    if files is None:
+        return None
+    pre, out = unicodedata.normalize("NFC", rel + "/" if rel else ""), {}
+    for path, b in files.items():
+        if path.startswith(pre):
+            a, _, rest = path[len(pre):].partition("/")
+            c = out.setdefault(a, {"bytes": 0, "kids": {}})
+            c["bytes"] += b
+            if rest:
+                g = rest.split("/", 1)[0]
+                c["kids"][g] = c["kids"].get(g, 0) + b
+    return out
+
+
+def on_disk(tree, name, kid=None):
+    """disk_tree lookup: bytes, or None while not measured."""
+    if tree is None:
+        return None
+    c = tree.get(unicodedata.normalize("NFC", name)) or {"bytes": 0, "kids": {}}
+    return c["bytes"] if kid is None else c["kids"].get(unicodedata.normalize("NFC", kid), 0)
+
+
+def biggest(items, n):
+    """The n biggest by cloud size plus the n biggest by space on this disk (each Analyze filter has its own top)."""
+    top = sorted(items, key=lambda e: -(e["size"] or 0))[:n]
+    seen = {e["path"] for e in top}
+    return top + [e for e in sorted(items, key=lambda e: -(e.get("disk") or 0))[:n] if e.get("disk") and e["path"] not in seen]
+
+
 def analyze_worker():
     while True:
         try:
@@ -1322,13 +1452,15 @@ def analyze(key):
     top = browse_key(key)
     d, rel = C.split_key(key)
     tree, idx = ops.index_tree(d["id"], rel)
+    disk = disk_tree(d["id"], rel)
     can = online(d)
     pending = top.get("sizesPending", 0)
     for e in top["entries"]:
+        e["disk"] = on_disk(disk, e["name"])
         t = (tree or {}).get(e["name"])
         if e["isDir"] and e["size"] is None and t:
             e.update(size=t["bytes"], count=t["count"], sizeFrom="index")
-    dirs = sorted((e for e in top["entries"] if e["isDir"]), key=lambda e: -(e["size"] or 0))[:12]
+    dirs = biggest([e for e in top["entries"] if e["isDir"]], 12)
     rings = {}
     for e in dirs:
         t = (tree or {}).get(e["name"])
@@ -1345,9 +1477,11 @@ def analyze(key):
             if can and e["path"] not in ANALYZE_Q:
                 ANALYZE_Q.append(e["path"]); pending += 1
         if ring is not None:
-            rings[e["path"]] = sorted((r for r in ring if (r["size"] or 0) > 0), key=lambda r: -r["size"])[:40]
+            for k in ring:
+                k["disk"] = on_disk(disk, e["name"], k["name"])
+            rings[e["path"]] = biggest([r for r in ring if (r["size"] or 0) > 0], 40)
             pending += sum(1 for r in ring if r["size"] is None and r["isDir"])
-    top.update(rings=rings, pending=pending, index=idx)
+    top.update(rings=rings, pending=pending, index=idx, diskReady=disk is not None)
     return top
 
 
@@ -1375,9 +1509,11 @@ def analyze_all():
         key = f"{d['id']}:"
         size, src = drive_total(d)
         pending += src == "pending"
+        disk = disk_tree(d["id"], "")
         p = C.provider(d)
         entries.append({"name": d["name"], "path": key, "rel": "", "drive": d["id"], "isDir": True, "isDrive": True,
-                        "size": size, "sizeFrom": src, "provider": d.get("provider", ""), "color": p["color"],
+                        "size": size, "disk": None if disk is None else sum(c["bytes"] for c in disk.values()),
+                        "sizeFrom": src, "provider": d.get("provider", ""), "color": p["color"],
                         "mode": drive_mode(d)})
         with BROWSE_LOCK:
             hit = BROWSE_CACHE.get(key)
@@ -1392,15 +1528,18 @@ def analyze_all():
             ring = []
             if online(d) and key not in ANALYZE_Q:
                 ANALYZE_Q.append(key); pending += 1
-        rings[key] = sorted((r for r in ring if (r["size"] or 0) > 0), key=lambda r: -r["size"])[:40]
-    return {"path": "", "all": True, "entries": entries, "rings": rings, "pending": pending, "mode": "online"}
+        for k in ring:
+            k["disk"] = on_disk(disk, k["name"])
+        rings[key] = biggest([r for r in ring if (r["size"] or 0) > 0], 40)
+    return {"path": "", "all": True, "entries": entries, "rings": rings, "pending": pending, "mode": "online",
+            "diskReady": all(d["id"] in DISK for d in C.drives())}
 
 
-def report_all(limit=200):
+def report_all(limit=200, where=""):
     """Large files + junk across every scanned drive."""
     large, junk, jc, jb, scanned = [], [], 0, 0, {}
     for d in C.drives(False):
-        r = ops.report(d["id"], limit)
+        r = ops.report(d["id"], limit, where, DISK.get(d["id"]))
         if not r["indexed"]:
             continue
         scanned[d["id"]] = r["indexed"]
@@ -1995,21 +2134,23 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/analyze":
             try:
                 key = q.get("path", [""])[0]
+                if q.get("fresh") == ["1"]:
+                    STATS_NOW.set()  # measure the local cache again too
                 return self._send(200, analyze(key) if key else analyze_all())
             except LookupError:
                 return self._send(404, {"error": C.msg("notFound"), "code": "notFound"})
             except Exception as e:
                 return self._send(502, {"error": str(e)[:300]})
         if path == "/api/scan":
-            did = q.get("drive", [""])[0]
+            did, where = q.get("drive", [""])[0], q.get("where", [""])[0]
             if not did:
-                return self._send(200, report_all() | {"job": None, "running": [ops.public(j) for j in ops.SCAN.values() if j["status"] == "running"]})
+                return self._send(200, report_all(where=where) | {"job": None, "diskReady": all(d["id"] in DISK for d in C.drives()), "running": [ops.public(j) for j in ops.SCAN.values() if j["status"] == "running"]})
             run = ops.SCAN.get(did)
-            return self._send(200, ops.report(did) | {"job": ops.public(run) if run else None})
+            return self._send(200, ops.report(did, where=where, disk=DISK.get(did)) | {"diskReady": did in DISK, "job": ops.public(run) if run else None})
         if path == "/api/organize":
             return self._send(200, organize.plan() | {"running": [ops.public(j) for j in ops.SCAN.values() if j["status"] == "running"]})
         if path == "/api/dupes":
-            return self._send(200, ops.duplicates() | {"running": [ops.public(j) for j in ops.SCAN.values() if j["status"] == "running"]})
+            return self._send(200, ops.duplicates(50, q.get("q", [""])[0], int(q.get("page", ["0"])[0] or 0), q.get("only", [""])[0]) | {"running": [ops.public(j) for j in ops.SCAN.values() if j["status"] == "running"]})
         if path == "/api/search":
             qq = q.get("q", [""])[0].strip()
             if len(qq) < 2:
@@ -2063,9 +2204,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, lan_status())
             url = lan_url()
             return self._send(200, lan_status() | {"url": url, "qr": qr_svg(url)})
-        if path == "/api/thumb":
+        if path == "/api/organize/files":
+            return self._send(200, organize.files_of(q.get("what", ["old"])[0]))
+        if path == "/api/preview":
             try:
-                png = thumbnail(q.get("path", [""])[0])
+                return self._send(200, preview_text(q.get("path", [""])[0]))
+            except (OSError, subprocess.SubprocessError, UnicodeError):
+                return self._send(200, {})
+        if path in ("/api/thumb", "/api/preview.png"):
+            try:
+                key = q.get("path", [""])[0]
+                png = thumbnail(key) if path == "/api/thumb" else preview_png(key, q.get("big") == ["1"], q.get("auto") == ["1"])
             except Exception:
                 png = None
             if not png:
@@ -2184,6 +2333,18 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     url = C.web_url(d, rel, cli.file_id(d, rel) if rel and d.get("provider") in ("drive", "onedrive") else "")
                 return self._send(200, {"url": url})
+        if path == "/api/free":  # delete the cached copies of items that are not offline; nothing changes in the cloud
+            keys = [str(k) for k in body.get("keys") or []][:5000]
+            items = [C.split_key(k) for k in keys]
+            if not items or any(d is None or not rel for d, rel in items):
+                return self._send(404, {"error": C.msg("notFound")})
+            if any(not online(d) for d, _ in items):  # these copies are all the user can open right now
+                return self._send(409, {"error": C.msg("driveOffline"), "code": "offline"})
+            opened = C.rclone_open_files()
+            freed = sum(cli.evict(d, rel, opened) for d, rel in items)
+            C.log(f"cached copies removed: {', '.join(keys[:3])}{' …' if len(keys) > 3 else ''} ({freed / 1e9:.2f} GB freed)")
+            STATS_NOW.set()  # measure the local cache again
+            return self._send(200, {"freed": freed})
         if path == "/api/publiclink":
             d, rel = C.split_key(str(body.get("key", "")))
             if d is None or not rel:
@@ -2203,9 +2364,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"url": url})
         if path == "/api/organize/apply":
             try:
-                return self._send(200, {"ok": True, "job": organize.apply([str(i) for i in body.get("ids") or []][:5000], body.get("confirmFiles"))})
+                return self._send(200, {"ok": True, "job": organize.apply([str(i) for i in body.get("ids") or []][:5000], body.get("confirmFiles"), choice_of(body))})
             except PermissionError as e:
                 return self._send(400, {"error": str(e), "code": "overCap"} | keyed(e))
+        if path == "/api/dupes/ignore":
+            ops.ignore_duplicates(str(body.get("id", ""))[:40], body.get("on", True) is not False)
+            return self._send(200, {"ok": True})
         if path == "/api/organize/undo":
             return self._send(200, {"ok": True, "job": organize.undo()})
         if path == "/api/organize/ai":

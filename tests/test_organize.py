@@ -36,10 +36,72 @@ class Planner(unittest.TestCase):
         self.assertEqual((m["dest"], m["src"], m["conflicts"], m["select"]), ("Work (1)", "g:Work", 1, False))
         self.assertEqual(by["junk"][0]["keys"], ["g:.DS_Store"])
         d = by["dup"][0]
-        self.assertEqual((d["keep"], d["keys"], d["select"]), ("g:a.jpg", ["g:Pictures/dup/a.jpg"], True))
+        self.assertEqual((d["keep"], d["keys"], d["select"]), ("g:a.jpg", ["g:Pictures/dup/a.jpg"], False))  # which copy stays is the user's choice
         self.assertEqual(p["before"]["dupWaste"], 10)
         self.assertIn({"k": "oldLarge", "n": 1, "bytes": 200 << 20}, p["insights"])
-        self.assertTrue(all(s["id"] for s in p["suggestions"]))
+        self.assertEqual([s["kind"] for s in p["suggestions"] if s["select"]], ["junk"])  # only system junk is ticked
+        # ids do not depend on the order of the plan: a tick stays on its suggestion after a refresh
+        less = O.build({"g": files["g"][4:]}, dupes, {"g": [".DS_Store"]}, now=2e9)
+        ids = {s["keys"][0]: s["id"] for s in p["suggestions"]}
+        self.assertTrue(all(ids.get(s["keys"][0]) == s["id"] for s in less["suggestions"] if s["kind"] in ("dup", "junk", "merge")))
+
+    def test_junk_is_split_by_type_and_folder(self):
+        paths = [".DS_Store", "~$a.docx", "A/B/x.txt", "A/B/y.txt", "A/B/c/z.txt", "C/one.md", "D/two.md"]
+        p = O.build({"g": [[x, 0, T, ""] for x in paths]}, [], {"g": paths}, now=2e9)
+        self.assertEqual([(s["junk"], s["folder"], s["files"], s["select"]) for s in p["suggestions"] if s["kind"] == "junk"],
+                         [("system", "", 1, True), ("lock", "", 1, False), ("empty", "A/B", 3, False), ("empty", None, 2, False)])
+        kind = O.ops.junk_kind
+        self.assertEqual([kind("pkg/__init__.py", 0), kind("x/.gitkeep", 0), kind("x/a.py", 0), kind("x/a.py", 3)], ["", "", "empty", ""])
+
+    def test_choices_only_pick_from_the_plan(self):
+        g = {"id": "d1", "match": "hash", "size": 5, "waste": 10, "items": [
+            {"key": f"g:{n}", "drive": "g", "path": n, "size": 5, "mtime": T} for n in ("a", "b", "c")]}
+        s = O.dup_suggestion(g)
+        c = O.chosen_form(s, {"keep": {"d1": "g:b"}, "dup": "move"})
+        self.assertEqual((c["keep"], c["keys"], c["files"], c["op"]), ("g:b", ["g:a", "g:c"], 2, "setaside"))
+        self.assertEqual(s["keep"], "g:a")  # the plan itself is not changed
+        with self.assertRaises(ValueError):
+            O.chosen_form(s, {"keep": {"d1": "g:else"}})
+        m = {"id": "s1", "kind": "sort", "op": "move", "dest": "Images", "keys": ["g:a", "g:b"], "files": 2}
+        c = O.chosen_form(m, {"skip": ["g:a", "g:zzz"], "dest": {"s1": "My/Pics"}})
+        self.assertEqual((c["keys"], c["files"], c["dest"]), (["g:b"], 1, "My/Pics"))
+        with self.assertRaises(ValueError):
+            O.chosen_form(m, {"dest": {"s1": "../x"}})
+
+
+class Duplicates(unittest.TestCase):
+    def setUp(self):
+        self.old = C.drives, C.drive, O.ops.DUP_IGNORED
+        C.drives = lambda *a: [{"id": "g", "remote": "g:"}]
+        O.ops.DUP_IGNORED = os.path.join(tempfile.mkdtemp(), "ign.json")
+
+    def tearDown(self):
+        C.drives, C.drive, O.ops.DUP_IGNORED = self.old
+        O.ops.INDEX.pop("g", None); O.ops._DUPES["sig"] = None
+
+    def find(self, files, **k):
+        O.ops.INDEX["g"] = {"at": 1, "complete": True, "truncated": "", "folders": 1, "bytes": 1, "root": "", "files": files}
+        O.ops._DUPES["sig"] = None
+        return O.ops.duplicates(50, **k)
+
+    def test_folders_twins_and_hiding(self):
+        files = [["A/x", 3, T, "md5:1"], ["A/s/y", 4, T, "md5:2"], ["B/A2/x", 3, T, "md5:1"], ["B/A2/s/y", 4, T, "md5:2"],
+                 ["p.jpg", 9, T, "md5:3"], ["Q/p.jpg", 9, T, "md5:3"], ["_Duplicates/p.jpg", 9, T, "md5:3"],
+                 ["twin", 5, T, "md5:4"], ["twin", 5, T, "md5:4"], ["R/twin", 5, T, "md5:4"]]
+        r = self.find(files)
+        got = [(g["isDir"], [e["path"] for e in g["items"]], g["waste"]) for g in r["groups"]]
+        # one group for the whole folder (not its files), set-aside copies and same-name twins left out
+        self.assertEqual(got, [(False, ["p.jpg", "Q/p.jpg"], 9), (True, ["A", "B/A2"], 7)])
+        self.assertEqual(len(O.ops.duplicates(50, q="b/a2")["groups"]), 1)
+        self.assertEqual(len(O.ops.duplicates(50, only="image")["groups"]), 1)
+        O.ops.ignore_duplicates(r["groups"][0]["id"])
+        r = O.ops.duplicates(50)
+        self.assertEqual((len(r["groups"]), r["hidden"]), (1, 1))
+        O.ops.ignore_duplicates("", False)
+        self.assertEqual(O.ops.duplicates(50)["hidden"], 0)
+        # one more or a changed file: not the same folder
+        files[3] = ["B/A2/s/y", 4, T, "md5:9"]
+        self.assertFalse(any(g["isDir"] for g in self.find(files)["groups"]))
 
     def test_deletes_preselected_within_cap(self):
         files = {"g": [[f"j{i}.tmp", 0, T, ""] for i in range(5)]}
@@ -90,12 +152,24 @@ class ApplyOnDisk(unittest.TestCase):
             json.dump([{"id": "g", "remote": "g:", "name": "G", "provider": "drive", "mount": self.root + "-m"}], f)
         P = lambda fs, rel="": os.path.join(self.root, fs.split(":", 1)[1].strip("/"), rel)
 
+        md5 = lambda p: __import__("hashlib").md5(open(p, "rb").read()).hexdigest()
+
         def rc(cmd, timeout=0, **k):
             if cmd == "operations/mkdir":
                 os.makedirs(P(k["fs"], k["remote"]), exist_ok=True)
             elif cmd == "operations/stat":
                 p = P(k["fs"], k["remote"])
-                return {"item": {"IsDir": os.path.isdir(p)} if os.path.exists(p) else None}
+                if not os.path.exists(p):
+                    return {"item": None}
+                if os.path.isdir(p):
+                    return {"item": {"IsDir": True}}
+                return {"item": {"IsDir": False, "Size": os.path.getsize(p), "ModTime": T, "Hashes": {"md5": md5(p)}}}
+            elif cmd == "operations/list":
+                base = P(k["fs"], k["remote"])
+                return {"list": [{"Path": os.path.relpath(os.path.join(dp, n), self.root), "Size": os.path.getsize(os.path.join(dp, n)),
+                                  "Hashes": {"md5": md5(os.path.join(dp, n))}} for dp, _, fs in os.walk(base) for n in fs]}
+            elif cmd == "operations/purge":
+                shutil.rmtree(P(k["fs"], k["remote"]))
             elif cmd == "operations/movefile":
                 os.makedirs(os.path.dirname(P(k["dstFs"], k["dstRemote"])), exist_ok=True)
                 os.rename(P(k["srcFs"], k["srcRemote"]), P(k["dstFs"], k["dstRemote"]))
@@ -109,8 +183,12 @@ class ApplyOnDisk(unittest.TestCase):
                         if os.path.exists(t) and k.get("_config", {}).get("IgnoreExisting"):
                             continue
                         os.makedirs(os.path.dirname(t), exist_ok=True); os.replace(os.path.join(dp, n), t)
+                if not any(fs for _, _, fs in os.walk(src)):
+                    shutil.rmtree(src)  # like rclone with deleteEmptySrcDirs
             elif cmd == "operations/rmdirs":
                 p = P(k["fs"], k["remote"])
+                if not os.path.exists(p):
+                    raise RuntimeError("failed to remove directories: no such file or directory")
                 for dp, _, _ in sorted(os.walk(p), key=lambda x: -len(x[0])):
                     try: os.rmdir(dp)
                     except OSError: pass
@@ -131,6 +209,53 @@ class ApplyOnDisk(unittest.TestCase):
             if self.ops.job(j["id"])["status"] != "running":
                 return self.ops.job(j["id"])
             import time; time.sleep(0.05)
+
+    def put(self, rel, body):
+        os.makedirs(os.path.dirname(os.path.join(self.root, rel)), exist_ok=True)
+        with open(os.path.join(self.root, rel), "w") as f:
+            f.write(body)
+
+    def has(self, rel):
+        return os.path.exists(os.path.join(self.root, rel))
+
+    def dup(self, i, *paths, files=1):
+        s = O.dup_suggestion({"id": i, "match": "hash", "size": 1, "waste": 1, "isDir": files > 1, "items": [
+            {"key": "g:" + p, "drive": "g", "path": p, "size": 1, "mtime": T, "files": files} for p in paths]})
+        O.PLAN["suggestions"][i] = s
+
+    def test_copies_are_compared_again_before_a_delete(self):
+        O.PLAN.clear(); O.PLAN["suggestions"] = {}
+        for rel, body in {"D/1": "same", "D/2": "same", "E/1": "old", "E/2": "new", "F/2": "x", "G/1/a": "1", "G/1/b": "2",
+                          "G/2/a": "1", "G/2/b": "2", "H/1/a": "1", "H/1/b": "2", "H/2/a": "1", "H/2/b": "2", "H/2/extra": "3"}.items():
+            self.put(rel, body)
+        self.dup("d1", "D/1", "D/2"); self.dup("d2", "E/1", "E/2"); self.dup("d3", "F/1", "F/2")
+        self.dup("d4", "G/1", "G/2", files=2); self.dup("d5", "H/1", "H/2", files=2)
+        j = self.wait(O.apply(["d1", "d2", "d3", "d4", "d5"], 7, {"keep": {"d1": "g:D/2"}}))
+        self.assertFalse(self.has("D/1")); self.assertTrue(self.has("D/2"))   # the copy the user picked stays
+        self.assertTrue(self.has("E/1") and self.has("E/2"))                  # changed since the scan
+        self.assertTrue(self.has("F/2"))                                      # the copy to keep is gone: never delete the last one
+        self.assertTrue(self.has("G/1/a")); self.assertFalse(self.has("G/2"))
+        self.assertTrue(self.has("H/2/extra"))                                # the folder got a new file
+        self.assertEqual((j["result"]["done"], j["result"]["skipped"]), (3, 3))
+
+    def test_set_aside_and_undo(self):
+        O.PLAN.clear(); O.PLAN["suggestions"] = {}
+        for rel in ("D/1", "D/2", "G/1/a", "G/1/b", "G/2/a", "G/2/b"):
+            self.put(rel, rel[-1] if rel[0] == "G" else "same")
+        self.dup("d1", "D/1", "D/2"); self.dup("d4", "G/1", "G/2", files=2)
+        self.wait(O.apply(["d1", "d4"], 3, {"dup": "move"}))
+        self.assertTrue(self.has("_Duplicates/D/2") and self.has("_Duplicates/G/2/b") and not self.has("D/2") and not self.has("G/2"))
+        self.assertEqual(self.wait(O.undo())["status"], "done")
+        self.assertTrue(self.has("D/2") and self.has("G/2/a") and self.has("G/2/b"))
+
+    def test_empty_file_that_got_content_stays(self):
+        O.PLAN.clear()
+        self.put("N/note.md", "text"); self.put("N/none.md", "")
+        O.PLAN["suggestions"] = {"j1": {"id": "j1", "kind": "junk", "junk": "empty", "op": "delete", "drive": "g",
+                                         "keys": ["g:N/note.md", "g:N/none.md"], "files": 2}}
+        j = self.wait(O.apply(["j1"], 2))
+        self.assertTrue(self.has("N/note.md")); self.assertFalse(self.has("N/none.md"))
+        self.assertEqual(j["result"]["why"], [["g:N/note.md", "changed"]])
 
     def test_apply_then_undo(self):
         O.PLAN.clear()

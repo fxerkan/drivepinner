@@ -1,0 +1,89 @@
+{
+ "label": "A1",
+ "files": [],
+ "copies": [],
+ "events": [
+  [
+   0.0,
+   "identity before",
+   "436207992 1"
+  ],
+  [
+   4.7,
+   "stall on"
+  ],
+  [
+   406.0,
+   "stall off"
+  ],
+  [
+   766.1,
+   "stall",
+   {
+    "ls_ok": 0,
+    "read_ok": 0,
+    "probes": 12,
+    "max_ls": 15.02,
+    "max_read": 15.02,
+    "reader_ended_after_unstall": null,
+    "reader_rc": null,
+    "save_after": [
+     null,
+     120.01
+    ]
+   }
+  ],
+  [
+   766.1,
+   "restart"
+  ],
+  [
+   776.7,
+   "restart",
+   {
+    "back_after": 9.6,
+    "save_after": [
+     true,
+     1.07
+    ],
+    "err": ""
+   }
+  ]
+ ],
+ "stall": {
+  "ls_ok": 0,
+  "read_ok": 0,
+  "probes": 12,
+  "max_ls": 15.02,
+  "max_read": 15.02,
+  "reader_ended_after_unstall": null,
+  "reader_rc": null,
+  "save_after": [
+   null,
+   120.01
+  ]
+ },
+ "restart": {
+  "back_after": 9.6,
+  "save_after": [
+   true,
+   1.07
+  ],
+  "err": ""
+ },
+ "identity": {
+  "mount_before": "436207992 1",
+  "mount_after": "436207992 1",
+  "file_before": "436207992 9",
+  "file_after": "436207992 9"
+ },
+ "upload_final": 2.0,
+ "monitor": {
+  "samples": 76,
+  "slow2": 1,
+  "hang10": 69,
+  "max": 10.05,
+  "unmounted": 0
+ },
+ "total_s": 782
+}

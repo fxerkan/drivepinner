@@ -1,0 +1,9 @@
+remote MISSING docs/online/rapor.docx
+remote MISSING docs/online/tablo.xlsx
+remote MISSING docs/online/resim.png
+remote MISSING docs/online/belge.pdf
+remote MISSING docs/offline/rapor.docx
+remote MISSING docs/offline/tablo.xlsx
+remote MISSING docs/offline/belge.pdf
+2026/12/17 11:39:00 NOTICE: Failed to check: 1 differences found
+2026/12/17 11:39:03 NOTICE: Failed to check with 400 errors: last error was: 400 differences found

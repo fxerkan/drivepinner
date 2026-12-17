@@ -1,0 +1,411 @@
+{
+ "label": "A1",
+ "files": [
+  {
+   "state": "online",
+   "file": "belge.pdf",
+   "open": [
+    true,
+    1.41
+   ],
+   "save": [
+    true,
+    0.09
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "online",
+   "file": "rapor.docx",
+   "open": [
+    true,
+    1.05
+   ],
+   "save": [
+    true,
+    0.08
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "online",
+   "file": "resim.png",
+   "open": [
+    true,
+    1.1
+   ],
+   "save": [
+    true,
+    0.09
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "online",
+   "file": "tablo.xlsx",
+   "open": [
+    true,
+    1.45
+   ],
+   "save": [
+    true,
+    0.08
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "offline",
+   "file": "belge.pdf",
+   "open": [
+    true,
+    0.04
+   ],
+   "save": [
+    true,
+    0.04
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "offline",
+   "file": "rapor.docx",
+   "open": [
+    true,
+    0.04
+   ],
+   "save": [
+    true,
+    0.09
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "offline",
+   "file": "resim.png",
+   "open": [
+    true,
+    0.04
+   ],
+   "save": [
+    true,
+    0.11
+   ],
+   "check": true,
+   "err": []
+  },
+  {
+   "state": "offline",
+   "file": "tablo.xlsx",
+   "open": [
+    true,
+    0.04
+   ],
+   "save": [
+    true,
+    0.08
+   ],
+   "check": true,
+   "err": []
+  }
+ ],
+ "copies": [
+  {
+   "dir": "big",
+   "write": [
+    true,
+    5.09
+   ],
+   "upload": 47.0,
+   "read": [
+    true,
+    3.8
+   ],
+   "identical": true,
+   "err": []
+  },
+  {
+   "dir": "small",
+   "write": [
+    true,
+    15.49
+   ],
+   "upload": 321.9,
+   "read": [
+    true,
+    268.34
+   ],
+   "identical": true,
+   "err": []
+  }
+ ],
+ "events": [
+  [
+   0.0,
+   "identity before",
+   "436207986 1"
+  ],
+  [
+   6.8,
+   "file",
+   {
+    "state": "online",
+    "file": "belge.pdf",
+    "open": [
+     true,
+     1.41
+    ],
+    "save": [
+     true,
+     0.09
+    ],
+    "check": true,
+    "err": []
+   }
+  ],
+  [
+   7.9,
+   "file",
+   {
+    "state": "online",
+    "file": "rapor.docx",
+    "open": [
+     true,
+     1.05
+    ],
+    "save": [
+     true,
+     0.08
+    ],
+    "check": true,
+    "err": []
+   }
+  ],
+  [
+   9.1,
+   "file",
+   {
+    "state": "online",
+    "file": "resim.png",
+    "open": [
+     true,
+     1.1
+    ],
+    "save": [
+     true,
+     0.09
+    ],
+    "check": true,
+    "err": []
+   }
+  ],
+  [
+   10.7,
+   "file",
+   {
+    "state": "online",
+    "file": "tablo.xlsx",
+    "open": [
+     true,
+     1.45
+    ],
+    "save": [
+     true,
+     0.08
+    ],
+    "check": true,
+    "err": []
+   }
+  ],
+  [
+   10.8,
+   "file",
+   {
+    "state": "offline",
+    "file": "belge.pdf",
+    "open": [
+     true,
+     0.04
+    ],
+    "save": [
+     true,
+     0.04
+    ],
+    "check": true,
+    "err": []
+   }
+  ],
+  [
+   11.0,
+   "file",
+   {
+    "state": "offline",
+    "file": "rapor.docx",
+    "open": [
+     true,
+     0.04
+    ],
+    "save": [
+     true,
+     0.09
+    ],
+    "check": true,
+    "err": []
+   }
+  ],
+  [
+   11.2,
+   "file",
+   {
+    "state": "offline",
+    "file": "resim.png",
+    "open": [
+     true,
+     0.04
+    ],
+    "save": [
+     true,
+     0.11
+    ],
+    "check": true,
+    "err": []
+   }
+  ],
+  [
+   11.3,
+   "file",
+   {
+    "state": "offline",
+    "file": "tablo.xlsx",
+    "open": [
+     true,
+     0.04
+    ],
+    "save": [
+     true,
+     0.08
+    ],
+    "check": true,
+    "err": []
+   }
+  ],
+  [
+   67.4,
+   "copy",
+   {
+    "dir": "big",
+    "write": [
+     true,
+     5.09
+    ],
+    "upload": 47.0,
+    "read": [
+     true,
+     3.8
+    ],
+    "identical": true,
+    "err": []
+   }
+  ],
+  [
+   673.3,
+   "copy",
+   {
+    "dir": "small",
+    "write": [
+     true,
+     15.49
+    ],
+    "upload": 321.9,
+    "read": [
+     true,
+     268.34
+    ],
+    "identical": true,
+    "err": []
+   }
+  ],
+  [
+   673.3,
+   "stall on"
+  ],
+  [
+   715.9,
+   "stall off"
+  ],
+  [
+   716.3,
+   "stall",
+   {
+    "ls_ok": 12,
+    "read_ok": 12,
+    "probes": 12,
+    "max_ls": 0.08,
+    "max_read": 0.49,
+    "reader_ended_after_unstall": 0.0,
+    "reader_rc": 0,
+    "save_after": [
+     true,
+     0.41
+    ]
+   }
+  ],
+  [
+   716.3,
+   "restart"
+  ],
+  [
+   724.7,
+   "restart",
+   {
+    "back_after": 7.6,
+    "save_after": [
+     true,
+     0.8
+    ],
+    "err": ""
+   }
+  ]
+ ],
+ "stall": {
+  "ls_ok": 0,
+  "read_ok": 0,
+  "probes": 12,
+  "max_ls": 15.02,
+  "max_read": 15.02,
+  "reader_ended_after_unstall": null,
+  "reader_rc": null,
+  "save_after": [
+   null,
+   120.01
+  ]
+ },
+ "restart": {
+  "back_after": 9.6,
+  "save_after": [
+   true,
+   1.07
+  ],
+  "err": ""
+ },
+ "identity": {
+  "mount_before": "436207992 1",
+  "mount_after": "436207992 1",
+  "file_before": "436207992 9",
+  "file_after": "436207992 9"
+ },
+ "upload_final": 2.1,
+ "monitor": {
+  "samples": 76,
+  "slow2": 1,
+  "hang10": 69,
+  "max": 10.05,
+  "unmounted": 0
+ },
+ "total_s": 730
+}
