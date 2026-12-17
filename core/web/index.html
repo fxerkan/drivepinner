@@ -343,6 +343,32 @@ dialog .db{padding:6px 18px 12px}
 .sun .tl.c{fill:var(--fg);font-size:20px}.sun .ts.c{fill:var(--muted);font-size:13px}
 .linkbtn{appearance:none;border:0;background:none;padding:0;color:var(--fg);cursor:pointer;font:inherit;font-weight:560;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .linkbtn:hover{color:var(--accent)}
+.cpys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:8px}
+.cpy{display:flex;gap:10px;padding:8px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;min-width:0;background:var(--surface);position:relative}
+.cpy:hover{border-color:var(--accent)}.cpy.keep{border-color:var(--ok);background:var(--ok-soft)}
+.cpy.go{border-color:var(--err)}.cpy.go .nm{text-decoration:line-through;text-decoration-color:var(--err)}
+.cpy input{margin:2px 0 0;flex:none}.cpy .cb{min-width:0;flex:1;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.cpy .nm{font-weight:580;overflow-wrap:anywhere}.cpy .path{overflow-wrap:anywhere;white-space:normal}.cpy .badge{font-size:11px;padding:1px 7px}
+.cpy .bs{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.pic{width:72px;height:72px;flex:none;border-radius:8px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;color:var(--muted)}
+.pic img{width:100%;height:100%;object-fit:contain}.pic svg{width:26px;height:26px}
+dialog.wide{max-width:min(1180px,calc(100vw - 32px))}
+dialog.wide .cpys{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}dialog.wide .cpy{flex-direction:column}
+dialog.wide .pic{width:100%;height:min(46vh,420px)}
+.pvt{margin:0;width:100%;height:100%;overflow:auto;font:11.5px/1.45 ui-monospace,Menlo,monospace;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:var(--fg)}
+.ibtn{appearance:none;border:0;background:none;color:var(--muted);cursor:pointer;width:28px;height:28px;border-radius:7px;display:inline-grid;place-items:center;flex:none;padding:0}
+.ibtn:hover,.ibtn[aria-expanded=true]{color:var(--accent);background:var(--accent-soft)}.ibtn svg{width:17px;height:17px}
+.ipan{margin:8px 0 4px;padding:10px 12px;border-radius:9px;background:var(--accent-soft);font-size:12.5px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px}
+.ipan dt{font-weight:620}.ipan dd{margin:0}
+.wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:4px 18px 16px}
+.win{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.win .h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}.win .h svg{width:17px;height:17px}.win .h .sp{flex:1}
+.win .v{font-size:21px;font-weight:680;font-variant-numeric:tabular-nums}.win .a{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.cats{display:grid;gap:4px;padding:0 18px 14px}
+.catb{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;display:grid;grid-template-columns:120px minmax(0,1fr) 80px;gap:10px;align-items:center;padding:4px 6px;border-radius:7px;text-align:left}
+.catb:hover,.catb[aria-pressed=true]{background:var(--surface2)}.catb .tr{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}.catb .tr i{display:block;height:100%;background:var(--accent)}.catb:hover .tr{background:var(--line)}
+.sug{padding:10px 18px;border-top:1px solid var(--line)}.sug .hd{display:flex;gap:10px;align-items:flex-start}.sug .hd label{display:flex;gap:10px;flex:1;min-width:0;cursor:pointer}
+.dupbar{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;padding:8px 18px 12px}.dupbar label{display:flex;gap:6px;align-items:center;min-width:0}.dupbar .sel{max-width:260px}
 .dupg{padding:10px 18px;border-top:1px solid var(--line)}
 .dupg .dh2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dupg .dh2 .sp{flex:1}
 .dupg ul{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;color:var(--muted)}.dupg li{padding:2px 0;word-break:break-all}
@@ -482,6 +508,7 @@ details.tech code{display:block;white-space:pre-wrap;word-break:break-all;max-he
   .grid{grid-template-columns:repeat(auto-fill,minmax(min(var(--tile,128px),45%),1fr))}
   .toast{bottom:calc(var(--tab-h) + 16px + env(safe-area-inset-bottom))}
   .selbar{top:56px;padding:8px 10px}
+  .catb{grid-template-columns:84px minmax(0,1fr) 70px}.ipan{grid-template-columns:1fr}.dupbar .sel{max-width:210px}
   .chartbox{padding:8px}
   .app.sc{grid-template-columns:1fr}
   #wz{max-width:100vw;width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}
@@ -527,17 +554,127 @@ const L={
 en:{
  "nav.analyze":"Analyze",
  "nav.organize":"Organize",
+ "dup.rule":"Keep",
+ "dup.r.short":"the copy with the shortest path",
+ "dup.r.deep":"the copy in the deepest folder",
+ "dup.r.new":"the newest copy",
+ "dup.r.old":"the oldest copy",
+ "dup.r.off":"the offline copy",
+ "dup.r.in":"the copy in {f}",
+ "dup.r.inL":"A folder you trust",
+ "dup.act":"Other copies",
+ "dup.a.delete":"Delete",
+ "dup.a.move":"Move to “_Duplicates”",
+ "dup.only.all":"Everything",
+ "dup.only.dir":"Folders",
+ "dup.only.image":"Images",
+ "dup.only.name":"Not sure (name and size)",
+ "dup.q":"Filter by name or folder…",
+ "dup.keep":"Stays",
+ "dup.go":"Will be deleted",
+ "dup.mv":"Will be moved",
+ "dup.pick":"Keep this one",
+ "dup.new":"Newest",
+ "dup.old":"Oldest",
+ "dup.off":"Offline",
+ "dup.preview":"Preview",
+ "dup.hide":"Keep all",
+ "dup.hideT":"Keep every copy and do not show this group again",
+ "dup.hidden":"{n} hidden",
+ "dup.unhide":"Show hidden groups",
+ "dup.hid":"Group hidden. All copies stay.",
+ "dup.one":"Remove the others",
+ "dup.oneMv":"Set the others aside",
+ "dup.selPage":"Select page",
+ "dup.selNone":"Clear selection",
+ "dup.bar":"{n} groups selected · {f} files · {size}",
+ "dup.go2":"Review ({n})",
+ "dup.dirN":"{n} files",
+ "dup.same":"Every byte is the same ({h}), so the previews look the same. What differs is the name, the folder and the date.",
+ "dup.sameDir":"Both folders hold the same files with the same names and content.",
+ "dup.nameOnly":"Only name and size are known to match. The content is compared before anything is removed.",
+ "dup.loading":"Fetching the preview…",
+ "dup.noPrev":"No preview for this type",
+ "dup.found":"{n} groups match",
+ "dup.page":"Page {p} of {n}",
+ "dup.prev":"Previous",
+ "dup.next":"Next",
+ "dup.stale":"The last scan is {d} days old. Copies are compared again at the provider before any change, but files added since then are missing here.",
+ "dup.seeAll":"See all {n} groups in Analyze › Duplicates",
+ "dup.safe":"Before each change the copy that stays and the copy that goes are compared again. If one changed, is missing or has an edit waiting for upload, nothing is removed.",
+ "dup.stays":"Stays",
+ "dup.goes":"Goes",
+ "cf.overT":"Too many at once",
+ "cf.over":"{n} files is more than the safety limit of {cap} per run. Select fewer, or raise the limit in Settings › Safety & scans.",
+ "org.cfAside":"{n} files will be moved to “_Duplicates”. This frees no space until you delete that folder.",
+ "org.j.system":"Remove {n} system leftovers (.DS_Store, Thumbs.db …) on {drive}",
+ "org.j.lock":"Remove {n} Office lock files (~$…) on {drive}",
+ "org.j.empty":"Remove {n} empty (0 byte) files in “{folder}”",
+ "org.j.few":"Remove {n} empty files spread over several folders",
+ "org.j.root":"{drive} root",
+ "org.part":"part {a} of {b}",
+ "org.dest":"Other folder…",
+ "org.destT":"Where should these files go?",
+ "org.destBad":"Pick a folder on the same drive, not the drive itself",
+ "org.leftOut":"{n} left out",
+ "org.pickF":"Untick a file to leave it out",
+ "org.capSel":"Ticked the biggest ones up to the safety limit of {cap} files",
+ "org.info":"What does this do?",
+ "org.iw":"What happens",
+ "org.ig":"What you gain",
+ "org.ir":"What to watch for",
+ "org.iu":"Undo",
+ "i.dup":"The copy marked “Stays” is not touched. The other copies are deleted at the provider, and on this Mac too if they were offline.|The space of the extra copies, and one place to look for the file.|The folder of a deleted copy no longer has the file. Project, code and website folders often need their own copy, so leave those alone.|Not from DrivePinner. Restore it from the provider's trash where there is one (Google Drive keeps it 30 days).",
+ "i.dupMove":"The other copies are moved into “_Duplicates” on the same drive, with their old folder path. Nothing is deleted.|You can check them calmly and delete the folder later. Until then no space is freed.|The old paths stop working for programs that use them.|“Undo last organize” puts every file back.",
+ "i.junk.system":"Deletes files macOS and Windows create by themselves to remember icons and window positions.|Tidier folders. The space is tiny.|Nothing of yours is lost; the system makes them again if it needs them.|Not needed. They are also in the provider's trash where there is one.",
+ "i.junk.lock":"Deletes the ~$ files Office leaves behind after a crash. Files changed in the last day are skipped.|Office stops saying that a document is locked by someone else.|If a document has been open for more than a day, close it first.|Provider's trash where there is one.",
+ "i.junk.empty":"Deletes files with no content (0 bytes). Each one is checked again, and a file that has content by now stays.|Less clutter. It frees no space.|An empty file can matter by its name alone: a marker of a program, or a note you have not written yet. Open the list and untick those. Known ones such as __init__.py are never listed.|Provider's trash where there is one.",
+ "i.sort":"The listed files lie loose in the drive's top folder or in Downloads/Desktop. They are moved into one folder by file type. Their names and content stay the same. “Archives” is suggested only because these are zip-like files; nothing is compressed, hidden or deleted.|A shorter top folder where things are easier to find. It frees no space, and nothing is downloaded.|The path changes: programs, scripts and shortcuts that use the old path will not find the file. A single file you made offline must be made offline again. Pick another folder with “Other folder…”, or untick files that belong to a project.|“Undo last organize” moves every file back.",
+ "i.merge":"Moves the files of the first folder into the second one, then removes the empty folder.|One folder instead of two that look alike. It frees no space.|A file that is in both with different content stays where it is, so the first folder may remain with those files.|“Undo last organize” moves the files back.",
+ "i.ai":"Moves this item to the folder the AI suggested. The AI saw only names, not the content.|A clearer folder structure. It frees no space.|The path changes for programs that use it. Check that the folder really fits.|“Undo last organize” moves it back.",
+ "i.old":"Lists files over 100 MB that nobody changed for 2+ years. Nothing happens until you select files and choose what to do.|Usually the fastest way to free cloud space.|“Not changed” does not mean “not needed”: backups and recordings are never changed. Deleting removes them from the cloud too.|Deleted files are in the provider's trash where there is one. Moves from this list are not part of “Undo last organize”.",
+ "q.dup":"Extra copies",
+ "q.dupS":"{n} groups of identical files or folders",
+ "q.dupB":"Choose copies",
+ "q.dupQ":"Remove the biggest {n}",
+ "q.sys":"System leftovers",
+ "q.sysS":"{n} files nobody needs",
+ "q.sysB":"Clean up",
+ "q.empty":"Empty files",
+ "q.emptyS":"0 bytes each; check the list first",
+ "q.emptyB":"Look at them",
+ "q.old":"Big and untouched",
+ "q.oldS":"{n} files over 100 MB, not changed for 2+ years",
+ "q.oldB":"Show files",
+ "q.loose":"Loose files",
+ "q.looseS":"in the top folder or in Downloads",
+ "q.looseB":"See the plan",
+ "q.conf":"Look-alike folders",
+ "q.confS":"with files that differ",
+ "q.confB":"Look at them",
+ "q.cats":"What takes the space",
+ "q.catsS":"Click a type to see its biggest files",
+ "q.nothing":"Nothing left to win here",
+ "q.listT":"Biggest files: {w}",
+ "q.listOld":"Big files not changed for 2+ years",
+ "q.listS":"{n} files · {size}",
+ "q.first":"Showing the biggest {n}",
+ "q.move":"Move to…",
+ "q.del":"Delete ({n}, {size})",
+ "q.hide":"Hide list",
+ "job.errN":"{n} failed",
+ "job.skipped":"{n} left alone (changed, missing or already there)",
  "org.lead":"Suggestions to tidy your drives: remove duplicates and junk, sort loose files, merge look-alike folders. Nothing changes until you review and approve.",
  "org.before":"Before","org.after":"After (selected)","org.k.bytes":"Space used","org.k.files":"Files","org.k.dup":"Duplicate waste","org.k.loose":"Loose files","org.k.junk":"Junk","org.k.look":"Look-alike folders",
  "org.saves":"Frees {size}","org.selSum":"{n} of {total} suggestions selected · {f} files · frees {size}",
  "org.review":"Review & apply","org.undo":"Undo last organize","org.refresh":"Refresh plan","org.all":"Select all","org.none":"Select none",
  "org.sec.dup":"Duplicates","org.sec.junk":"Junk & empty files","org.sec.sort":"Sort loose files","org.sec.merge":"Merge look-alike folders","org.sec.ai":"AI suggestions",
- "org.dup":"Remove {n} extra copies of “{name}”","org.dup1":"Remove 1 extra copy of “{name}”","org.show":"Show items ({n})","org.firstN":"Showing the biggest {n} of {total}","org.dupKeep":"Keeps {keep}","org.dupName":"Same name and size only (not checked by content)","org.dupCross":"Copies are on different drives — maybe a backup",
- "org.junk":"Remove {n} junk/empty files on {drive}","org.sort":"Move {n} loose {cat} files into “{dest}”","org.newFolder":"new folder",
+ "org.show":"Show items ({n})","org.dupCross":"Copies are on different drives — maybe a backup",
+ "org.sort":"Move {n} loose {cat} files into “{dest}”","org.newFolder":"new folder",
  "org.merge":"Merge “{src}” into “{dest}”","org.conflict":"{n} files exist in both with different content; they stay in place",
  "org.ai":"Move “{src}” to “{dest}”",
- "org.ins":"Insights","org.i.topCats":"Biggest kinds: {list}","org.i.oldLarge":"{n} files over 100 MB untouched for 2+ years ({size}) — consider archiving or removing them",
- "org.i.loose":"{n} files sit loose in drive roots or Downloads","org.i.conflicts":"{n} look-alike folders have conflicting files (not selected)",
+ "org.ins":"Insights",
+ 
  "org.scanFirst":"Scan your drives first: the plan is built from the scan index.","org.empty":"Nothing to organize — your drives look tidy.",
  "org.aiT":"AI assistant","org.aiOff":"Let the local Claude Code CLI suggest where loose files belong. Only folder names, counts and loose file names are sent — never file contents.",
  "org.aiOn":"Turn on","org.aiDisable":"Turn off","org.aiAsk":"Ask AI for {drive}","org.aiNA":"Needs the Claude Code CLI on this Mac (not available in Docker).","org.aiRun":"Asking AI…",
@@ -565,6 +702,12 @@ en:{
  "sel.copy":"Copy to…",
  "sel.move":"Move to…",
  "sel.delete":"Delete",
+ "sel.free":"Online-only ({size})",
+ "free.tip":"Delete the copy on this Mac ({size}). The file stays in the cloud.",
+ "free.done":"{size} freed on this Mac. The files are still in the cloud.",
+ "free.none":"Nothing to remove: files that are offline, open or waiting for upload keep their copy.",
+ "free.stTip":"Temporary copy in DrivePinner's cache, made when the file was opened. Not offline: it is removed after {d} days without use.",
+ "free.hint":"These are temporary copies of files that were opened, not offline files, so Finder does not mark them. They take {size} here and are removed after {d} days without use. To remove them now: Online-only, or Select for several at once. They are kept in",
  "sel.compare":"Compare",
  "pick.copyT":"Copy {n} item(s) to…",
  "pick.moveT":"Move {n} item(s) to…",
@@ -618,11 +761,13 @@ en:{
  "an.t.search":"Search",
  "an.lead.space":"What takes the space, folder by folder. Sizes come from the provider and are computed in the background.",
  "an.lead.files":"Scan a drive once to list its largest files and clutter (.DS_Store, ._*, ~$ lock files, Thumbs.db, empty files).",
- "an.lead.dupes":"Identical files across all scanned drives. Read-only: nothing is changed.",
+ "an.lead.dupes":"Identical files and folders on your scanned drives. Pick the copy that stays, then remove or set aside the others. Nothing changes until you confirm.",
  "an.lead.compare":"Compare two folders on any drives. Read-only: nothing is copied or deleted.",
  "an.lead.search":"Find files by name on every drive: instant results from what DrivePinner has already listed, then an optional search in the cloud.",
  "an.treemap":"Treemap",
  "an.sunburst":"Sunburst",
+ "an.where":"Where the data is","an.wAll":"All","an.wDisk":"On disk","an.wOnline":"Online only","an.wAllT":"Everything on the drive","an.wDiskT":"Really stored on this computer now: offline items and temporary copies of opened files","an.wOnlineT":"Only on the drive, not on this computer",
+ "an.partDisk":"{size} on disk","an.ofTotal":"of {size}","an.measuring":"Measuring what is stored on this computer… the filter is ready in a moment.","an.noneHere":"Nothing here matches this filter.",
  "an.other":"{n} smaller items",
  "an.sizing":"Calculating sizes…",
  "an.noSizes":"No sizes yet for this folder.",
@@ -763,7 +908,7 @@ en:{
  "act.title":"Current activity","act.now":"Now","act.up":"Upload queue","act.done":"Recently finished","act.nowEmpty":"No transfers right now","act.nowEmptySub":"Files you open and offline downloads show up here.",
  "act.upEmpty":"Queue is empty","act.upEmptySub":"Files you save are uploaded within a few seconds.","act.doneEmpty":"No finished transfers yet",
  "act.files":"{n} files","act.uploaded":"{n} files uploaded","act.downloaded":"{n} files downloaded","act.uploading":"Uploading","act.waiting":"Queued","act.try":" · try {n}","act.error":"Error",
- "act.speed":"Speed (last 5 minutes)","act.speedSub":"now {now} · peak {max}","act.history":"History","act.historySub":"every finished upload and download",
+ "act.speed":"Speed (last 5 minutes)","act.speedSub":"now {now} · peak {max}","act.part":"part of {size}","act.history":"History","act.historySub":"every finished upload and download",
  "act.allDir":"All","act.downDir":"Downloaded","act.upDir":"Uploaded","act.errorsOnly":"Errors only","act.search":"Search files or folders…","act.from":"From","act.to":"To",
  "act.count":"Transfers","act.time":"Time","act.file":"File","act.size":"Size","act.firstN":"Showing the first {n} rows — narrow the range.","act.noRows":"No transfers in this range",
  "range.1h":"Last hour","range.24h":"Last 24 hours","range.7d":"Last 7 days","range.30d":"Last 30 days","range.all":"All time","range.custom":"Custom range",
@@ -1195,17 +1340,127 @@ en:{
 tr:{
  "nav.analyze":"Analiz",
  "nav.organize":"Düzenle",
+ "dup.rule":"Kalsın",
+ "dup.r.short":"yolu en kısa olan",
+ "dup.r.deep":"en derin klasördeki",
+ "dup.r.new":"en yeni olan",
+ "dup.r.old":"en eski olan",
+ "dup.r.off":"offline olan",
+ "dup.r.in":"{f} içindeki",
+ "dup.r.inL":"Güvendiğiniz klasör",
+ "dup.act":"Diğer kopyalar",
+ "dup.a.delete":"Silinsin",
+ "dup.a.move":"“_Duplicates” klasörüne taşınsın",
+ "dup.only.all":"Hepsi",
+ "dup.only.dir":"Klasörler",
+ "dup.only.image":"Görseller",
+ "dup.only.name":"Kesin değil (ad ve boyut)",
+ "dup.q":"Ada ya da klasöre göre süz…",
+ "dup.keep":"Kalacak",
+ "dup.go":"Silinecek",
+ "dup.mv":"Taşınacak",
+ "dup.pick":"Bu kalsın",
+ "dup.new":"En yeni",
+ "dup.old":"En eski",
+ "dup.off":"Offline",
+ "dup.preview":"Önizle",
+ "dup.hide":"Hepsi kalsın",
+ "dup.hideT":"Tüm kopyalar kalsın, bu grup bir daha gösterilmesin",
+ "dup.hidden":"{n} gizli",
+ "dup.unhide":"Gizlenen grupları göster",
+ "dup.hid":"Grup gizlendi. Tüm kopyalar duruyor.",
+ "dup.one":"Diğerlerini kaldır",
+ "dup.oneMv":"Diğerlerini ayır",
+ "dup.selPage":"Sayfayı seç",
+ "dup.selNone":"Seçimi temizle",
+ "dup.bar":"{n} grup seçili · {f} dosya · {size}",
+ "dup.go2":"İncele ({n})",
+ "dup.dirN":"{n} dosya",
+ "dup.same":"İçerik bayt bayt aynı ({h}), bu yüzden görüntüler de aynı. Fark; ad, klasör ve tarihte.",
+ "dup.sameDir":"İki klasörde de aynı adlı ve aynı içerikli dosyalar var.",
+ "dup.nameOnly":"Yalnız ad ve boyutun aynı olduğu biliniyor. Bir şey kaldırılmadan önce içerik karşılaştırılır.",
+ "dup.loading":"Önizleme getiriliyor…",
+ "dup.noPrev":"Bu tür için önizleme yok",
+ "dup.found":"{n} grup uyuyor",
+ "dup.page":"Sayfa {p} / {n}",
+ "dup.prev":"Önceki",
+ "dup.next":"Sonraki",
+ "dup.stale":"Son tarama {d} gün önce yapıldı. Her değişiklikten önce kopyalar sağlayıcıda yeniden karşılaştırılır; ama o günden sonra eklenen dosyalar burada görünmez.",
+ "dup.seeAll":"{n} grubun tümü: Analiz › Kopyalar",
+ "dup.safe":"Her değişiklikten önce kalacak ve gidecek kopya yeniden karşılaştırılır. Biri değişmişse, yoksa ya da yüklenmeyi bekleyen bir düzenlemesi varsa hiçbir şey kaldırılmaz.",
+ "dup.stays":"Kalacak",
+ "dup.goes":"Gidecek",
+ "cf.overT":"Tek seferde çok fazla",
+ "cf.over":"{n} dosya, tek seferlik {cap} dosyalık güvenlik sınırından fazla. Daha az seçin ya da sınırı Ayarlar › Güvenlik ve taramalar'dan yükseltin.",
+ "org.cfAside":"{n} dosya “_Duplicates” klasörüne taşınacak. O klasörü silene kadar yer açılmaz.",
+ "org.j.system":"{drive} üzerindeki {n} sistem artığını kaldır (.DS_Store, Thumbs.db …)",
+ "org.j.lock":"{drive} üzerindeki {n} Office kilit dosyasını kaldır (~$…)",
+ "org.j.empty":"“{folder}” içindeki {n} boş (0 bayt) dosyayı kaldır",
+ "org.j.few":"Çeşitli klasörlere dağılmış {n} boş dosyayı kaldır",
+ "org.j.root":"{drive} kökü",
+ "org.part":"bölüm {a} / {b}",
+ "org.dest":"Başka klasör…",
+ "org.destT":"Bu dosyalar nereye gitsin?",
+ "org.destBad":"Aynı sürücüde bir klasör seçin, sürücünün kendisini değil",
+ "org.leftOut":"{n} dosya hariç",
+ "org.pickF":"Hariç tutmak için dosyanın işaretini kaldırın",
+ "org.capSel":"{cap} dosyalık güvenlik sınırına kadar en büyükler işaretlendi",
+ "org.info":"Bu ne yapar?",
+ "org.iw":"Ne olur",
+ "org.ig":"Ne kazanırsınız",
+ "org.ir":"Nelere dikkat etmeli",
+ "org.iu":"Geri alma",
+ "i.dup":"“Kalacak” yazan kopyaya dokunulmaz. Diğer kopyalar sağlayıcıda silinir; offline iseler bu Mac'ten de silinir.|Fazla kopyaların kapladığı alan ve dosyayı tek yerde bulmak.|Silinen kopyanın klasöründe o dosya artık olmaz. Proje, kod ve web sitesi klasörleri çoğu zaman kendi kopyasına ihtiyaç duyar; onlara dokunmayın.|DrivePinner'dan geri alınamaz. Sağlayıcının çöp kutusu varsa oradan geri yükleyin (Google Drive 30 gün saklar).",
+ "i.dupMove":"Diğer kopyalar aynı sürücüdeki “_Duplicates” klasörüne, eski klasör yoluyla birlikte taşınır. Hiçbir şey silinmez.|Rahatça kontrol edip klasörü sonra silebilirsiniz. O zamana kadar yer açılmaz.|Eski yolu kullanan programlar dosyayı bulamaz.|“Son düzenlemeyi geri al” her dosyayı yerine koyar.",
+ "i.junk.system":"macOS ve Windows'un simge ve pencere yerlerini hatırlamak için kendi oluşturduğu dosyaları siler.|Daha derli toplu klasörler. Kazanılan alan çok küçük.|Size ait bir şey kaybolmaz; sistem gerekirse yeniden oluşturur.|Gerekmez. Sağlayıcının çöp kutusu varsa orada da durur.",
+ "i.junk.lock":"Office'in çökme sonrası bıraktığı ~$ dosyalarını siler. Son bir günde değişenler atlanır.|Office, belgenin başkası tarafından kilitlendiğini söylemeyi bırakır.|Bir belge bir günden uzun süredir açıksa önce kapatın.|Varsa sağlayıcının çöp kutusu.",
+ "i.junk.empty":"İçeriği olmayan (0 bayt) dosyaları siler. Her biri yeniden kontrol edilir; bu arada içerik kazanmış dosya kalır.|Daha az kalabalık. Yer açmaz.|Boş bir dosya yalnız adıyla önemli olabilir: bir programın işareti ya da henüz yazmadığınız bir not. Listeyi açıp onların işaretini kaldırın. __init__.py gibi bilinenler hiç listelenmez.|Varsa sağlayıcının çöp kutusu.",
+ "i.sort":"Listedeki dosyalar sürücünün en üst klasöründe ya da İndirilenler/Masaüstü'nde dağınık duruyor. Türlerine göre tek bir klasöre taşınırlar; adları ve içerikleri değişmez. “Archives” önerisinin tek nedeni bunların zip türü dosyalar olması; hiçbir şey sıkıştırılmaz, gizlenmez veya silinmez.|Aradığınızı daha kolay bulacağınız, kısa bir üst klasör. Yer açmaz ve hiçbir şey indirilmez.|Dosyanın yolu değişir: eski yolu kullanan program, betik ve kısayollar dosyayı bulamaz. Tek başına offline yaptığınız bir dosyayı yeniden offline yapmanız gerekir. “Başka klasör…” ile yeri değiştirin ya da bir projeye ait dosyaların işaretini kaldırın.|“Son düzenlemeyi geri al” her dosyayı geri taşır.",
+ "i.merge":"İlk klasördeki dosyaları ikincisine taşır, sonra boş kalan klasörü kaldırır.|Birbirine benzeyen iki klasör yerine tek klasör. Yer açmaz.|İkisinde de olup içeriği farklı olan dosya yerinde kalır; bu yüzden ilk klasör o dosyalarla kalabilir.|“Son düzenlemeyi geri al” dosyaları geri taşır.",
+ "i.ai":"Bu öğeyi AI'ın önerdiği klasöre taşır. AI yalnız adları gördü, içeriği görmedi.|Daha anlaşılır bir klasör yapısı. Yer açmaz.|Yolu kullanan programlar için yol değişir. Klasörün gerçekten uygun olduğunu kontrol edin.|“Son düzenlemeyi geri al” geri taşır.",
+ "i.old":"2 yıldan uzun süredir değişmemiş, 100 MB üstü dosyaları listeler. Siz dosya seçip ne yapılacağını söyleyene kadar hiçbir şey olmaz.|Bulutta yer açmanın genellikle en hızlı yolu.|“Değişmemiş”, “gereksiz” demek değildir: yedekler ve kayıtlar hiç değişmez. Silmek dosyayı buluttan da kaldırır.|Silinenler, varsa sağlayıcının çöp kutusundadır. Bu listeden yapılan taşımalar “Son düzenlemeyi geri al” kapsamında değildir.",
+ "q.dup":"Fazla kopyalar",
+ "q.dupS":"{n} grup aynı dosya ya da klasör",
+ "q.dupB":"Kopyaları seç",
+ "q.dupQ":"En büyük {n} tanesini kaldır",
+ "q.sys":"Sistem artıkları",
+ "q.sysS":"Kimsenin ihtiyaç duymadığı {n} dosya",
+ "q.sysB":"Temizle",
+ "q.empty":"Boş dosyalar",
+ "q.emptyS":"Her biri 0 bayt; önce listeye bakın",
+ "q.emptyB":"Göz at",
+ "q.old":"Büyük ve dokunulmamış",
+ "q.oldS":"100 MB üstü, 2+ yıldır değişmemiş {n} dosya",
+ "q.oldB":"Dosyaları göster",
+ "q.loose":"Dağınık dosyalar",
+ "q.looseS":"en üst klasörde ya da İndirilenler'de",
+ "q.looseB":"Planı gör",
+ "q.conf":"Benzer klasörler",
+ "q.confS":"içinde farklı dosyalar var",
+ "q.confB":"Göz at",
+ "q.cats":"Alanı ne kaplıyor",
+ "q.catsS":"En büyük dosyalarını görmek için bir türe tıklayın",
+ "q.nothing":"Burada kazanılacak bir şey kalmadı",
+ "q.listT":"En büyük dosyalar: {w}",
+ "q.listOld":"2+ yıldır değişmemiş büyük dosyalar",
+ "q.listS":"{n} dosya · {size}",
+ "q.first":"En büyük {n} tanesi gösteriliyor",
+ "q.move":"Taşı…",
+ "q.del":"Sil ({n}, {size})",
+ "q.hide":"Listeyi gizle",
+ "job.errN":"{n} işlem başarısız",
+ "job.skipped":"{n} dosyaya dokunulmadı (değişmiş, yok ya da hedefte zaten var)",
  "org.lead":"Sürücülerinizi toparlamak için öneriler: kopyaları ve gereksiz dosyaları kaldırın, dağınık dosyaları sıralayın, benzer klasörleri birleştirin. Siz inceleyip onaylamadan hiçbir şey değişmez.",
  "org.before":"Önce","org.after":"Sonra (seçilenler)","org.k.bytes":"Kullanılan alan","org.k.files":"Dosya","org.k.dup":"Kopya israfı","org.k.loose":"Dağınık dosya","org.k.junk":"Gereksiz","org.k.look":"Benzer klasör",
  "org.saves":"{size} kazanç","org.selSum":"{total} öneriden {n} seçili · {f} dosya · {size} kazanç",
  "org.review":"İncele ve uygula","org.undo":"Son düzenlemeyi geri al","org.refresh":"Planı yenile","org.all":"Tümünü seç","org.none":"Hiçbirini seçme",
  "org.sec.dup":"Kopyalar","org.sec.junk":"Gereksiz ve boş dosyalar","org.sec.sort":"Dağınık dosyaları sırala","org.sec.merge":"Benzer klasörleri birleştir","org.sec.ai":"AI önerileri",
- "org.dup":"“{name}” dosyasının {n} fazla kopyasını kaldır","org.dup1":"“{name}” dosyasının 1 fazla kopyasını kaldır","org.show":"Öğeleri göster ({n})","org.firstN":"{total} öğeden en büyük {n} tanesi gösteriliyor","org.dupKeep":"Kalan: {keep}","org.dupName":"Yalnız ad ve boyut aynı (içerik kontrol edilmedi)","org.dupCross":"Kopyalar farklı sürücülerde — yedek olabilir",
- "org.junk":"{drive} üzerindeki {n} gereksiz/boş dosyayı kaldır","org.sort":"{n} dağınık {cat} dosyasını “{dest}” klasörüne taşı","org.newFolder":"yeni klasör",
+ "org.show":"Öğeleri göster ({n})","org.dupCross":"Kopyalar farklı sürücülerde — yedek olabilir",
+ "org.sort":"{n} dağınık {cat} dosyasını “{dest}” klasörüne taşı","org.newFolder":"yeni klasör",
  "org.merge":"“{src}” klasörünü “{dest}” ile birleştir","org.conflict":"{n} dosya ikisinde de farklı içerikle var; yerinde kalır",
  "org.ai":"“{src}” → “{dest}”",
- "org.ins":"Öngörüler","org.i.topCats":"En büyük türler: {list}","org.i.oldLarge":"2+ yıldır dokunulmamış 100 MB üstü {n} dosya ({size}) — arşivlemeyi ya da silmeyi düşünün",
- "org.i.loose":"{n} dosya sürücü kökünde ya da İndirilenler'de dağınık duruyor","org.i.conflicts":"{n} benzer klasörde çakışan dosya var (seçilmedi)",
+ "org.ins":"Öngörüler",
+ 
  "org.scanFirst":"Önce sürücülerinizi tarayın: plan tarama dizininden oluşturulur.","org.empty":"Düzenlenecek bir şey yok — sürücüleriniz derli toplu.",
  "org.aiT":"AI asistan","org.aiOff":"Dağınık dosyaların nereye ait olduğunu yerel Claude Code CLI önersin. Yalnız klasör adları, sayılar ve dağınık dosya adları gönderilir — dosya içerikleri asla.",
  "org.aiOn":"Aç","org.aiDisable":"Kapat","org.aiAsk":"{drive} için AI'a sor","org.aiNA":"Bu Mac'te Claude Code CLI gerekir (Docker'da yok).","org.aiRun":"AI'a soruluyor…",
@@ -1233,6 +1488,12 @@ tr:{
  "sel.copy":"Kopyala…",
  "sel.move":"Taşı…",
  "sel.delete":"Sil",
+ "sel.free":"Online-only yap ({size})",
+ "free.tip":"Bu Mac'teki kopyayı sil ({size}). Dosya bulutta kalır.",
+ "free.done":"Bu Mac'te {size} boşaldı. Dosyalar bulutta duruyor.",
+ "free.none":"Silinecek bir şey yok: offline, açık veya yüklenmeyi bekleyen dosyaların kopyası kalır.",
+ "free.stTip":"DrivePinner önbelleğinde, dosya açılınca oluşan geçici kopya. Offline değil: {d} gün kullanılmazsa silinir.",
+ "free.hint":"Bunlar açılmış dosyaların geçici kopyaları, offline dosya değil; bu yüzden Finder'da işaretli görünmezler. Burada {size} yer tutuyorlar ve {d} gün kullanılmazsa silinirler. Hemen silmek için Online-only yap'a, birden çoğu için Seç'e basın. Durdukları yer:",
  "sel.compare":"Karşılaştır",
  "pick.copyT":"{n} öğeyi kopyala…",
  "pick.moveT":"{n} öğeyi taşı…",
@@ -1286,11 +1547,13 @@ tr:{
  "an.t.search":"Ara",
  "an.lead.space":"Alanı ne kaplıyor, klasör klasör. Boyutlar sağlayıcıdan gelir ve arka planda hesaplanır.",
  "an.lead.files":"En büyük dosyaları ve gereksiz dosyaları (.DS_Store, ._*, ~$ kilit dosyaları, Thumbs.db, boş dosyalar) listelemek için sürücüyü bir kez tarayın.",
- "an.lead.dupes":"Taranan tüm sürücülerdeki aynı dosyalar. Salt okunur: hiçbir şey değişmez.",
+ "an.lead.dupes":"Taranan sürücülerdeki aynı dosya ve klasörler. Kalacak kopyayı seçin, diğerlerini kaldırın ya da ayırın. Siz onaylamadan hiçbir şey değişmez.",
  "an.lead.compare":"Herhangi iki sürücüdeki iki klasörü karşılaştırın. Salt okunur: hiçbir şey kopyalanmaz ya da silinmez.",
  "an.lead.search":"Tüm sürücülerde dosya adına göre arayın: önce DrivePinner'ın listelediklerinden anında sonuç, istenirse bulutta arama.",
  "an.treemap":"Ağaç haritası",
  "an.sunburst":"Güneş patlaması",
+ "an.where":"Verinin yeri","an.wAll":"Tümü","an.wDisk":"Diskte","an.wOnline":"Yalnız çevrimiçi","an.wAllT":"Sürücüdeki her şey","an.wDiskT":"Şu anda gerçekten bu bilgisayarda duranlar: offline öğeler ve açılan dosyaların geçici kopyaları","an.wOnlineT":"Yalnız sürücüde duran, bu bilgisayarda olmayanlar",
+ "an.partDisk":"{size} diskte","an.ofTotal":"toplam {size}","an.measuring":"Bu bilgisayarda duranlar ölçülüyor… filtre birazdan hazır.","an.noneHere":"Bu filtreye uyan öğe yok.",
  "an.other":"{n} küçük öğe",
  "an.sizing":"Boyutlar hesaplanıyor…",
  "an.noSizes":"Bu klasör için henüz boyut yok.",
@@ -1431,7 +1694,7 @@ tr:{
  "act.title":"Şu anki etkinlik","act.now":"Şu an","act.up":"Yükleme kuyruğu","act.done":"Son tamamlanan","act.nowEmpty":"Şu an aktarım yok","act.nowEmptySub":"Açtığınız dosyalar ve offline indirmeler burada görünür.",
  "act.upEmpty":"Kuyruk boş","act.upEmptySub":"Kaydettiğiniz dosyalar birkaç saniye içinde yüklenir.","act.doneEmpty":"Henüz tamamlanan aktarım yok",
  "act.files":"{n} dosya","act.uploaded":"{n} dosya yüklendi","act.downloaded":"{n} dosya indirildi","act.uploading":"Yükleniyor","act.waiting":"Sırada","act.try":" · {n}. deneme","act.error":"Hata",
- "act.speed":"Hız (son 5 dakika)","act.speedSub":"anlık {now} · en yüksek {max}","act.history":"Geçmiş","act.historySub":"tüm tamamlanan yükleme ve indirmeler",
+ "act.speed":"Hız (son 5 dakika)","act.speedSub":"anlık {now} · en yüksek {max}","act.part":"{size} dosyanın bir kısmı","act.history":"Geçmiş","act.historySub":"tüm tamamlanan yükleme ve indirmeler",
  "act.allDir":"Tümü","act.downDir":"İndirilen","act.upDir":"Yüklenen","act.errorsOnly":"Yalnız hatalılar","act.search":"Dosya veya klasör ara…","act.from":"Başlangıç","act.to":"Bitiş",
  "act.count":"Aktarım","act.time":"Zaman","act.file":"Dosya","act.size":"Boyut","act.firstN":"İlk {n} kayıt gösteriliyor — aralığı daraltın.","act.noRows":"Bu aralıkta aktarım yok",
  "range.1h":"Son 1 saat","range.24h":"Son 24 saat","range.7d":"Son 7 gün","range.30d":"Son 30 gün","range.all":"Tümü","range.custom":"Özel aralık",
@@ -1973,7 +2236,7 @@ async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"C
   if(!r.ok){const er=new Error(smsg(j)||r.status);er.code=j.code;er.msg=j.msg;throw er}return j}
 async function copyText(s){try{await navigator.clipboard.writeText(s)}catch(e){const ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}toast(t("a.copied"))}
 function modeBadge(m){const c={online:"ok",offline:"warn",error:"err",connecting:"info"}[m]||"mut";return`<span class="badge ${c}"><span class="dot ${c==="mut"?"":c}"></span>${esc(t("mode."+m))}</span>`}
-function dialog(title,body,buttons){$("dlg-h").textContent=title;$("dlg-b").innerHTML=body;$("dlg-f").innerHTML=buttons||`<button class="btn" data-dlg-close>${t("btn.close")}</button>`;$("dlg").showModal()}
+function dialog(title,body,buttons){$("dlg").classList.remove("wide");$("dlg-h").textContent=title;$("dlg-b").innerHTML=body;$("dlg-f").innerHTML=buttons||`<button class="btn" data-dlg-close>${t("btn.close")}</button>`;if(!$("dlg").open)$("dlg").showModal()}
 
 // ---------------------------------------------------------------- chrome: sidebar, tabs, header, banners
 // missing files download by themselves; an offline item needs the user only when some keep failing
@@ -2165,26 +2428,33 @@ function pinTree(pins){
     parts.forEach((seg,i)=>{const path=parts.slice(0,i+1).join("/");n=n.children[seg]??=(n.children[seg]={name:seg,path,children:{}})});n.pin=p}
   return root;
 }
-function treeHtml(node,depth){
+function treeHtml(node,depth,row=p=>pinRow(p,true)){
   return Object.values(node.children).sort((a,b)=>a.name.localeCompare(b.name,LOC)).map(n=>{
     let head=n, label=[n.name];
-    while(!head.pin&&Object.keys(head.children).length===1){head=Object.values(head.children)[0];if(head.pin)break;label.push(head.name)}
-    if(head.pin){const inner=Object.keys(head.children).length?`<div style="margin-left:22px">${treeHtml(head,depth+1)}</div>`:"";
-      return `<div><ul class="list" style="padding:0">${pinRow(head.pin,true)}</ul>${inner}</div>`}
+    while(!head.pin&&Object.keys(head.children).length===1){const c=Object.values(head.children)[0];if(c.pin&&row===exRow)break;head=c;  // exception rows show no path: keep their folders
+      if(head.pin)break;label.push(head.name)}
+    if(head.pin){const inner=Object.keys(head.children).length?`<div style="margin-left:22px">${treeHtml(head,depth+1,row)}</div>`:"";
+      return `<div><ul class="list" style="padding:0">${row(head.pin)}</ul>${inner}</div>`}
     return `<details open style="margin-left:${depth?14:0}px"><summary style="cursor:pointer;padding:8px 10px;font-weight:600;color:var(--muted);display:flex;gap:8px;align-items:center;min-height:40px">
-      <span class="ico folder" style="width:24px;height:24px">${I.folder}</span>${esc(label.join(" / "))}</summary><div style="margin-left:14px">${treeHtml(head,depth+1)}</div></details>`}).join("");
+      <span class="ico folder" style="width:24px;height:24px">${I.folder}</span>${esc(label.join(" / "))}</summary><div style="margin-left:14px">${treeHtml(head,depth+1,row)}</div></details>`}).join("");
 }
 // Offline page selection: offline items (-> online-only) and online-only exceptions (-> offline), in bulk
 let offSel=new Set(), bulkConfirm=false;
 function offBox(key,path){return `<input type="checkbox" class="selck" data-offsel="${esc(key)}" ${offSel.has(key)?"checked":""} aria-label="${esc(t("sel.one",{name:base(path)||key}))}">`}
+function exRow(x){
+  const inside=x.parent?x.parent.split(":").slice(1).join(":"):null;  // named only when it is not the folder right above in the tree
+  return `<li class="item sel">${offBox(x.key,x.path)}<div class="ico">${I.cloud||I.folder}</div>
+    <div style="min-width:0"><div class="name">${pathLink(x.key,true)}</div>${inside!==null&&inside!==x.path.split("/").slice(0,-1).join("/")?`<div class="meta">${esc(t("off.exIn",{name:base(inside)||dname(x.drive)}))}</div>`:""}</div>
+    <div class="right"><button class="btn ghost" data-pin="${esc(x.key)}">${t("btn.makeOffline")}</button></div></li>`;
+}
 function excludesCard(list){
   if(!list.length)return"";
   const all=list.every(x=>offSel.has(x.key));
   return `<section class="card dgroup"><div class="sec-h"><input type="checkbox" class="selck" data-offselall="ex" ${all?"checked":""} aria-label="${esc(t("off.selAll"))}"><h3>${t("off.exTitle")}</h3><span class="sub">${esc(t("off.items",{n:list.length}))}</span></div>
     <div class="meta" style="padding:0 18px 8px;white-space:normal">${esc(t("off.exInfo"))}</div>
-    <ul class="list" style="padding:0 8px 10px">${list.map(x=>`<li class="item sel">${offBox(x.key,x.path)}<div class="ico">${I.cloud||I.folder}</div>
-      <div style="min-width:0"><div class="name">${pathLink(x.key,true)}</div><div class="path">${folderLink(x.key)}</div>${x.parent?`<div class="meta">${esc(t("off.exIn",{name:base(x.parent.split(":").slice(1).join(":"))||dname(x.drive)}))}</div>`:""}</div>
-      <div class="right"><button class="btn ghost" data-pin="${esc(x.key)}">${t("btn.makeOffline")}</button></div></li>`).join("")}</ul></section>`;
+    ${[...new Set(list.map(x=>x.drive))].map(id=>{const x=drv(id)||{name:id,color:"#888"}, mine=list.filter(e=>e.drive===id);
+      return `<div class="sec-h" style="padding-top:8px;padding-bottom:4px"><div class="mini" style="--pc:${esc(x.color)}">${pvArt(x.provider,x.color)}</div><b>${esc(x.name)}</b><span class="sub">${esc(t("off.items",{n:mine.length}))}</span></div>
+      <div style="padding:0 8px 10px">${treeHtml(pinTree(mine),0,exRow)}</div>`}).join("")}</section>`;
 }
 function bulkBar(pins,exs){
   const keys=[...offSel], nOn=pins.filter(p=>offSel.has(p.key)).length, nOff=exs.filter(x=>offSel.has(x.key)).length;
@@ -2282,7 +2552,7 @@ function vActivity(d){
    ${hist.loading&&!hist.data?`<div class="empty">${t("loading")}</div>`:rows.length?`<table class="plain"><thead><tr><th class="hide-sm">${t("act.time")}</th><th></th><th>${t("act.file")}</th><th class="r">${t("act.size")}</th></tr></thead><tbody>${rows.map(r=>`<tr>
       <td class="meta hide-sm">${esc(fullTime(r.t))}</td><td style="color:${r.dir==="up"?"var(--ok)":"var(--accent)"};width:28px" title="${r.dir==="up"?t("act.upDir"):t("act.downDir")}"><span style="display:inline-block;width:16px">${r.dir==="up"?I.up:I.down}</span></td>
       <td style="max-width:0;width:60%"><div class="name" style="font-weight:500">${r.drive?pathLink(r.drive+":"+r.name,false)+rvBtn(r.drive+":"+r.name,false):esc(base(r.name))}</div><div class="path">${r.drive?folderLink(r.drive+":"+r.name):esc(r.name)}</div>${r.error?`<div class="meta" style="color:var(--err);white-space:normal">${esc(r.error)}</div>`:""}</td>
-      <td class="r meta">${r.size?fmt(r.size):"—"}</td></tr>`).join("")}</tbody></table>${sm&&sm.count>rows.length?`<div class="empty" style="padding:12px">${esc(t("act.firstN",{n:num(rows.length)}))}</div>`:""}`
+      <td class="r meta">${r.size?fmt(r.size):"—"}${r.full?`<div class="meta">${esc(t("act.part",{size:fmt(r.full)}))}</div>`:""}</td></tr>`).join("")}</tbody></table>${sm&&sm.count>rows.length?`<div class="empty" style="padding:12px">${esc(t("act.firstN",{n:num(rows.length)}))}</div>`:""}`
      :`<div class="empty">${t("act.noRows")}</div>`}
   </section>`;
 }
@@ -2310,8 +2580,8 @@ function vStats(){
     ${days.length?`<div class="bars" role="img" aria-label="${t("st.daily")}">${days.map(d=>`<div class="b" title="${esc(dayl(d))}: ↓ ${fmt(d.down)} (${num(d.downCount)}) · ↑ ${fmt(d.up)} (${num(d.upCount)})"><i style="height:${d.down/mx*100}%;background:var(--accent)"></i><i style="height:${d.up/mx*100}%;background:var(--ok)"></i></div>`).join("")}</div>
     <div class="xlab"><span>${esc(dayl(days[0]))}</span><span>${esc(dayl(days[days.length-1]))}</span></div>`:`<div class="empty">${t("st.noRecords")}</div>`}</section>
   <div class="two">
-    <section class="card"><div class="sec-h"><h3>${t("st.biggest")}</h3></div>${hb(s.biggestTransfers,r=>(r.dir==="up"?"↑ ":"↓ ")+lbl(r.drive,base(r.name)),r=>r.size,r=>r.drive+":"+r.name,false)}</section>
-    <section class="card"><div class="sec-h"><h3>${t("st.most")}</h3></div>${s.mostDownloaded.length?`<table class="plain"><tbody>${s.mostDownloaded.map(r=>`<tr><td style="max-width:0;width:80%"><div class="name" style="font-weight:500">${r.drive?pathLink(r.drive+":"+r.name,false):esc(base(r.name))}</div><div class="path">${r.drive?folderLink(r.drive+":"+r.name):esc(r.name)}</div></td><td class="r">${esc(t("st.times",{n:num(r.count)}))}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">${t("st.noData")}</div>`}</section>
+    <section class="card"><div class="sec-h"><h3>${t("st.biggest")}</h3></div>${hb(s.biggestTransfers,r=>(r.dir==="up"?"↑ ":"↓ ")+lbl(r.drive,base(r.name))+(r.full?" ("+t("act.part",{size:fmt(r.full)})+")":""),r=>r.size,r=>r.drive+":"+r.name,false)}</section>
+    <section class="card"><div class="sec-h"><h3>${t("st.most")}</h3></div>${s.mostDownloaded.length?`<table class="plain"><tbody>${s.mostDownloaded.map(r=>`<tr><td style="max-width:0;width:80%"><div class="name" style="font-weight:500">${r.drive?pathLink(r.drive+":"+r.name,false):esc(base(r.name))}</div><div class="path">${r.drive?folderLink(r.drive+":"+r.name):esc(r.name)}</div></td><td class="r">${esc(t("st.times",{n:num(r.count)}))}<div class="meta">${fmt(r.bytes||0)}</div></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${t("st.noData")}</div>`}</section>
     <section class="card"><div class="sec-h"><h3>${t("st.folders")}</h3></div>${hb(s.topFolders,r=>lbl(r.drive,r.folder),r=>r.bytes,r=>r.drive+":"+r.folder,true)}</section>
     <section class="card"><div class="sec-h"><h3>${t("st.cacheFolders")}</h3><span class="sub">${t("st.byFolder")}</span></div>${hb(s.cacheByFolder,r=>lbl(r.drive,r.folder),r=>r.disk,r=>r.drive+":"+r.folder,true)}</section>
     <section class="card"><div class="sec-h"><h3>${t("st.cacheBig")}</h3></div>${hb(s.cacheBiggest,r=>lbl(r.drive,r.path),r=>r.disk,r=>r.drive+":"+r.path,false)}</section>
@@ -2341,12 +2611,20 @@ function vIssues(d){
 // ---------------------------------------------------------------- explorer
 const COLS=["kind","size","disk","mtime","status","count"];
 const kindOf=e=>e.isDrive?e.providerName:e.isDir?t("kind.folder"):(e.ext||t("kind.file"));
+// a cached copy of something that is not offline: it can be deleted without changing anything in the cloud
+const canFree=e=>!e.isDrive&&!e.pinned&&!e.inherited&&e.disk>0&&drv(e.drive)?.mode==="online";
+const cacheDays=()=>num(Math.round((S?.settings?.cacheMaxAgeHours||168)/24*10)/10);
+const freeBtn=(e,st="")=>canFree(e)?`<button class="btn ghost" data-free="${esc(e.path)}" ${st} title="${esc(t("free.tip",{size:fmt(e.disk)}))}">${t("btn.onlineOnly")}</button>`:"";
+async function freeCopies(keys){
+  const r=await post("/api/free",{keys});toast(r.freed?t("free.done",{size:fmt(r.freed)}):t("free.none"));
+  await loadExplorer(ex.path)}
 function entryStatus(e){
+  const tip=`title="${esc(t("free.stTip",{d:cacheDays()}))}"`;
   if(e.isDrive)return{k:e.mode==="online"?"cloud":"local",o:0,h:modeBadge(e.mode)};
   if(e.pinned)return{k:"offline",o:3,h:`<span class="st ok">${I.check}${t("es.offline")}</span>`};
   if(e.inherited)return{k:"offline",o:3,h:`<span class="st ok">${I.check}${t("es.inherited")}</span>`};
-  if(!e.isDir&&e.local==="ok")return{k:"local",o:2,h:`<span class="st ok">${I.check}${t("es.local")}</span>`};
-  if(!e.isDir&&e.local==="partial")return{k:"local",o:1,h:`<span class="st">${I.cloud}${t("es.partial")}</span>`};
+  if(!e.isDir&&e.local==="ok")return{k:"local",o:2,h:`<span class="st ok" ${tip}>${I.check}${t("es.local")}</span>`};
+  if(!e.isDir&&e.local==="partial")return{k:"local",o:1,h:`<span class="st" ${tip}>${I.cloud}${t("es.partial")} · ${fmt(e.disk)}</span>`};
   if(!e.isDir&&e.local==="stale")return{k:"cloud",o:1,h:`<span class="st" style="color:var(--warn)">${I.alert}${t("es.stale")}</span>`};
   if(e.isDir&&e.disk)return{k:"local",o:1,h:`<span class="st">${I.cloud}${esc(t("es.localDir",{size:fmt(e.disk)}))}</span>`};
   return{k:"cloud",o:0,h:`<span class="st">${I.cloud}${t("es.cloud")}</span>`};
@@ -2385,7 +2663,7 @@ function actions(e,compact){
   const web=`<button class="btn ghost" data-web="${esc(e.path)}" title="${esc(t("a.web",{provider:dr.providerName||""}))}" aria-label="${esc(t("a.web",{provider:dr.providerName||""}))}">${I.web}</button>`;
   const fin=CAN_REVEAL?`<button class="btn ghost hide-sm" data-reveal="${esc(e.path)}" data-isdir="${e.isDir?1:""}" title="${t("a.finder")}" aria-label="${t("a.finder")}">${I.finder}</button>`:"";
   const lnk=dr.mode==="online"&&!compact&&ex.data?.publicLink!==false?`<button class="btn ghost" data-plink="${esc(e.path)}" title="${t("a.link")}" aria-label="${t("a.link")}">${I.link}</button>`:"";
-  return `${act}${fin}${web}${lnk}`;
+  return `${freeBtn(e)}${act}${fin}${web}${lnk}`;
 }
 function selBox(e){return selMode&&!e.isDrive?`<input type="checkbox" class="selck" data-sel="${esc(e.path)}" ${sel.has(e.path)?"checked":""} aria-label="${esc(t("sel.one",{name:e.name}))}">`:""}
 function nameBtn(e,inner){return e.isDir?`<button data-go="${esc(e.path)}" class="fname" title="${esc(e.name)}">${inner}</button>`:`<span class="fname" title="${esc(e.name)}">${inner}</span>`}
@@ -2411,7 +2689,7 @@ function vGrid(rows,thumbs){
     const canPin=!e.noPin&&!(drv(e.drive)||{}).onlineOnly;
     return `<div class="tile ${e.name===ex.hl?"hl":""}" data-row="${esc(e.name)}">${selMode?`<span class="tsel">${selBox(e)}</span>`:""}${st.k!=="cloud"?`<span class="sdot" title="${st.k==="offline"?t("es.offline"):t("es.local")}">${I.checkc}</span>`:""}
       ${e.isDir?`<button class="open" data-go="${esc(e.path)}">${inner}</button>`:CAN_REVEAL?`<button class="open" data-reveal="${esc(e.path)}" title="${t("a.finder")}">${inner}</button>`:`<div class="open">${inner}</div>`}
-      <div class="tact">${(e.pinned||e.inherited)?`<button class="btn ghost" data-unpin="${esc(e.path)}" style="font-size:12px">${t("btn.onlineOnly")}</button>`:(e.inherited||!canPin)?"":`<button class="btn ghost" data-pin="${esc(e.path)}" style="font-size:12px">${t("btn.makeOffline")}</button>`}</div></div>`}).join("")}</div>`;
+      <div class="tact">${(e.pinned||e.inherited)?`<button class="btn ghost" data-unpin="${esc(e.path)}" style="font-size:12px">${t("btn.onlineOnly")}</button>`:(e.inherited||!canPin)?"":`<button class="btn ghost" data-pin="${esc(e.path)}" style="font-size:12px">${t("btn.makeOffline")}</button>`}${freeBtn(e,`style="font-size:12px"`)}</div></div>`}).join("")}</div>`;
 }
 function vRoot(){
   const ents=ex.data?.entries||[], q=ex.filter.toLowerCase(), live=new Map((S?.drives||[]).map(d=>[d.id,d]));
@@ -2438,6 +2716,8 @@ function vExplorer(){
     if(D.mode&&D.mode!=="online")hints.push(`<div class="hint-box warn">${esc(t("ex.offline",{provider:pv}))}${D.source==="cache"?" "+esc(t("ex.offlineCache",{provider:pv})):""}</div>`);
     else if(D.listError)hints.push(`<div class="hint-box warn">${esc(t("ex.listErr",{provider:pv}))}</div>`);
     if(D.noPin)hints.push(`<div class="hint-box">${t("ex.onlineOnly")}</div>`);
+    const loc=ex.status==="local"?(D.entries||[]).filter(canFree):[];
+    if(loc.length)hints.push(`<div class="hint-box">${esc(t("free.hint",{size:fmt(loc.reduce((a,e)=>a+e.disk,0)),d:cacheDays()}))} <code style="overflow-wrap:anywhere">${esc(D.cacheDir||"")}</code></div>`);
     if(D.inherited)hints.push(`<div class="hint-box">${t("ex.inherited")}</div>`);
   }
   return `<div class="ph"><span class="lead">${root?t("ex.rootLead"):`<span class="hide-sm">${t("ex.lead")}</span>`}</span></div>
@@ -2714,7 +2994,7 @@ function jobLine(j){
   }else if(j.kind==="compare")txt=t("job.cmpProg",{n:num(p.checks||0),total:num(p.totalChecks||0)});
   else if(j.kind==="sync")txt=t("job.syncProg",{c:num(p.checks||0),n:num(p.transfers||0),b:fmt(p.bytes||0),d:num(p.deletes||0)});
   else if(j.kind==="scan")txt=t("job.scanProg",{f:num(p.files||0),d:num(p.folders||0),b:fmt(p.bytes||0)});
-  else if(j.kind.startsWith("organize")&&j.kind!=="organize-ai")txt=t("job.orgProg",{n:num(p.done||0),total:num(p.files||j.files||0)});
+  else if(j.kind.startsWith("organize")&&j.kind!=="organize-ai")txt=t("job.orgProg",{n:num(p.done||0),total:num(p.files||j.files||0)})+(p.skipped?" · "+t("job.skipped",{n:num(p.skipped)}):"")+(p.errors?" · "+t("job.errN",{n:num(p.errors)}):"");
   else if(j.kind==="search")txt=t("job.searchProg",{n:num(p.drivesDone||0),total:num(p.drives||0),f:num(p.found||0)});
   return {txt,pct};
 }
@@ -2752,12 +3032,13 @@ function bwControls(){
 let selMode=false, sel=new Set(), pick=null, pending=null;
 function selBar(){
   if(!selMode)return"";
-  const items=[...sel], dirs=items.filter(k=>(ex.data?.entries||[]).find(e=>e.path===k)?.isDir);
+  const items=[...sel], dirs=items.filter(k=>(ex.data?.entries||[]).find(e=>e.path===k)?.isDir), frees=(ex.data?.entries||[]).filter(e=>sel.has(e.path)&&canFree(e));
   return `<div class="selbar" role="toolbar" aria-label="${t("sel.bar")}"><b>${esc(t("sel.n",{n:num(items.length)}))}</b>
     <button class="btn ghost" data-selall>${t("sel.all")}</button><span class="sp"></span>
     <button class="btn" data-op="copy" ${items.length?"":"disabled"}>${I.copy}${t("sel.copy")}</button>
     <button class="btn" data-op="move" ${items.length?"":"disabled"}>${I.fwd}${t("sel.move")}</button>
     ${dirs.length===2&&items.length===2?`<button class="btn" data-op="compare">${I.cmp}${t("sel.compare")}</button>`:""}
+    ${frees.length?`<button class="btn" data-freesel>${I.cloud}${esc(t("sel.free",{size:fmt(frees.reduce((a,e)=>a+e.disk,0))}))}</button>`:""}
     <button class="btn danger" data-op="delete" ${items.length?"":"disabled"}>${I.trash}${t("sel.delete")}</button>
     <button class="btn ghost" data-selmode>${t("btn.close")}</button></div>${help("copyMove","copy-move-compare.md","help sbh")}`;
 }
@@ -2777,7 +3058,7 @@ function renderPick(){
   if(!pick)return;
   const p=pick, did=p.path.split(":")[0], rel=p.path.split(":").slice(1).join(":"), parts=rel?rel.split("/"):[];
   const ds=(S?.drives||[]).filter(d=>d.enabled);
-  const title={copy:t("pick.copyT",{n:num(p.items.length)}),move:t("pick.moveT",{n:num(p.items.length)}),cmpA:t("pick.cmpA"),cmpB:t("pick.cmpB"),crypt:t("pick.crypt"),sjsrc:t("pick.sjSrc"),sjdst:t("pick.sjDst"),serve:t("pick.serve")}[p.purpose];
+  const title={copy:t("pick.copyT",{n:num(p.items.length)}),move:t("pick.moveT",{n:num(p.items.length)}),cmpA:t("pick.cmpA"),cmpB:t("pick.cmpB"),crypt:t("pick.crypt"),sjsrc:t("pick.sjSrc"),sjdst:t("pick.sjDst"),serve:t("pick.serve"),orgdest:t("org.destT")}[p.purpose];
   const dirs=(p.data?.entries||[]).filter(e=>e.isDir);
   const off=drv(did)&&drv(did).mode!=="online";
   $("dlg-h").textContent=title;
@@ -2786,7 +3067,7 @@ function renderPick(){
     <nav class="crumbs" style="margin:8px 0" aria-label="${t("pick.where")}"><button data-pick="${esc(did)}:">${esc(dname(did))}</button>${parts.map((x,i)=>`<span>›</span><button data-pick="${esc(did)}:${esc(parts.slice(0,i+1).join("/"))}">${esc(x)}</button>`).join("")}</nav>
     <div class="picklist">${p.loading&&!p.data?`<div class="empty">${t("loading")}</div>`:off?`<div class="empty">${t("pick.offline")}</div>`:dirs.length?dirs.map(e=>`<button class="pickrow" data-pick="${esc(e.path)}">${I.folder}<span>${esc(e.name)}</span></button>`).join(""):`<div class="empty">${t("pick.noFolders")}</div>`}</div>`;
   if(p.purpose==="copy"||p.purpose==="move")$("dlg-b").insertAdjacentHTML("beforeend",help("copyMove","copy-move-compare.md","help hl0"));
-  const label={copy:t("pick.copyHere"),move:t("pick.moveHere"),cmpA:t("pick.choose"),cmpB:t("pick.choose"),crypt:t("pick.choose"),sjsrc:t("pick.choose"),sjdst:t("pick.choose"),serve:t("pick.choose")}[p.purpose];
+  const label={copy:t("pick.copyHere"),move:t("pick.moveHere"),cmpA:t("pick.choose"),cmpB:t("pick.choose"),crypt:t("pick.choose"),sjsrc:t("pick.choose"),sjdst:t("pick.choose"),serve:t("pick.choose"),orgdest:t("pick.choose")}[p.purpose];
   $("dlg-f").innerHTML=`<button class="btn" data-pick-cancel>${t("btn.cancel")}</button><button class="btn primary" data-pick-ok ${off||p.loading?"disabled":""}>${label}</button>`;
 }
 function confirmDialog(kind,pv,dest){
@@ -2808,7 +3089,7 @@ async function startPreview(kind,items,dest){
 function opError(e){return e.message}
 
 // ---------------------------------------------------------------- analyze page (M5): space, large & junk, duplicates, compare, search
-let an={tab:"space",path:"",data:null,loading:false,chart:store.get("chart","treemap"),drive:"",scan:null,dupes:null,cmpA:"",cmpB:"",cmpJob:null,q:"",found:null,liveJob:null,junkSel:new Set()};
+let an={tab:"space",path:"",data:null,loading:false,chart:store.get("chart","treemap"),where:store.get("anwhere",""),drive:"",scan:null,dupes:null,cmpA:"",cmpB:"",cmpJob:null,q:"",found:null,liveJob:null,junkSel:new Set()};
 const AN_TABS=["space","files","dupes","compare","search"];
 const palette=i=>`hsl(${(i*47+215)%360} 58% 52%)`;
 function squarify(items,x,y,w,h){
@@ -2823,14 +3104,20 @@ function squarify(items,x,y,w,h){
     rest=rest.slice(row.length)}
   return out;
 }
-function spaceItems(){const es=(an.data?.entries||[]).filter(e=>(e.size||0)>0).sort((a,b)=>b.size-a.size);
+// "disk" = the part of an item really stored on this computer, "online" = the part only on the drive, "" = everything
+function anPart(e,where=an.where){const d=e.disk||0;return where==="disk"?(e.size==null?d:Math.min(d,e.size)):where==="online"?(e.size==null?0:Math.max(0,e.size-d)):e.size||0}
+function anEntries(list=an.data?.entries){return (list||[]).map(e=>({...e,full:e.size,size:anPart(e)})).filter(e=>e.size>0).sort((a,b)=>b.size-a.size)}
+function anWhere(sums){return `<div class="seg" role="group" aria-label="${t("an.where")}">${[["","an.wAll"],["disk","an.wDisk"],["online","an.wOnline"]].map(([k,l])=>`<button data-anwhere="${k}" aria-pressed="${an.where===k}" title="${esc(t(l+"T"))}">${t(l)}${sums?` <span class="meta">${fmt(sums(k))}</span>`:""}</button>`).join("")}</div>`}
+function anHere(full,disk){if(disk==null||!full)return"";
+  return disk>=full?`<span class="badge ok">${t("an.wDisk")}</span>`:disk>0?`<span class="badge info">${esc(t("an.partDisk",{size:fmt(disk)}))}</span>`:`<span class="badge mut">${t("an.wOnline")}</span>`}
+function spaceItems(){const es=anEntries();
   const top=es.slice(0,40), rest=es.slice(40).reduce((a,e)=>a+e.size,0);
   const items=top.map((e,i)=>({v:e.size,e,c:e.isDir?palette(i):"var(--faint)"}));
   if(rest)items.push({v:rest,e:{name:t("an.other",{n:num(es.length-40)}),size:rest,other:true},c:"var(--line)"});
   return items}
 function treemapSvg(){
   const small=innerWidth<820, W=small?360:1000, H=small?480:520, items=spaceItems();
-  if(!items.length)return`<div class="empty">${an.data?.pending||an.data?.sizesPending?t("an.sizing"):t("an.noSizes")}</div>`;
+  if(!items.length)return`<div class="empty">${an.data?.pending||an.data?.sizesPending?t("an.sizing"):t(an.where?"an.noneHere":"an.noSizes")}</div>`;
   const rects=squarify(items,0,0,W,H);
   return `<svg class="tmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("an.treemap")}">${rects.map(r=>{const e=r.e, go=e.isDir&&!e.other?`data-an-go="${esc(e.path)}"`:"";
     const lab=r.w>64&&r.h>30;
@@ -2841,17 +3128,17 @@ function arc(r0,r1,a0,a1){const p=(r,a)=>`${(r*Math.sin(a)).toFixed(2)},${(-r*Ma
   if(a1-a0>=Math.PI*2-1e-6)a1=a0+Math.PI*2-1e-4;
   return `M${p(r1,a0)}A${r1},${r1} 0 ${big} 1 ${p(r1,a1)}L${p(r0,a1)}A${r0},${r0} 0 ${big} 0 ${p(r0,a0)}Z`}
 function sunburstSvg(){
-  const items=spaceItems();if(!items.length)return`<div class="empty">${an.data?.pending?t("an.sizing"):t("an.noSizes")}</div>`;
+  const items=spaceItems();if(!items.length)return`<div class="empty">${an.data?.pending?t("an.sizing"):t(an.where?"an.noneHere":"an.noSizes")}</div>`;
   const total=items.reduce((a,b)=>a+b.v,0), rings=an.data?.rings||{};
   let a=0, segs="";
   items.forEach(it=>{const da=it.v/total*Math.PI*2, e=it.e, go=e.isDir&&!e.other?`data-an-go="${esc(e.path)}"`:"";
     segs+=`<g ${go} class="${go?"go":""}"><title>${esc(e.name)} — ${fmt(e.size)} (${Math.round(it.v/total*100)}%)</title><path d="${arc(80,175,a,a+da)}" fill="${it.c}" stroke="var(--surface)" stroke-width="1.5"/></g>`;
-    const kids=(e.path&&rings[e.path])||[], ks=kids.reduce((x,k)=>x+(k.size||0),0);
+    const kids=e.path?anEntries(rings[e.path]):[], ks=kids.reduce((x,k)=>x+(k.size||0),0);
     if(ks>0){let b=a;const sc=Math.min(1,e.size?ks/e.size:1);
       kids.forEach((k,j)=>{const db=(k.size||0)/ks*da*sc;if(db>0.004){const kg=k.isDir!==false?`data-an-go="${esc(k.path)}"`:"";
         segs+=`<g ${kg} class="${kg?"go":""}"><title>${esc(e.name)} / ${esc(k.name)} — ${fmt(k.size)}</title><path d="${arc(178,265,b,b+db)}" fill="${it.c}" fill-opacity="${.85-(j%4)*.15}" stroke="var(--surface)" stroke-width="1"/></g>`}b+=db})}
     a+=da});
-  return `<svg class="sun" viewBox="-280 -280 560 560" role="img" aria-label="${t("an.sunburst")}">${segs}<circle r="76" fill="var(--surface)"/><text y="-4" text-anchor="middle" class="tl c">${fmt(total)}</text><text y="18" text-anchor="middle" class="ts c">${esc(t("an.items",{n:num((an.data?.entries||[]).length)}))}</text></svg>`;
+  return `<svg class="sun" viewBox="-280 -280 560 560" role="img" aria-label="${t("an.sunburst")}">${segs}<circle r="76" fill="var(--surface)"/><text y="-4" text-anchor="middle" class="tl c">${fmt(total)}</text><text y="18" text-anchor="middle" class="ts c">${esc(t("an.items",{n:num(anEntries().length)}))}</text></svg>`;
 }
 const truncTxt=w=>{const [k,v]=String(w||"").split(":");return ["files","time","offline","canceled"].includes(k)?t("an.trunc."+k,{n:num(v||0)}):w};
 function anDriveSel(id,val,all){return `<select class="sel" id="${id}" aria-label="${t("nav.drives")}">${all?`<option value="*" ${val==="*"?"selected":""}>${t("an.allDrives")}</option>`:""}${(S?.drives||[]).filter(d=>d.enabled).map(x=>`<option value="${esc(x.id)}" ${val===x.id?"selected":""}>${esc(x.name)}${x.mode!=="online"?" ("+esc(t("mode."+x.mode))+")":""}</option>`).join("")}</select>`}
@@ -2872,29 +3159,31 @@ function vAnalyze(){
 }
 function vSpace(){
   const D=an.data, path=an.path, all=path==="*", did=all?"*":path.split(":")[0], rel=all?"":path.split(":").slice(1).join(":"), parts=rel?rel.split("/"):[];
-  const es=(D?.entries||[]).filter(e=>(e.size||0)>0).sort((a,b)=>b.size-a.size), total=es.reduce((a,e)=>a+e.size,0);
+  const es=anEntries(), total=es.reduce((a,e)=>a+e.size,0);
   const crumbs=((S?.drives||[]).length>1?`<button data-an-go="*">${t("an.allDrives")}</button>`+(all?"":"<span>›</span>"):"")+(all?"":`<button data-an-go="${esc(did)}:">${esc(dname(did))}</button>`+parts.map((p,i)=>`<span>›</span><button data-an-go="${esc(did)}:${esc(parts.slice(0,i+1).join("/"))}">${esc(p)}</button>`).join(""));
   return `<section class="card"><div class="toolbar">${anDriveSel("an-drive",did,true)}<nav class="crumbs" aria-label="${t("pick.where")}">${crumbs}</nav>
     <div class="seg" role="group">${[["treemap",t("an.treemap")],["sunburst",t("an.sunburst")]].map(([k,l])=>`<button data-chart="${k}" aria-pressed="${an.chart===k}">${l}</button>`).join("")}</div>
+    ${anWhere(D?.diskReady?k=>(D.entries||[]).reduce((a,e)=>a+anPart(e,k),0):null)}
     <button class="btn" data-an-refresh title="${t("ex.reload")}" aria-label="${t("ex.reload")}">${an.loading?I.sync:I.refresh}</button></div>
     ${D&&D.mode&&D.mode!=="online"?`<div class="hint-box warn">${esc(t("ex.offline",{provider:drv(did)?.providerName||""}))}</div>`:""}
     ${all&&D?`<div class="meta" style="padding:8px 14px 0;white-space:normal">${esc(t("an.allInfo"))}${(D.entries||[]).filter(e=>e.sizeFrom==="quota").length?" "+esc(t("an.fromQuota",{names:D.entries.filter(e=>e.sizeFrom==="quota").map(e=>e.name).join(", ")})):""}</div>`:""}
     ${D?.pending||D?.sizesPending?`<div class="hint-box">${esc(t("an.pending",{n:num((D.pending||0)+(D.sizesPending||0))}))}</div>`:""}
     ${D?.index?`<div class="meta" style="padding:8px 14px 0;white-space:normal">${esc(t("an.fromIndex",{t:when(D.index.at)}))}${D.index.complete?"":" "+esc(t("an.partial",{why:truncTxt(D.index.truncated)}))}</div>`:""}
+    ${D&&!D.diskReady?`<div class="hint-box">${t("an.measuring")}</div>`:""}
     <div class="chartbox">${an.loading&&!D?`<div class="empty">${t("loading")}</div>`:an.error?`<div class="empty"><b>${t("ex.failed")}</b>${esc(an.error)}</div>`:an.chart==="sunburst"?sunburstSvg():treemapSvg()}</div></section>
   <section class="card"><div class="sec-h"><h3>${t("an.biggest")}</h3><span class="sub">${esc(t("an.total",{size:fmt(total),n:num(es.length)}))}</span></div>
    ${es.length?`<table class="plain"><tbody>${es.slice(0,30).map((e,i)=>`<tr><td style="max-width:0;width:60%"><div class="fname">${e.isDir?`<span class="ico folder" style="width:24px;height:24px;background:${palette(i)};color:#fff">${I.folder}</span>`:`<span class="ico" style="width:24px;height:24px">${I.file}</span>`}
       ${e.isDir?`<button class="linkbtn name" data-an-go="${esc(e.path)}">${esc(e.name)}</button>`:`<span class="name" style="font-weight:500">${pathLink(e.path,false,e.name)}</span>`}</div><div class="meter" style="margin-top:4px"><i style="width:${e.size/es[0].size*100}%"></i></div></td>
-      <td class="r meta">${fmt(e.size)}<div class="meta">${total?Math.round(e.size/total*100):0}%${e.sizeFrom==="index"?" · "+t("an.idx"):""}</div></td><td class="r" style="white-space:nowrap"><a class="btn ghost" href="${exLink(e.path,e.isDir)}" title="${t("an.inExplorer")}" aria-label="${t("an.inExplorer")}">${I.explorer}</a>${rvBtn(e.path,e.isDir)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">${t("an.noSizes")}</div>`}</section>`;
+      <td class="r meta">${fmt(e.size)}<div class="meta">${total?Math.round(e.size/total*100):0}%${e.sizeFrom==="index"?" · "+t("an.idx"):""}</div>${an.where&&e.full>e.size?`<div class="meta">${esc(t("an.ofTotal",{size:fmt(e.full)}))}</div>`:anHere(e.full,e.disk)}</td><td class="r" style="white-space:nowrap"><a class="btn ghost" href="${exLink(e.path,e.isDir)}" title="${t("an.inExplorer")}" aria-label="${t("an.inExplorer")}">${I.explorer}</a>${rvBtn(e.path,e.isDir)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">${t(an.where?"an.noneHere":"an.noSizes")}</div>`}</section>`;
 }
 function vFiles(){
   const did=an.drive, sc=an.scan, idx=sc?.indexed;
   const junk=sc?.junk||[], selN=[...an.junkSel].filter(k=>junk.some(j=>j.key===k)), selB=junk.filter(j=>an.junkSel.has(j.key)).reduce((a,j)=>a+j.size,0);
   return `<div class="ph">${anDriveSel("an-sdrive",did,true)}</div>${did==="*"?scansCard(sc?.scanned):scanBox(did)}
   ${idx?`<div class="two">
-   <section class="card"><div class="sec-h"><h3>${t("an.large")}</h3><span class="sub">${t("an.largeSub")}</span></div>
-    ${(sc.large||[]).length?`<table class="plain"><tbody>${sc.large.slice(0,50).map(f=>`<tr><td style="max-width:0;width:75%"><div class="name" style="font-weight:500">${pathLink(f.key,false)}</div><div class="path">${folderLink(f.key)}</div></td>
-      <td class="r meta">${fmt(f.size)}</td><td class="r" style="white-space:nowrap"><a class="btn ghost" href="${exLink(f.key,false)}" title="${t("an.inExplorer")}" aria-label="${t("an.inExplorer")}">${I.explorer}</a>${rvBtn(f.key,false)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">${t("st.noData")}</div>`}</section>
+   <section class="card"><div class="sec-h"><h3>${t("an.large")}</h3><span class="sub">${t("an.largeSub")}</span><span class="sp"></span>${anWhere()}</div>
+    ${!sc.diskReady?`<div class="hint-box">${t("an.measuring")}</div>`:""}${(sc.large||[]).length?`<table class="plain"><tbody>${sc.large.slice(0,50).map(f=>`<tr><td style="max-width:0;width:75%"><div class="name" style="font-weight:500">${pathLink(f.key,false)}</div><div class="path">${folderLink(f.key)}</div></td>
+      <td class="r meta">${fmt(f.size)}<div>${anHere(f.size,f.disk)}</div></td><td class="r" style="white-space:nowrap"><a class="btn ghost" href="${exLink(f.key,false)}" title="${t("an.inExplorer")}" aria-label="${t("an.inExplorer")}">${I.explorer}</a>${rvBtn(f.key,false)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">${t(an.where?"an.noneHere":"st.noData")}</div>`}</section>
    <section class="card"><div class="sec-h"><h3>${t("an.junk")}</h3><span class="sub">${esc(t("an.junkSub",{n:num(sc.junkCount),size:fmt(sc.junkBytes)}))}</span><span class="sp"></span>
      ${junk.length?`<button class="btn ghost" data-junkall>${selN.length===junk.length?t("sel.none"):t("sel.all")}</button><button class="btn danger" data-junkdel ${selN.length?"":"disabled"}>${I.trash}${esc(t("an.junkDel",{n:num(selN.length),size:fmt(selB)}))}</button>`:""}</div>
     <div class="meta" style="padding:0 18px 8px;white-space:normal">${t("an.junkInfo")}</div>
@@ -2907,15 +3196,104 @@ function scansCard(scanned){
    <table class="plain"><tbody>${ds.map(d=>{const i=scanned?.[d.id], r=run.find(j=>j.drive===d.id);return `<tr><td><b>${esc(d.name)}</b> ${modeBadge(d.mode)}</td>
      <td class="meta" style="white-space:normal">${r?esc(t("job.scanProg",{f:num(r.progress?.files||0),d:num(r.progress?.folders||0),b:fmt(r.progress?.bytes||0)})):i?esc(t("an.indexed",{n:num(i.files),size:fmt(i.bytes),t:when(i.at)}))+(i.complete?"":" · "+esc(t("an.partialS"))):t("an.notScanned")}</td>
      <td class="r">${r?`<button class="btn ghost" data-jcancel="${esc(r.id)}">${t("btn.cancel")}</button>`:`<button class="btn" data-scan="${esc(d.id)}" ${d.mode==="online"?"":"disabled"}>${i?t("an.rescan"):t("an.scan")}</button>`}</td></tr>`}).join("")}</tbody></table></section>`}
+// ---------------------------------------------------------------- duplicates: one copy chooser for Analyze and Organize
+let dup={rule:store.get("duprule","short"),act:store.get("dupact","delete"),keep:new Map(),sel:new Set(),seen:new Map(),q:"",only:"",page:0};
+const parsT=m=>m?Date.parse(m+(/Z$/.test(m)?"":"Z"))/1000:0;
+const day=m=>m?new Date(parsT(m)*1000).toLocaleDateString(LOC,{year:"numeric",month:"short",day:"numeric"}):"—";
+// same rule as common.offline(): the deepest offline item or exception above the file decides
+function isOffline(key){const un=r=>key===r||key.startsWith(r.endsWith(":")?r:r+"/"), L=(a,v)=>(a||[]).filter(x=>un(x.key)).map(x=>[x.key.length,v]);
+  return [...L(S?.pins,true),...L(S?.excludes,false)].sort((a,b)=>b[0]-a[0])[0]?.[1]||false}
+function keepOf(g){
+  const m=dup.keep.get(g.id), it=g.items;if(m&&it.some(i=>i.key===m))return m;
+  const dep=i=>i.key.split("/").length, best=f=>it.reduce((a,b)=>f(b)>f(a)?b:a).key; // ties: the first one (shortest path)
+  return {deep:()=>best(dep),new:()=>best(i=>parsT(i.mtime)),old:()=>best(i=>-parsT(i.mtime)),off:()=>best(i=>isOffline(i.key)?1:0)}[dup.rule]?.()
+    ||(dup.rule.startsWith("in:")?best(i=>i.key.startsWith(dup.rule.slice(3)+"/")?1:0):it[0].key);
+}
+function dupEff(g){const k=keepOf(g), go=g.items.filter(i=>i.key!==k);return {keep:k,go,files:go.reduce((a,i)=>a+(i.files||1),0),bytes:g.size*go.length,saves:dup.act==="delete"?g.size*go.length:0}}
+// pictures: loaded when they scroll into view, three at a time, and remembered; copies with the same hash share one
+const pics=new Map(), picQ=[];let picN=0, picIO=null;
+const picId=(g,i)=>g.hash||i.hash||i.key;
+const picTag=(g,i)=>{const id=picId(g,i), u=pics.get(id);return `<span class="pic" ${u===undefined&&!g.isDir&&THUMBABLE.test(i.key)?`data-pic="${esc(id)}" data-pk="${esc(i.key)}"`:""}>${u?`<img alt="" src="${esc(u)}">`:g.isDir?I.folder:I.file}</span>`};
+function picNext(){while(picN<3&&picQ.length){const [id,key]=picQ.shift();if(pics.has(id))continue;picN++;
+  const im=new Image(), u="/api/preview.png?auto=1&path="+encodeURIComponent(key);pics.set(id,"");
+  im.onload=()=>{pics.set(id,u);document.querySelectorAll(`[data-pic="${CSS.escape(id)}"]`).forEach(e=>{e.innerHTML=`<img alt="" src="${esc(u)}">`});picN--;picNext()};
+  im.onerror=()=>{picN--;picNext()};im.src=u}}
+function picWatch(){picIO?.disconnect();const els=document.querySelectorAll("#view [data-pic]");if(!els.length)return;
+  picIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){picIO.unobserve(e.target);picQ.push([e.target.dataset.pic,e.target.dataset.pk])}picNext()},{rootMargin:"200px"});
+  els.forEach(e=>picIO.observe(e))}
+function copyTiles(g,on,pic){
+  const k=keepOf(g), ts=g.items.map(i=>parsT(i.mtime)), hi=Math.max(...ts), lo=Math.min(...ts);
+  return `<div class="cpys">${g.items.map((i,n)=>`<label class="cpy ${i.key===k?"keep":on?"go":""}">${pic?pic(i):picTag(g,i)}
+    <span class="cb"><span style="display:flex;gap:6px"><input type="radio" name="kp-${pic?"d-":""}${esc(g.id)}" data-dupkeep="${esc(g.id)}" value="${esc(i.key)}" ${i.key===k?"checked":""} aria-label="${esc(t("dup.pick")+": "+keyLabel(i.key))}"><span class="nm">${pathLink(i.key,g.isDir)}${rvBtn(i.key,g.isDir)}</span></span>
+     <span class="path">${folderLink(i.key)}</span><span class="meta">${day(i.mtime)} · ${fmt(g.size)}${g.isDir?" · "+esc(t("dup.dirN",{n:num(i.files)})):""}</span>
+     <span class="bs">${i.key===k||on?`<span class="badge ${i.key===k?"ok":dup.act==="delete"?"err":"warn"}">${t(i.key===k?"dup.keep":dup.act==="delete"?"dup.go":"dup.mv")}</span>`:""}${hi!==lo&&ts[n]===hi?`<span class="badge info">${t("dup.new")}</span>`:""}${hi!==lo&&ts[n]===lo?`<span class="badge mut">${t("dup.old")}</span>`:""}${isOffline(i.key)?`<span class="badge ok">${I.check}${t("dup.off")}</span>`:""}</span></span></label>`).join("")}</div>`;
+}
+function dupCard(g,on,attr){
+  dup.seen.set(g.id,g);
+  return `<div class="dupg"><div class="dh2"><input type="checkbox" ${attr}="${esc(g.id)}" ${on?"checked":""} aria-label="${esc(base(relOf(g.items[0].key)))}">
+     <b style="overflow-wrap:anywhere;min-width:0">${esc(base(relOf(g.items[0].key)))}</b><span class="badge ${g.match==="hash"?"ok":"warn"}">${g.isDir?I.folder+t("dup.only.dir"):g.match==="hash"?esc(t("an.sameHash",{h:g.hashType})):t("an.sameName")}</span>${new Set(g.items.map(i=>i.key.split(":")[0])).size>1?`<span class="badge warn">${t("org.dupCross")}</span>`:""}<span class="sp"></span>
+     <span class="meta">${esc(t("an.copies",{n:num(g.items.length),size:fmt(g.size),w:fmt(g.size*(g.items.length-1))}))}</span>
+     <button class="btn ghost" data-duppv="${esc(g.id)}">${I.search}${t("dup.preview")}</button><button class="btn ghost" data-duphide="${esc(g.id)}" title="${t("dup.hideT")}">${t("dup.hide")}</button>
+     <button class="btn" data-dupone="${esc(g.id)}">${t(dup.act==="delete"?"dup.one":"dup.oneMv")}</button></div>${copyTiles(g,on)}</div>`;
+}
+const infoBtn=(id,open)=>`<button class="ibtn" data-info="${esc(id)}" aria-expanded="${open}" title="${t("org.info")}" aria-label="${t("org.info")}">${I.info}</button>`;
+const infoPan=k=>{const p=t("i."+k).split("|");return `<dl class="ipan">${["org.iw","org.ig","org.ir","org.iu"].map((l,n)=>`<dt>${t(l)}</dt><dd>${esc(p[n]||"")}</dd>`).join("")}</dl>`};
+function dupRules(tops){
+  const o=(v,l)=>`<option value="${esc(v)}" ${dup.rule===v?"selected":""}>${esc(l)}</option>`, inn=(tops||[]).map(([k])=>"in:"+k);
+  if(dup.rule.startsWith("in:")&&!inn.includes(dup.rule))inn.unshift(dup.rule);
+  return `<label class="meta">${t("dup.rule")} <select class="sel" id="dup-rule">${["short","deep","new","old","off"].map(k=>o(k,t("dup.r."+k))).join("")}${inn.length?`<optgroup label="${t("dup.r.inL")}">${inn.map(v=>o(v,t("dup.r.in",{f:keyLabel(v.slice(3))}))).join("")}</optgroup>`:""}</select></label>
+    <label class="meta">${t("dup.act")} <select class="sel" id="dup-act">${["delete","move"].map(k=>`<option value="${k}" ${dup.act===k?"selected":""}>${t("dup.a."+k)}</option>`).join("")}</select></label>${infoBtn("dup",org.info.has("dup"))}`;
+}
+const dupInfo=()=>org.info.has("dup")?`<div style="padding:0 18px 8px">${infoPan(dup.act==="delete"?"dup":"dupMove")}</div>`:"";
 function vDupes(){
-  const D=an.dupes, ds=(S?.drives||[]).filter(d=>d.enabled);
-  const run=(S?.jobs||[]).filter(j=>j.kind==="scan"&&j.status==="running");
+  const D=an.dupes, gs=D?.groups||[], on=[...dup.sel].map(i=>dup.seen.get(i)).filter(Boolean), E=on.map(dupEff), sum=k=>E.reduce((a,e)=>a+e[k],0);
+  const old=Object.values(D?.scanned||{}).map(i=>Math.floor((Date.now()/1000-i.at)/86400)).sort((a,b)=>b-a)[0]||0;
+  const pager=D&&D.pages>1?`<div class="dupbar" style="justify-content:center"><button class="btn" data-duppage="${D.page-1}" ${D.page?"":"disabled"}>${t("dup.prev")}</button><span class="meta">${esc(t("dup.page",{p:num(D.page+1),n:num(D.pages)}))}</span><button class="btn" data-duppage="${D.page+1}" ${D.page+1<D.pages?"":"disabled"}>${t("dup.next")}</button></div>`:"";
   return `${scansCard(D?.scanned)}
-  <section class="card"><div class="sec-h"><h3>${t("an.dupes")}</h3><span class="sub">${D?esc(t("an.dupSum",{n:num(D.groupCount),size:fmt(D.waste)})):""}</span></div>
-   ${!D?`<div class="empty">${t("loading")}</div>`:D.groups.length?D.groups.slice(0,100).map(g=>`<div class="dupg"><div class="dh2"><span class="badge ${g.match==="hash"?"ok":"warn"}">${g.match==="hash"?esc(t("an.sameHash",{h:g.hashType})):t("an.sameName")}</span>
-      <b>${esc(base(g.items[0].path))}</b><span class="sp"></span><span class="meta">${esc(t("an.copies",{n:num(g.items.length),size:fmt(g.size),w:fmt(g.waste)}))}</span></div>
-      <ul>${g.items.map(i=>`<li><span class="mini" style="--pc:${esc(drv(i.drive)?.color||"#888")};width:18px;height:18px;display:inline-block;vertical-align:-4px;margin-right:6px">${pvArt(drv(i.drive)?.provider,drv(i.drive)?.color)}</span>${folderLink(i.key)} › ${pathLink(i.key,false)}${rvBtn(i.key,false)}</li>`).join("")}</ul></div>`).join("")
-     :`<div class="empty"><b>${Object.keys(D.scanned||{}).length?t("an.noDupes"):t("an.scanFirst")}</b></div>`}</section>`;
+  <section class="card"><div class="sec-h"><h3>${t("an.dupes")}</h3><span class="sub">${D?esc(t("an.dupSum",{n:num(D.groupCount),size:fmt(D.waste)})):""}</span><span class="sp"></span>${D?.hidden?`<button class="btn ghost" data-dupunhide>${esc(t("dup.hidden",{n:num(D.hidden)}))} · ${t("dup.unhide")}</button>`:""}</div>
+   <div class="dupbar">${dupRules(D?.tops)}<select class="sel" id="dup-only" aria-label="${t("col.kind")}">${["","dir","image","name"].map(k=>`<option value="${k}" ${dup.only===k?"selected":""}>${t("dup.only."+(k||"all"))}</option>`).join("")}</select>
+    <input class="search" id="dup-q" placeholder="${t("dup.q")}" aria-label="${t("dup.q")}" value="${esc(dup.q)}" autocomplete="off">${D&&(dup.q||dup.only)?`<span class="meta">${esc(t("dup.found",{n:num(D.found)}))}</span>`:""}</div>${dupInfo()}
+   ${D&&old>=7&&D.groupCount?`<div class="hint-box warn" style="margin:0 18px 12px">${esc(t("dup.stale",{d:num(old)}))}</div>`:""}
+   ${gs.length?`<div class="selbar"><b>${esc(t("dup.bar",{n:num(on.length),f:num(sum("files")),size:fmt(sum("bytes"))}))}</b><button class="btn ghost" data-dupall>${t(gs.every(g=>dup.sel.has(g.id))?"dup.selNone":"dup.selPage")}</button><span class="sp"></span><button class="btn ${dup.act==="delete"?"danger":"primary"}" data-dupreview ${on.length?"":"disabled"}>${dup.act==="delete"?I.trash:I.folder}${esc(t("dup.go2",{n:num(on.length)}))}</button></div>`:""}
+   ${!D?`<div class="empty">${t("loading")}</div>`:gs.length?gs.map(g=>dupCard(g,dup.sel.has(g.id),"data-dupsel")).join("")+pager
+     :`<div class="empty"><b>${t(!Object.keys(D.scanned||{}).length?"an.scanFirst":dup.q||dup.only?"ex.noMatch":"an.noDupes")}</b></div>`}</section>`;
+}
+// what the server needs to repeat the user's choices; it only accepts keys of its own plan
+function choiceOf(ss){
+  const keep={}, dest={}, skip=[];
+  for(const s of ss){if(s.items&&s.match)keep[s.id]=keepOf(s);if(org.dest.has(s.id))dest[s.id]=org.dest.get(s.id);
+    if(s.kind==="junk"||s.kind==="sort")skip.push(...s.items.filter(i=>org.skip.has(i.key)).map(i=>i.key))}
+  return {keep,dest,skip,dup:dup.act};
+}
+function reviewPlan(ss){ // dialog for duplicate groups and Organize suggestions; nothing happens before its button
+  const E=ss.map(s=>({s,e:orgEff(s)})).filter(x=>x.e.files), n=op=>E.filter(x=>x.e.op===op).reduce((a,x)=>a+x.e.files,0), cap=S?.settings?.maxDelete||100;
+  const files=E.reduce((a,x)=>a+x.e.files,0), saves=E.reduce((a,x)=>a+x.e.saves,0), dels=n("delete"), m=E.filter(x=>x.e.op==="merge").length, dups=E.filter(x=>x.s.match);
+  if(!E.length)return;
+  if(dels>cap)return dialog(t("cf.overT"),`<div class="hint-box warn" style="margin:0">${esc(t("cf.over",{n:num(dels),cap:num(cap)}))}</div>`,`<button class="btn" data-go-settings>${t("cf.toSettings")}</button><button class="btn primary" data-dlg-close>${t("btn.close")}</button>`);
+  org.review=E.map(x=>x.s);org.reviewFiles=files;
+  const li=[dels?t("org.cfDel",{n:num(dels)}):"",n("setaside")?t("org.cfAside",{n:num(n("setaside"))}):"",n("move")?t("org.cfMove",{n:num(n("move"))}):"",m?t("org.cfMerge",{n:num(m)}):"",saves?t("org.cfFree",{size:fmt(saves)}):""].filter(Boolean);
+  const rows=E.slice(0,60).map(({s,e})=>s.match?`<li style="display:block"><div><span class="badge ok">${t("dup.stays")}</span> ${esc(keyLabel(e.keep))}</div>${e.go.map(i=>`<div><span class="badge ${dup.act==="delete"?"err":"warn"}">${t("dup.goes")}</span> ${esc(keyLabel(i.key))}</div>`).join("")}</li>`
+    :`<li style="display:block">${esc(orgTitle(s))}</li>`).join("");
+  dialog(t("org.cfT"),`<ul style="margin:0 0 10px;padding-left:18px">${li.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <ul class="cflist" style="max-height:38vh;overflow:auto;overflow-wrap:anywhere">${rows}${E.length>60?`<li class="meta">${esc(t("off.more",{n:num(E.length-60)}))}</li>`:""}</ul>
+    <div class="meta" style="white-space:normal;margin-top:10px">${dups.length?esc(t("dup.safe"))+" ":""}${files>dels?t("org.cfUndo"):""}</div>`,
+    `<button class="btn" data-dlg-close>${t("btn.cancel")}</button><button class="btn ${dels?"danger":"primary"}" data-org-confirm>${esc(t("org.cfBtn",{n:num(files)}))}</button>`);
+  if(dups.length)$("dlg").classList.add("wide");
+}
+async function dupPreview(g){
+  const same=g.match==="hash", got=new Map(), idOf=i=>same?"":i.key;
+  const pic=i=>`<span class="pic" data-pv="${esc(idOf(i))}"><span class="meta">${t("dup.loading")}</span></span>`;
+  dialog(base(relOf(g.items[0].key)),`<div class="hint-box ${same?"":"warn"}" style="margin:0">${esc(g.isDir?t("dup.sameDir"):same?t("dup.same",{h:g.hashType}):t("dup.nameOnly"))}</div>${copyTiles(g,false,pic)}`,
+    `<button class="btn" data-dlg-close>${t("btn.close")}</button><button class="btn primary" data-dupone="${esc(g.id)}">${t(dup.act==="delete"?"dup.one":"dup.oneMv")}</button>`);
+  $("dlg").classList.add("wide");
+  const put=(id,h)=>document.querySelectorAll(`#dlg [data-pv="${CSS.escape(id)}"]`).forEach(e=>{e.innerHTML=h});
+  for(const i of same?[g.items[0]]:g.items){
+    const u="/api/preview.png?big=1&path="+encodeURIComponent(i.key);
+    (async()=>{let j={};try{j=await (await fetch("/api/preview?path="+encodeURIComponent(i.key))).json()}catch(e){}
+      if(j.text!==undefined)return put(idOf(i),`<pre class="pvt">${esc(j.text)}</pre>`);
+      if(j.files)return put(idOf(i),`<pre class="pvt">${j.files.map(f=>esc(f[0])+"  "+fmt(f[1])).join("\n")}${j.total>j.files.length?"\n"+esc(t("off.more",{n:num(j.total-j.files.length)})):""}</pre>`);
+      const im=new Image();im.onload=()=>put(idOf(i),`<img alt="" src="${esc(u)}">`);im.onerror=()=>put(idOf(i),`<span class="meta">${t("dup.noPrev")}</span>`);im.src=u})();
+  }
 }
 function vCompare(){
   const j=an.cmpJob, r=j?.result, run=j&&j.status==="running";
@@ -2944,7 +3322,7 @@ function vSearch(){
       ${(f?.total||0)>(f?.items||[]).length?`<div class="empty" style="padding:10px">${esc(t("act.firstN",{n:num(f.items.length)}))}</div>`:""}`:`<div class="empty"><b>${t("srch.none")}</b>${t("srch.noneSub")}</div>`}</section>`;
 }
 // ---------------------------------------------------------------- Organize My Files: plan from scan indexes (+ AI), applied only on approval
-let org={data:null,sel:new Set(),open:new Set(),loading:false,at:0,seenJobs:""};
+let org={data:null,sel:new Set(),open:new Set(),info:new Set(),skip:new Set(),dest:new Map(),list:"",files:null,fsel:new Set(),review:null,reviewFiles:0,loading:false,at:0,seenJobs:""};
 const ORG_SECS=["dup","junk","sort","merge","ai"];
 async function loadOrganize(){
   org.loading=true;
@@ -2955,26 +3333,63 @@ async function loadOrganize(){
   if(org.data?.running?.length)window._org=setTimeout(()=>{if(view==="organize")loadOrganize()},3000);
   if(view==="organize")draw(true);
 }
+function orgEff(s){ // what a suggestion does with the user's choices
+  if(s.match){const e=dupEff(s);return {...e,op:dup.act==="delete"?"delete":"setaside"}}
+  if(s.kind==="junk"||s.kind==="sort"){const it=s.items.filter(i=>!org.skip.has(i.key)), b=it.reduce((a,i)=>a+i.size,0);return {op:s.op,files:it.length,bytes:b,saves:s.op==="delete"?b:0}}
+  return {op:s.op,files:s.files,bytes:s.bytes,saves:s.saves}}
 function orgEffect(){
-  const D=org.data, b=D.before, ss=D.suggestions.filter(s=>org.sel.has(s.id));
-  const sum=(f,k)=>ss.filter(f).reduce((a,s)=>a+(s[k]||0),0);
-  return {ss,after:{bytes:b.bytes-sum(()=>1,"saves"),files:b.files-sum(s=>s.op==="delete","files"),dupWaste:b.dupWaste-sum(s=>s.kind==="dup","saves"),
-    loose:Math.max(0,b.loose-sum(s=>s.kind==="sort","files")),junkBytes:b.junkBytes-sum(s=>s.kind==="junk","saves"),lookalike:b.lookalike-ss.filter(s=>s.kind==="merge").length},
+  const D=org.data, b=D.before, X=D.suggestions.filter(s=>org.sel.has(s.id)).map(s=>({s,e:orgEff(s)})).filter(x=>x.e.files);
+  const sum=(f,k)=>X.filter(x=>f(x.s,x.e)).reduce((a,x)=>a+(x.e[k]||0),0);
+  return {ss:X.map(x=>x.s),after:{bytes:b.bytes-sum(()=>1,"saves"),files:b.files-sum((s,e)=>e.op==="delete","files"),dupWaste:b.dupWaste-sum(s=>s.kind==="dup","bytes"),
+    loose:Math.max(0,b.loose-sum(s=>s.kind==="sort","files")),junkBytes:b.junkBytes-sum(s=>s.kind==="junk","saves"),lookalike:b.lookalike-X.filter(x=>x.s.kind==="merge").length},
     files:sum(()=>1,"files"),saves:sum(()=>1,"saves")};
 }
+const orgDest=s=>org.dest.get(s.id)||s.dest;
 function orgTitle(s){
-  const r=k=>relOf(k)||"/", dn=dname(s.drive);
-  if(s.kind==="dup")return t(s.files===1?"org.dup1":"org.dup",{n:num(s.files),name:base(r(s.keep))});
-  if(s.kind==="junk")return t("org.junk",{n:num(s.files),drive:dn});
-  if(s.kind==="sort")return t("org.sort",{n:num(s.files),cat:t("cat."+s.cat),dest:s.dest});
+  const r=k=>relOf(k)||"/", drive=dname(s.drive), n=num(orgEff(s).files);
+  if(s.kind==="junk")return t(s.junk!=="empty"?"org.j."+s.junk:s.folder===null?"org.j.few":"org.j.empty",{n,drive,folder:s.folder||t("org.j.root",{drive})})+(s.parts>1?` (${t("org.part",{a:s.part,b:s.parts})})`:"");
+  if(s.kind==="sort")return t("org.sort",{n,cat:t("cat."+s.cat),dest:orgDest(s)});
   if(s.kind==="merge")return t("org.merge",{src:r(s.src),dest:s.dest});
-  return t("org.ai",{src:r(s.keys[0]),dest:s.dest});
+  if(s.kind==="ai")return t("org.ai",{src:r(s.keys[0]),dest:orgDest(s)});
+  return base(r(s.items[0].key));
 }
 function orgNote(s){
-  const n=[];if(s.kind==="dup"){n.push(t("org.dupKeep",{keep:dname(s.keep.split(":")[0])+" › "+(relOf(s.keep)||"/")}));if(s.match!=="hash")n.push(t("org.dupName"))}
-  if(s.newFolder)n.push(t("org.newFolder"));if(s.conflicts)n.push(t("org.conflict",{n:num(s.conflicts)}));if(s.why)n.push(s.why);
+  const n=[], out=(s.items||[]).filter(i=>org.skip.has(i.key)).length;
+  if(s.newFolder&&!org.dest.has(s.id))n.push(t("org.newFolder"));if(s.conflicts)n.push(t("org.conflict",{n:num(s.conflicts)}));if(s.why)n.push(s.why);if(out)n.push(t("org.leftOut",{n:num(out)}));
   return n.map(esc).join(" · ");
 }
+function orgRow(s){
+  const e=orgEff(s), pick=s.kind==="junk"||s.kind==="sort", list=pick?s.items:s.keys.map(key=>({key})), ik=s.kind==="junk"?"junk."+s.junk:s.kind, open=org.info.has(s.id);
+  return `<li class="sug"><div class="hd"><label><input type="checkbox" data-org-sel="${esc(s.id)}" ${org.sel.has(s.id)?"checked":""} style="margin-top:3px">
+     <span style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${esc(orgTitle(s))}</b><span class="meta" style="display:block;white-space:normal">${esc(t("dup.dirN",{n:num(e.files)}))} · ${fmt(e.bytes)}${e.saves?` · <span style="color:var(--ok)">${esc(t("org.saves",{size:fmt(e.saves)}))}</span>`:""}${orgNote(s)?" · "+orgNote(s):""}</span></span></label>
+     ${s.kind==="sort"||s.kind==="ai"?`<button class="btn ghost" data-org-dest="${esc(s.id)}">${I.folder}${t("org.dest")}</button>`:""}${infoBtn(s.id,open)}</div>
+    <div style="margin-left:26px">${open?infoPan(ik):""}<details ${org.open.has(s.id)?"open":""} data-org-open="${esc(s.id)}" style="margin-top:4px"><summary class="meta" style="cursor:pointer">${esc(t("org.show",{n:num(list.length)}))}</summary>
+     ${org.open.has(s.id)?`${pick?`<div class="meta" style="margin:4px 0">${t("org.pickF")}</div>`:""}<ul class="cflist" style="margin:4px 0">${list.map(i=>`<li>${pick?`<input type="checkbox" data-org-skip="${esc(i.key)}" ${org.skip.has(i.key)?"":"checked"} aria-label="${esc(keyLabel(i.key))}">`:""}<span title="${esc(keyLabel(i.key))}"><b style="font-weight:560">${pathLink(i.key,s.kind==="merge")}</b> <span class="path" style="display:inline">${folderLink(i.key)}</span></span>${i.size!=null?`<span class="meta">${fmt(i.size)} · ${day(i.mtime)}</span>`:""}</li>`).join("")}</ul>`:""}</details></div></li>`;
+}
+function orgWins(D){ // quick wins: every card leads to the list or opens the confirmation for exactly these files
+  const ss=D.suggestions, of=k=>ss.filter(s=>s.kind===k), dups=of("dup"), sys=of("junk").filter(s=>s.junk==="system"), emp=of("junk").filter(s=>s.junk==="empty"), ins=k=>D.insights.find(i=>i.k===k);
+  const old=ins("oldLarge"), loose=ins("loose"), conf=ins("conflicts"), f=a=>a.reduce((x,s)=>x+s.files,0), top=orgTop(dups.filter(s=>s.match==="hash")).length;
+  const card=(icon,h,v,sub,acts,info)=>`<div class="win"><div class="h">${icon}<span>${h}</span><span class="sp"></span>${infoBtn("w."+info,org.info.has("w."+info))}</div><div class="v">${v}</div><div class="meta" style="white-space:normal">${esc(sub)}</div><div class="a">${acts}</div></div>`;
+  const go=(k,l)=>`<button class="btn" data-org-go="${k}">${t(l)}</button>`;
+  const cs=[old?card(I.file,t("q.old"),fmt(old.bytes),t("q.oldS",{n:num(old.n)}),`<button class="btn primary" data-org-list="old" aria-pressed="${org.list==="old"}">${t("q.oldB")}</button>`,"old"):"",
+    dups.length?card(I.copy,t("q.dup"),fmt(D.before.dupWaste),t("q.dupS",{n:num(dups.length)}),go("dup","q.dupB")+(top?`<button class="btn" data-org-quick="dup">${esc(t("q.dupQ",{n:num(top)}))}</button>`:""),dup.act==="delete"?"dup":"dupMove"):"",
+    sys.length?card(I.trash,t("q.sys"),num(f(sys)),t("q.sysS",{n:num(f(sys))}),`<button class="btn primary" data-org-quick="sys">${t("q.sysB")}</button>`,"junk.system"):"",
+    emp.length?card(I.file,t("q.empty"),num(f(emp)),t("q.emptyS"),go("junk","q.emptyB"),"junk.empty"):"",
+    loose&&of("sort").length?card(I.folder,t("q.loose"),num(loose.n),t("q.looseS"),go("sort","q.looseB"),"sort"):"",
+    conf?card(I.folder,t("q.conf"),num(conf.n),t("q.confS"),go("merge","q.confB"),"merge"):""].join("");
+  const pan=[...org.info].filter(k=>k.startsWith("w.")).map(k=>infoPan(k.slice(2))).join("");
+  const cats=Object.entries(D.byCat||{}).filter(c=>c[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10), mx=cats[0]?.[1]||1;
+  return `<section class="card"><div class="sec-h"><h3>${t("org.ins")}</h3></div>${cs?`<div class="wins">${cs}</div>`:`<div class="empty">${t("q.nothing")}</div>`}${pan?`<div style="padding:0 18px 12px">${pan}</div>`:""}
+   ${cats.length?`<div class="sec-h"><h3>${t("q.cats")}</h3><span class="sub">${t("q.catsS")}</span></div><div class="cats">${cats.map(([c,b])=>`<button class="catb" data-org-list="${c}" aria-pressed="${org.list===c}"><span>${esc(t("cat."+c))}</span><span class="tr"><i style="width:${Math.max(1,b/mx*100)}%"></i></span><span class="meta" style="text-align:right">${fmt(b)}</span></button>`).join("")}</div>`:""}</section>${orgList()}`;
+}
+function orgTop(dups){let n=0;const cap=S?.settings?.maxDelete||100, out=[];for(const s of [...dups].sort((a,b)=>b.bytes-a.bytes)){const f=orgEff(s).files;if(n+f<=cap){n+=f;out.push(s)}}return out}
+function orgList(){
+  if(!org.list)return"";const F=org.files?.what===org.list?org.files:null, on=(F?.items||[]).filter(i=>org.fsel.has(i.key));
+  return `<section class="card" id="org-list"><div class="sec-h"><h3>${esc(org.list==="old"?t("q.listOld"):t("q.listT",{w:t("cat."+org.list)}))}</h3><span class="sub">${F?esc(t("q.listS",{n:num(F.total),size:fmt(F.bytes)})):""}</span><span class="sp"></span>
+    <button class="btn" data-org-fop="move" ${on.length?"":"disabled"}>${I.fwd}${t("q.move")}</button><button class="btn danger" data-org-fop="delete" ${on.length?"":"disabled"}>${I.trash}${esc(t("q.del",{n:num(on.length),size:fmt(on.reduce((a,i)=>a+i.size,0))}))}</button><button class="btn ghost" data-org-list="${org.list}">${t("q.hide")}</button></div>
+    ${!F?`<div class="empty">${t("loading")}</div>`:`<ul class="cflist" style="padding:0 18px 14px;max-height:60vh;overflow:auto">${F.items.map(i=>`<li><input type="checkbox" data-org-fsel="${esc(i.key)}" ${org.fsel.has(i.key)?"checked":""} aria-label="${esc(keyLabel(i.key))}"><span title="${esc(keyLabel(i.key))}"><b style="font-weight:560">${pathLink(i.key,false)}</b> <span class="path" style="display:inline">${folderLink(i.key)}</span></span><span class="meta">${day(i.mtime)}</span><b class="meta" style="min-width:70px;text-align:right">${fmt(i.size)}</b>${rvBtn(i.key,false)}</li>`).join("")}${F.total>F.items.length?`<li class="meta">${esc(t("q.first",{n:num(F.items.length)}))}</li>`:""}</ul>`}</section>`;
+}
+async function loadOrgList(){const w=org.list;if(!w)return;try{const j=await (await fetch("/api/organize/files?what="+encodeURIComponent(w))).json();if(org.list===w)org.files=j}catch(e){toast(e.message)}if(view==="organize")draw(true)}
 function vOrganize(){
   const D=org.data, ds=(S?.drives||[]).filter(d=>d.enabled);
   const lead=`<div class="help hl0" style="font-size:13px;padding-top:4px"><span>${t("org.lead")}</span><a href="${doc("organize.md")}" target="_blank" rel="noopener">${t("help.more")} ↗</a></div>`;
@@ -2985,30 +3400,19 @@ function vOrganize(){
   const K=[["bytes","org.k.bytes",fmt],["files","org.k.files",num],["dupWaste","org.k.dup",fmt],["loose","org.k.loose",num],["junkBytes","org.k.junk",fmt],["lookalike","org.k.look",num]];
   const kpis=`<section class="card"><div class="sec-h"><h3>${t("org.before")} → ${t("org.after")}</h3><span class="sub">${esc(t("org.selSum",{n:num(E.ss.length),total:num(D.suggestions.length),f:num(E.files),size:fmt(E.saves)}))}</span></div>
     <div class="kpis" style="padding:0 18px 16px;margin:0">${K.map(([k,l,f])=>{const d=b[k]-a[k];return `<div class="kpi" style="padding:0"><div class="k">${t(l)}</div><div class="v">${f(a[k])}</div><div class="meta">${t("org.before")}: ${f(b[k])}${d>0?` · <span style="color:var(--ok)">−${f(d)}</span>`:""}</div></div>`}).join("")}</div>
-    ${b.bytes?`<div style="padding:0 18px 16px"><div class="bar" title="${esc(fmt(a.bytes))}"><i style="width:${(a.bytes/b.bytes*100).toFixed(2)}%"></i></div></div>`:""}
     <div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 16px"><button class="btn primary" data-org-review ${E.ss.length?"":"disabled"}>${I.organize}${t("org.review")}</button>
       <button class="btn" data-org-refresh>${I.refresh}${t("org.refresh")}</button>${D.undo?`<button class="btn ghost" data-org-undo>${t("org.undo")}</button>`:""}</div></section>`;
-  const insT={topCats:i=>t("org.i.topCats",{list:i.cats.map(([c,v])=>t("cat."+c)+" "+fmt(v)).join(", ")}),oldLarge:i=>t("org.i.oldLarge",{n:num(i.n),size:fmt(i.bytes)}),loose:i=>t("org.i.loose",{n:num(i.n)}),conflicts:i=>t("org.i.conflicts",{n:num(i.n)})};
-  const ins=D.insights.length?`<section class="card"><div class="sec-h"><h3>${t("org.ins")}</h3></div><ul class="list">${D.insights.map(i=>`<li style="padding:10px 18px">${esc(insT[i.k](i))}</li>`).join("")}</ul></section>`:"";
   const aiRun=(S?.jobs||[]).filter(j=>j.kind==="organize-ai"&&j.status==="running");
   const ai=`<section class="card pad"><div class="sec-h" style="padding:0 0 8px"><h3>${t("org.aiT")}</h3></div><div class="meta" style="white-space:normal">${t("org.aiOff")}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${!D.ai.available?`<span class="meta">${t("org.aiNA")}</span>`:!D.ai.enabled?`<button class="btn" data-org-aiset="claude">${t("org.aiOn")}</button>`
       :ds.filter(d=>D.scanned[d.id]).map(d=>`<button class="btn" data-org-ai="${esc(d.id)}" ${d.mode==="online"&&!aiRun.length?"":"disabled"}>${aiRun.some(j=>j.drive===d.id)?t("org.aiRun"):esc(t("org.aiAsk",{drive:d.name}))}</button>`).join("")+`<button class="btn ghost" data-org-aiset="off">${t("org.aiDisable")}</button>`}</div></section>`;
   const secs=ORG_SECS.map(k=>{const ss=D.suggestions.filter(s=>s.kind===k);if(!ss.length)return"";
-    const on=ss.filter(s=>org.sel.has(s.id)).length;
-    return `<section class="card"><div class="sec-h"><h3>${t("org.sec."+k)}</h3><span class="sub">${num(on)}/${num(ss.length)}${(k=>k?" · "+esc(t("org.saves",{size:fmt(k)})):"")(ss.filter(s=>org.sel.has(s.id)).reduce((x,s)=>x+s.saves,0))}</span><span class="sp"></span>
-      <button class="btn ghost" data-org-all="${k}">${t(on===ss.length?"org.none":"org.all")}</button></div>
-      <ul class="list">${ss.slice(0,300).map(s=>`<li style="padding:10px 18px;display:block"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
-        <input type="checkbox" data-org-sel="${esc(s.id)}" ${org.sel.has(s.id)?"checked":""} style="margin-top:3px">
-        <span style="flex:1;min-width:0"><b>${esc(orgTitle(s))}</b><span class="meta" style="display:block;white-space:normal">${num(s.files)} · ${fmt(s.bytes)}${s.saves?` · <span style="color:var(--ok)">${esc(t("org.saves",{size:fmt(s.saves)}))}</span>`:""}${orgNote(s)?" · "+orgNote(s):""}</span></span></label>
-        <details ${org.open.has(s.id)?"open":""} data-org-open="${esc(s.id)}" style="margin:4px 0 0 28px"><summary class="meta" style="cursor:pointer">${esc(t("org.show",{n:num(s.keys.length)}))}</summary><ul style="margin:4px 0;padding-left:16px">${s.keys.slice(0,50).map(k=>`<li class="meta">${folderLink(k)} › ${pathLink(k,s.kind==="merge")}</li>`).join("")}${s.keys.length>50?`<li class="meta">${esc(t("off.more",{n:num(s.keys.length-50)}))}</li>`:""}</ul></details></li>`).join("")}</ul>${ss.length>300?`<div class="empty" style="padding:10px">${esc(t("org.firstN",{n:num(300),total:num(ss.length)}))}</div>`:""}</section>`}).join("");
-  return lead+kpis+ins+(secs||`<div class="empty"><b>${t("org.empty")}</b></div>`)+ai+scans;
-}
-function orgReview(){
-  const E=orgEffect(), c=k=>E.ss.filter(s=>s.op===k).reduce((a,s)=>a+s.files,0), m=E.ss.filter(s=>s.op==="merge").length;
-  const li=[c("delete")?t("org.cfDel",{n:num(c("delete"))}):"",c("move")?t("org.cfMove",{n:num(c("move"))}):"",m?t("org.cfMerge",{n:num(m)}):"",E.saves?t("org.cfFree",{size:fmt(E.saves)}):""].filter(Boolean);
-  dialog(t("org.cfT"),`<ul style="margin:0 0 10px;padding-left:18px">${li.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="meta" style="white-space:normal">${t("org.cfUndo")}</div>`,
-    `<button class="btn" data-dlg-close>${t("btn.cancel")}</button><button class="btn ${c("delete")?"danger":"primary"}" data-org-confirm>${esc(t("org.cfBtn",{n:num(E.files)}))}</button>`);
+    const sel=ss.filter(s=>org.sel.has(s.id)), sv=sel.reduce((x,s)=>x+orgEff(s).saves,0);
+    return `<section class="card" id="org-${k}"><div class="sec-h"><h3>${t("org.sec."+k)}</h3><span class="sub">${num(sel.length)}/${num(ss.length)}${sv?" · "+esc(t("org.saves",{size:fmt(sv)})):""}</span><span class="sp"></span>
+      <button class="btn ghost" data-org-all="${k}">${t(sel.length?"org.none":"org.all")}</button></div>
+      ${k==="dup"?`<div class="dupbar">${dupRules(D.tops)}</div>${dupInfo()}${ss.slice(0,25).map(s=>dupCard(s,org.sel.has(s.id),"data-org-sel")).join("")}${ss.length>25?`<div class="empty" style="padding:10px"><a class="btn" href="#analyze/dupes">${esc(t("dup.seeAll",{n:num(ss.length)}))}</a></div>`:""}`
+        :`<ul class="list" style="padding:0 0 8px">${ss.slice(0,300).map(orgRow).join("")}</ul>`}</section>`}).join("");
+  return lead+kpis+orgWins(D)+(secs||`<div class="empty"><b>${t("org.empty")}</b></div>`)+ai+scans;
 }
 
 async function loadAnalyze(fresh){
@@ -3017,14 +3421,16 @@ async function loadAnalyze(fresh){
     const p=an.path;an.loading=true;an.error=null;if(view==="analyze")draw(true);
     try{const r=await fetch("/api/analyze?path="+(p==="*"?"":encodeURIComponent(p))+(fresh?"&fresh=1":""));const j=await r.json();if(!r.ok)throw new Error(smsg(j));if(an.path===p)an.data=j}
     catch(e){if(an.path===p)an.error=e.message}
-    an.loading=false;clearTimeout(window._an);if(an.data&&(an.data.pending||an.data.sizesPending))window._an=setTimeout(()=>{if(view==="analyze"&&an.tab==="space")loadAnalyze()},3000);
+    an.loading=false;clearTimeout(window._an);if(an.data&&(an.data.pending||an.data.sizesPending||!an.data.diskReady))window._an=setTimeout(()=>{if(view==="analyze"&&an.tab==="space")loadAnalyze()},3000);
   }else if(an.tab==="files"){
     if(!an.drive){const ds=(S?.drives||[]).filter(x=>x.enabled);an.drive=ds.length>1?"*":((ds.find(x=>x.mode==="online")||ds[0]||{}).id||"")}
-    try{const j=await (await fetch("/api/scan?drive="+(an.drive==="*"?"":encodeURIComponent(an.drive)))).json();
-      if(!an.scan||an.scan.indexed?.at!==j.indexed?.at)an.junkSel=new Set((j.junk||[]).map(x=>x.key));an.scan=j}catch(e){}
-    clearTimeout(window._an);if(an.scan?.job?.status==="running"||an.scan?.running?.length)window._an=setTimeout(()=>{if(view==="analyze"&&an.tab==="files")loadAnalyze()},2000);
+    const w=an.where;
+    try{const j=await (await fetch("/api/scan?where="+w+"&drive="+(an.drive==="*"?"":encodeURIComponent(an.drive)))).json();
+      if(w!==an.where)return;  // the filter changed meanwhile: its own request is on the way
+      if(!an.scan||an.scan.indexed?.at!==j.indexed?.at)an.junkSel=new Set((j.junk||[]).filter(x=>x.why==="junk").map(x=>x.key));an.scan=j}catch(e){}
+    clearTimeout(window._an);if(an.scan?.job?.status==="running"||an.scan?.running?.length||an.scan?.diskReady===false)window._an=setTimeout(()=>{if(view==="analyze"&&an.tab==="files")loadAnalyze()},2000);
   }else if(an.tab==="dupes"){
-    try{an.dupes=await (await fetch("/api/dupes")).json()}catch(e){}
+    try{const u="/api/dupes?"+new URLSearchParams({q:dup.q,only:dup.only,page:dup.page}), j=await (await fetch(u)).json();if(u==="/api/dupes?"+new URLSearchParams({q:dup.q,only:dup.only,page:dup.page})){an.dupes=j;dup.page=j.page}}catch(e){}
     clearTimeout(window._an);if(an.dupes?.running?.length)window._an=setTimeout(()=>{if(view==="analyze"&&an.tab==="dupes")loadAnalyze()},2500);
   }else if(an.tab==="compare"){
     if(an.cmpJob){try{an.cmpJob=await (await fetch("/api/job?id="+an.cmpJob.id)).json()}catch(e){}}
@@ -3294,7 +3700,7 @@ function viewKey(){
     case"explorer":return JSON.stringify(ex.path?[drv(ex.path.split(":")[0])?.mode,selMode,[...sel],S.jobs?.filter(j=>j.status==="running").length]:[S.drives?.map(d=>[d.mode,d.quota,d.cache?.bytesUsed])]);
     case"stats":return view+statsDrive;
     case"organize":return JSON.stringify([org.data?.at,org.data?.suggestions?.length,[...org.sel],[...org.open],org.loading,S.drives?.map(d=>d.mode),S.jobs?.filter(j=>j.kind==="scan"||j.kind.startsWith("organize")).map(j=>[j.id,j.status,j.progress]),S.settings?.organizeAi]);
-    case"analyze":return JSON.stringify([an.tab,an.path,an.data,an.chart,an.drive,an.scan,an.dupes,an.cmpA,an.cmpB,an.cmpJob,an.q,an.found,an.liveJob,[...an.junkSel],an.loading,an.error,S.drives?.map(d=>d.mode),S.jobs,S.settings?.scanMaxFiles]);
+    case"analyze":return JSON.stringify([an.tab,an.path,an.data,an.chart,an.where,an.drive,an.scan,an.dupes,an.cmpA,an.cmpB,an.cmpJob,an.q,an.found,an.liveJob,[...an.junkSel],an.loading,an.error,S.drives?.map(d=>d.mode),S.jobs,S.settings?.scanMaxFiles]);
   }
 }
 function draw(force){
@@ -3308,6 +3714,7 @@ function draw(force){
   if(openCols)document.querySelector("details.cols")?.setAttribute("open","");
   if(focusId&&$(focusId)){$(focusId).focus();try{$(focusId).setSelectionRange(sel,sel)}catch(e){}}
   if(view==="explorer"&&ex.hl&&!ex.hlDone){const r=document.querySelector(`[data-row="${CSS.escape(ex.hl)}"]`);if(r){ex.hlDone=true;r.scrollIntoView({block:"center"})}}
+  picWatch();
   document.querySelectorAll("img[data-fallback]").forEach(img=>img.addEventListener("error",()=>{img.replaceWith(document.createRange().createContextualFragment(I.file))},{once:true}));
 }
 async function tick(){
@@ -3317,7 +3724,7 @@ async function tick(){
   for(const p of retrying)if(S?.pins?.find(x=>x.key===p&&(x.active||x.queued)))retrying.delete(p);
   if(wz?.step==="done")renderWz();
   {const fin=(S?.jobs||[]).filter(j=>j.kind==="sync"&&j.status!=="running").map(j=>j.id).join();if(fin!==sj.seen){const first=sj.seen===null;sj.seen=fin;if(!first&&view==="drives"){loadSync();for(const id in sj.hist)loadSyncHist(id)}}}
-  {const fin=(S?.jobs||[]).filter(j=>(j.kind==="scan"||j.kind.startsWith("organize"))&&j.status!=="running").map(j=>j.id).join();if(fin!==org.seenJobs){const first=!org.seenJobs;org.seenJobs=fin;if(!first&&view==="organize")loadOrganize()}}
+  {const fin=(S?.jobs||[]).filter(j=>(j.kind==="scan"||j.kind.startsWith("organize"))&&j.status!=="running").map(j=>j.id).join();if(fin!==org.seenJobs){const first=!org.seenJobs;org.seenJobs=fin;if(!first&&view==="organize")loadOrganize();if(!first&&view==="analyze"&&an.tab==="dupes")loadAnalyze()}}
   if(view==="analyze"&&((an.tab==="space"&&!an.path)||(an.tab==="files"&&!an.drive))&&S?.drives?.length)loadAnalyze();
   draw(false);
 }
@@ -3400,6 +3807,7 @@ document.addEventListener("click",async ev=>{
   if(D.pickOk!==undefined){const p=pick;if(!p)return;
     if(p.purpose==="cmpA"||p.purpose==="cmpB"){an[p.purpose]=p.path;pick=null;$("dlg").close();return draw(true)}
     if(p.purpose==="crypt"){cryptForm.base=p.path;pick=null;$("dlg").close();return draw(true)}
+    if(p.purpose==="orgdest"){const s=org.data?.suggestions.find(x=>x.id===p.sid), rel=relOf(p.path);if(!s||!rel||p.path.split(":")[0]!==s.drive)return toast(t("org.destBad"));org.dest.set(s.id,rel);pick=null;$("dlg").close();return draw(true)}
     if(p.purpose==="serve"){sv.key=p.path;pick=null;$("dlg").close();return draw(true)}
     if(p.purpose==="sjsrc"||p.purpose==="sjdst"){if(sj.form)sj.form[p.purpose.slice(2)]=p.path;pick=null;$("dlg").close();return draw(true)}
     if(p.purpose==="copy"){tb.disabled=true;try{const j=await post("/api/ops/copy",{items:p.items,dest:p.path});pick=null;$("dlg").close();selMode=false;sel.clear();toast(t("a.jobStarted"));tick();draw(true)}
@@ -3408,14 +3816,31 @@ document.addEventListener("click",async ev=>{
   if(D.confirmOp!==undefined){const pd=pending;if(!pd)return;tb.disabled=true;
     try{if(pd.kind==="delete")await post("/api/ops/delete",{items:pd.items,confirmFiles:pd.files});
       else await post("/api/ops/move",{items:pd.items,dest:pd.dest,confirmFiles:pd.files});
-      pending=null;$("dlg").close();selMode=false;sel.clear();an.junkSel.clear();toast(t("a.jobStarted"));tick();setTimeout(()=>{if(view==="explorer")loadExplorer(ex.path,true);if(view==="analyze")loadAnalyze()},2500)}
+      pending=null;$("dlg").close();selMode=false;sel.clear();an.junkSel.clear();toast(t("a.jobStarted"));tick();setTimeout(()=>{if(view==="explorer")loadExplorer(ex.path,true);if(view==="analyze")loadAnalyze();if(view==="organize"){org.fsel.clear();loadOrganize();loadOrgList()}},2500)}
     catch(e){toast(opError(e));tb.disabled=false}return}
-  if(D.orgReview!==undefined)return orgReview();
+  if(D.orgReview!==undefined)return reviewPlan(orgEffect().ss);
+  if(D.orgGo)return $("org-"+D.orgGo)?.scrollIntoView({behavior:"smooth",block:"start"});
+  if(D.orgQuick){const ss=org.data.suggestions;return reviewPlan(orgTop(ss.filter(s=>D.orgQuick==="sys"?s.junk==="system":s.match==="hash")))}
+  if(D.orgList){const same=org.list===D.orgList;org.list=same?"":D.orgList;org.fsel.clear();draw(true);if(!same){$("org-list")?.scrollIntoView({behavior:"smooth",block:"nearest"});loadOrgList()}return}
+  if(D.orgFop){const it=(org.files?.items||[]).map(i=>i.key).filter(k=>org.fsel.has(k));return D.orgFop==="delete"?startPreview("delete",it):openPick("move",it)}
+  if(D.orgDest){const s=org.data.suggestions.find(x=>x.id===D.orgDest);openPick("orgdest",[]);if(pick){pick.sid=s.id;loadPick(s.drive+":")}return}
+  if(D.info){org.info.has(D.info)?org.info.delete(D.info):org.info.add(D.info);return draw(true)}
+  if(D.duppv)return dupPreview(dup.seen.get(D.duppv));
+  if(D.dupone){const g=dup.seen.get(D.dupone);return reviewPlan([g])}
+  if(D.dupreview!==undefined)return reviewPlan([...dup.sel].map(i=>dup.seen.get(i)).filter(Boolean));
+  if(D.dupall!==undefined){const gs=an.dupes?.groups||[], all=gs.every(g=>dup.sel.has(g.id));if(all)dup.sel.clear();else gs.forEach(g=>dup.sel.add(g.id));return draw(true)}
+  if(D.duppage!==undefined){dup.page=+D.duppage;await loadAnalyze();return $("dup-rule")?.scrollIntoView({block:"center"})}
+  if(D.duphide||D.dupunhide!==undefined){tb.disabled=true;try{await post("/api/dupes/ignore",{id:D.duphide||"",on:!!D.duphide});if(D.duphide){dup.sel.delete(D.duphide);org.sel.delete(D.duphide);toast(t("dup.hid"))}}catch(e){toast(e.message)}return view==="organize"?loadOrganize():loadAnalyze()}
   if(D.orgRefresh!==undefined)return loadOrganize();
-  if(D.orgAll){const ss=org.data.suggestions.filter(s=>s.kind===D.orgAll), all=ss.every(s=>org.sel.has(s.id));ss.forEach(s=>all?org.sel.delete(s.id):org.sel.add(s.id));return draw(true)}
-  if(D.orgConfirm!==undefined){const E=orgEffect();tb.disabled=true;
-    try{await post("/api/organize/apply",{ids:E.ss.map(s=>s.id),confirmFiles:E.files});$("dlg").close();toast(t("org.started"));tick();setTimeout(loadOrganize,1500)}
-    catch(e){toast(opError(e));tb.disabled=false;if(e.code!=="overCap")loadOrganize()}return}
+  if(D.orgAll){const ss=org.data.suggestions.filter(s=>s.kind===D.orgAll);
+    if(ss.some(s=>org.sel.has(s.id)))ss.forEach(s=>org.sel.delete(s.id));
+    else{const cap=S?.settings?.maxDelete||100;let n=org.data.suggestions.filter(s=>org.sel.has(s.id)&&orgEff(s).op==="delete").reduce((a,s)=>a+orgEff(s).files,0), cut=false;
+      for(const s of ss){const e=orgEff(s);if(e.op==="delete"){if(n+e.files>cap){cut=true;continue}n+=e.files}org.sel.add(s.id)}
+      if(cut)toast(t("org.capSel",{cap:num(cap)}))}
+    return draw(true)}
+  if(D.orgConfirm!==undefined){const ss=org.review||[];tb.disabled=true;
+    try{await post("/api/organize/apply",{ids:ss.map(s=>s.id),confirmFiles:org.reviewFiles,...choiceOf(ss)});$("dlg").close();ss.forEach(s=>{org.sel.delete(s.id);dup.sel.delete(s.id)});toast(t("org.started"));tick()}
+    catch(e){toast(opError(e));tb.disabled=false;if(e.code!=="overCap")view==="organize"?loadOrganize():loadAnalyze()}return}
   if(D.orgUndo!==undefined){tb.disabled=true;try{await post("/api/organize/undo",{});toast(t("org.started"));tick();setTimeout(loadOrganize,1500)}catch(e){toast(e.message);tb.disabled=false}return}
   if(D.orgAiset){try{const j=await post("/api/settings",{organizeAi:D.orgAiset});if(S)S.settings={...S.settings,...j}}catch(e){toast(t("a.failSave",{e:e.message}))}return loadOrganize()}
   if(D.orgAi){tb.disabled=true;try{await post("/api/organize/ai",{drive:D.orgAi});tick();setTimeout(loadOrganize,1500)}catch(e){toast(e.message);tb.disabled=false}return}
@@ -3423,6 +3848,7 @@ document.addEventListener("click",async ev=>{
   if(D.pause!==undefined){try{const j=await post("/api/pause",{paused:D.pause==="1"});if(S)S.settings={...S.settings,transfersPaused:j.paused};toast(j.paused?t("bw.paused"):t("bw.resumed"));draw(true)}catch(e){toast(t("a.failSave",{e:e.message}))}return}
   if(D.remount){tb.disabled=true;try{await post("/api/drives/remount",{id:D.remount});toast(t("hl.remountToast",{name:dname(D.remount)}));setTimeout(loadHealth,6000)}catch(e){toast(t("a.failStart",{e:e.message}));tb.disabled=false}return}
   if(D.gsearch!==undefined){location.hash="#analyze/search"+(ex.filter?"/"+encodeURIComponent(ex.filter):"");return}
+  if(D.anwhere!==undefined){an.where=D.anwhere;store.set("anwhere",an.where);draw(true);return an.tab==="files"&&loadAnalyze()}
   if(D.chart){an.chart=D.chart;store.set("chart",an.chart);return draw(true)}
   if(D.anRefresh!==undefined)return loadAnalyze(true);
   if(D.scan){tb.disabled=true;try{await post("/api/scan",{drive:D.scan});toast(t("an.scanStarted"))}catch(e){toast(t("a.failStart",{e:e.message}))}tick();return loadAnalyze()}
@@ -3492,6 +3918,9 @@ document.addEventListener("click",async ev=>{
     try{await post("/api/pin",{key:D.pin});toast(t("a.pinToast",{name:base(D.pin.split(":").slice(1).join(":"))}));
       const e=ex.data?.entries.find(x=>x.path===D.pin);if(e)e.pinned=true;draw(true)}
     catch(e){toast(t("a.failAdd",{e:e.message}));tb.disabled=false;tb.textContent=t("btn.makeOffline")}return}
+  if(D.free||D.freesel!==undefined){tb.disabled=true;
+    try{await freeCopies(D.free?[D.free]:(ex.data?.entries||[]).filter(e=>sel.has(e.path)&&canFree(e)).map(e=>e.path));sel.clear();draw(true)}
+    catch(e){toast(e.code==="offline"?t("off.driveOffline"):t("a.failRemove",{e:e.message}));tb.disabled=false}return}
   if(D.unpin){const p=D.unpin;
     if(confirmUnpin!==p){confirmUnpin=p;draw(true);clearTimeout(window._cu);window._cu=setTimeout(()=>{confirmUnpin=null;draw(true)},4000);
       if(view==="explorer"){const b=document.querySelector(`[data-unpin="${CSS.escape(p)}"]`);if(b)b.textContent=t("btn.sure")}return}
@@ -3520,6 +3949,7 @@ document.addEventListener("input",ev=>{
   if(tg.dataset?.acct){acct[tg.dataset.acct]=tg.value;return}
   if(id==="wz-paste"&&wz){wz.paste=tg.value;return}
   if(id==="ex-filter"){ex.filter=tg.value;draw(true)}
+  if(id==="dup-q"){dup.q=tg.value;dup.page=0;clearTimeout(_hq);_hq=setTimeout(()=>loadAnalyze(),300);return}
   if(id==="an-q"){an.q=tg.value;an.liveJob=null;clearTimeout(_hq);_hq=setTimeout(()=>loadAnalyze(),250);draw(true)}
   if(wz&&tg.dataset?.wzf!==undefined)wz.form[tg.dataset.wzf]=tg.value;
   if(wz&&tg.name==="wzq")wz.ans=tg.value;
@@ -3545,6 +3975,13 @@ document.addEventListener("change",async ev=>{
   if(tg.dataset?.offsel!==undefined){tg.checked?offSel.add(tg.dataset.offsel):offSel.delete(tg.dataset.offsel);bulkConfirm=false;draw(true)}
   if(tg.dataset?.offselall==="ex"){(S.excludes||[]).forEach(x=>tg.checked?offSel.add(x.key):offSel.delete(x.key));draw(true)}
   if(sj.form&&(id==="sj-mode"||id==="sj-every"||id==="sj-wd")){sj.form[{"sj-mode":"mode","sj-every":"every","sj-wd":"weekday"}[id]]=id==="sj-wd"?+tg.value:tg.value;draw(true)}
+  if(tg.dataset.dupkeep){dup.keep.set(tg.dataset.dupkeep,tg.value);return draw(true)}
+  if(tg.dataset.dupsel){tg.checked?dup.sel.add(tg.dataset.dupsel):dup.sel.delete(tg.dataset.dupsel);return draw(true)}
+  if(id==="dup-rule"){dup.rule=tg.value;dup.keep.clear();store.set("duprule",dup.rule);return draw(true)}
+  if(id==="dup-act"){dup.act=tg.value;store.set("dupact",dup.act);return draw(true)}
+  if(id==="dup-only"){dup.only=tg.value;dup.page=0;return loadAnalyze()}
+  if(tg.dataset.orgSkip){tg.checked?org.skip.delete(tg.dataset.orgSkip):org.skip.add(tg.dataset.orgSkip);return draw(true)}
+  if(tg.dataset.orgFsel){tg.checked?org.fsel.add(tg.dataset.orgFsel):org.fsel.delete(tg.dataset.orgFsel);return draw(true)}
   if(tg.dataset.orgSel){tg.checked?org.sel.add(tg.dataset.orgSel):org.sel.delete(tg.dataset.orgSel);return draw(true)}
   if(tg.dataset.sjtoggle){try{await post("/api/syncjobs/save",{id:tg.dataset.sjtoggle,enabled:tg.checked});await loadSync()}catch(e){toast(t("a.failSave",{e:e.message}));tg.checked=!tg.checked}}
   if(wz&&tg.dataset?.wzf!==undefined)wz.form[tg.dataset.wzf]=tg.value;
@@ -3576,7 +4013,7 @@ document.addEventListener("change",async ev=>{
   if(tg.dataset.lan!==undefined){try{const s=await post("/api/settings",{lanAccess:tg.checked});S.settings=s;await loadLan()}catch(e){toast(t("a.failSave",{e:e.message}))}}
   if(tg.dataset.dupd){try{await post("/api/drives/update",{id:tg.dataset.dupd,[tg.dataset.field]:tg.checked});toast(t("dr.updated"));tick()}catch(e){toast(t("a.failSave",{e:e.message}));tg.checked=!tg.checked}}
 });
-document.addEventListener("toggle",ev=>{const d=ev.target;if(d.dataset?.orgOpen){d.open?org.open.add(d.dataset.orgOpen):org.open.delete(d.dataset.orgOpen)}if(d.classList?.contains("isdone"))isDoneOpen=d.open;if(d.classList?.contains("health")){const id=d.dataset.hid;healthOpen.delete(id);healthOpen.delete("-"+id);healthOpen.add(d.open?id:"-"+id)}},true);
+document.addEventListener("toggle",ev=>{const d=ev.target;if(d.dataset?.orgOpen&&d.isConnected&&d.open!==org.open.has(d.dataset.orgOpen)){d.open?org.open.add(d.dataset.orgOpen):org.open.delete(d.dataset.orgOpen);draw(true)}if(d.classList?.contains("isdone"))isDoneOpen=d.open;if(d.classList?.contains("health")){const id=d.dataset.hid;healthOpen.delete(id);healthOpen.delete("-"+id);healthOpen.add(d.open?id:"-"+id)}},true);
 document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"&&sheetOpen){sheetOpen=false;return renderChrome()}
   if(view!=="explorer")return;

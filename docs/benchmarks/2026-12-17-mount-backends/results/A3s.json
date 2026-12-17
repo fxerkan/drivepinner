@@ -1,0 +1,89 @@
+{
+ "label": "A3",
+ "files": [],
+ "copies": [],
+ "events": [
+  [
+   0.0,
+   "identity before",
+   "905970041 2"
+  ],
+  [
+   7.7,
+   "stall on"
+  ],
+  [
+   409.0,
+   "stall off"
+  ],
+  [
+   529.1,
+   "stall",
+   {
+    "ls_ok": 0,
+    "read_ok": 0,
+    "probes": 12,
+    "max_ls": 15.01,
+    "max_read": 15.02,
+    "reader_ended_after_unstall": 0.0,
+    "reader_rc": 1,
+    "save_after": [
+     null,
+     120.01
+    ]
+   }
+  ],
+  [
+   529.1,
+   "restart"
+  ],
+  [
+   759.6,
+   "restart",
+   {
+    "back_after": null,
+    "save_after": [
+     true,
+     1.82
+    ],
+    "err": ""
+   }
+  ]
+ ],
+ "stall": {
+  "ls_ok": 0,
+  "read_ok": 0,
+  "probes": 12,
+  "max_ls": 15.01,
+  "max_read": 15.02,
+  "reader_ended_after_unstall": 0.0,
+  "reader_rc": 1,
+  "save_after": [
+   null,
+   120.01
+  ]
+ },
+ "restart": {
+  "back_after": null,
+  "save_after": [
+   true,
+   1.82
+  ],
+  "err": ""
+ },
+ "identity": {
+  "mount_before": "905970041 2",
+  "mount_after": "905970042 2",
+  "file_before": "905970041 8",
+  "file_after": "905970042 10"
+ },
+ "upload_final": 2.1,
+ "monitor": {
+  "samples": 15,
+  "slow2": 0,
+  "hang10": 3,
+  "max": 10.01,
+  "unmounted": 3
+ },
+ "total_s": 765
+}

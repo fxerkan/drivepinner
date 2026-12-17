@@ -23,6 +23,9 @@ SWITCH_AFTER = 2          # consecutive probes before switching offline -> onlin
 MASK = re.compile(r"pass=[^&\s]+")
 STUCK_AFTER = 120         # seconds a mount read may wait on a download before the watchdog reports it
 WATCH_EVERY = 30
+PROBE_EVERY = 20          # seconds between hang probes of each cloud mount
+PROBE_TIMEOUT = 30        # a probe open() not answered in this many seconds is a failure
+HUNG_AFTER = 2            # failed probes in a row before a hung mount is torn down (~1-2 min)
 
 # Office's safe save works in "<file>.sb-<8 hex>-<6 chars>" next to the document and deletes it when done. On an SMB
 # mount macOS renames a file deleted while open to .smbdelete*, so Office's rmdir fails and the folder stays. Every
@@ -31,6 +34,13 @@ SAFE_SAVE_LOG = re.compile(r" : (.+?\.sb-[0-9a-f]{8}-\w{6})/")
 SAFE_SAVE_DIR = re.compile(r"\.sb-[0-9a-f]{8}-\w{6}$")
 SAFE_SAVE_TEMP = re.compile(r"(\.?~WR[A-Z]\d+(\.tmp)?|[0-9A-F]{8}\.MACTF|\.smbdelete\w+|\.DS_Store)$")
 SAFE_SAVE_AGE = 60        # seconds Office gets to finish before its leftover folder is removed
+
+# NFS mounts store extended attributes (macOS adds com.apple.provenance to every new file) as "._name" AppleDouble
+# files, which then upload to the cloud; Office leaves "~$name" owner (lock) files behind after crashes and hangs.
+# Both are named in rclone's log when written; "._" files go after a minute, "~$" files once they are 10 minutes old
+# and their document is no longer open in Office. DP-73
+JUNK_LOG = re.compile(r" : ((?:[^:\n]*/)?(?:\._|~\$)[^/:\n]+): ")
+JUNK_AGE, OWNER_AGE = 60, 600
 
 # libfuse-t plus local lock/flock ops (app/fuselock.c), bundled next to core/: without it Office opens every file
 # on a FUSE-T SMB mount read-only. DP-68
@@ -42,7 +52,7 @@ if os.path.exists(FUSE_T_LIB):  # macFUSE may be installed too: make cgofuse loa
 
 
 def vfs_opt(s):
-    return {"CacheMode": "full", "CacheMaxSize": f"{s['cacheMaxSizeGB']}G", "CacheMaxAge": f"{s['cacheMaxAgeHours']}h",
+    return {"CacheMode": "full", "CacheMaxSize": f"{s['cacheMaxSizeGB']}G", "CacheMaxAge": "87600h",  # DP-72: age eviction is cli.expire's, which skips offline files
             "WriteBack": f"{s['writeBackSeconds']}s", "DirCacheTime": "1000h", "PollInterval": f"{s['pollIntervalSeconds']}s",
             "ChunkStreams": int(s["chunkStreams"]), "ReadChunkSize": f"{s['readChunkSizeMB']}M", "ReadAhead": f"{s['readAheadMB']}M",
             # ponytail: one fixed mode, the mount ignores chmod. 0600 = what atomic writers (temp file + fchmod 0600,
@@ -51,11 +61,16 @@ def vfs_opt(s):
             "FilePerms": 0o600 if C.MAC else 0o644}
 
 
-def mount_opt(s, d):
+def mount_opt(s, d, mtype="cmount"):
     if not C.MAC:  # Linux FUSE: AllowOther so the host and other containers can read the :rshared mount
         return {"VolumeName": d["name"], "AllowOther": True, "AttrTimeout": f"{s['attrTimeoutSec']}s"}
     o = {"VolumeName": d["name"], "NoAppleDouble": bool(s["fuseNoAppleDouble"]), "NoAppleXattr": bool(s["fuseNoAppleXattr"]),
          "AttrTimeout": f"{s['attrTimeoutSec']}s", "ExtraOptions": []}
+    if mtype == "nfsmount":
+        # mount_nfs defaults to NLM locks, which rclone's NFS server lacks: flock/lockf fail with ENOLCK and Office
+        # opens every file read-only. Local locks work like the FUSE-T lock shim (DP-68). DP-71
+        o["ExtraOptions"] = ["locallocks"]
+        return o
     if s["fuseBackend"] == "smb":
         # nobonjour: mount //Guest@127.0.0.1:<port> directly. A Bonjour name (location=...) is advertised with
         # zeroconf and outlives a server that dies without a goodbye (pkill -9, service stop); the next mount
@@ -227,6 +242,24 @@ def sweep_safe_save(path, now=None):
     return True
 
 
+def sweep_junk(path, now=None, open_files=None):
+    """Remove an AppleDouble "._" file or an unused Office "~$" owner file (see JUNK_LOG). True when it is gone,
+    False to look again later."""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return True
+    age = (now or time.time()) - st.st_mtime
+    if os.path.basename(path).startswith("._"):
+        if age < JUNK_AGE:
+            return False
+    elif age < OWNER_AGE or C.owner_in_use(path, open_files):
+        return False
+    os.remove(path)
+    C.log(f"removed leftover {path}")
+    return True
+
+
 def hold_handle(path):
     """FUSE-T 1.2.9 SMB backend bug: a file created while rclone hands out file handle 0 (no other file open on the
     mount) is answered with the attributes of the root folder, so the create fails with EISDIR / EIO ("echo > f",
@@ -251,6 +284,64 @@ def kill_stale_servers(path, force=False):
     if C.MAC and (force or not is_mounted(path)):
         subprocess.run(["pkill", "-9", "-f", f"^/usr/local/bin/go-nfsv4 .* {re.escape(os.path.realpath(path))}$"],
                        capture_output=True)
+
+
+class HangGuard:
+    """A FUSE-T SMB server can stop answering while still alive: one read stuck on a download blocks every other
+    request, and every process touching the mount (Finder, mds, this service's own loop, the menu bar) hangs in the
+    kernel for hours (2026-12-16: 8 h). mount(8) and rclone's listmounts still say "mounted", so tick() never notices.
+    This thread opens a file on the mount in a child process (a hung open() cannot be interrupted, so never in this
+    process); after HUNG_AFTER unanswered probes it kills the mount's go-nfsv4 server and force-unmounts. Every
+    blocked process then gets an error, and tick() remounts in seconds (the VFS is held, see hold_vfs).
+    ponytail: a remount gives the folder a new identity (apps may forget saved folders); still better than a hang."""
+
+    def __init__(self, mounts):
+        self.mounts, self.procs, self.fails = mounts, {}, {}
+
+    def probe(self, path):
+        """True answered, False not (yet). At most one probe child per mount: a hung one is reused, not piled up."""
+        p = self.procs.get(path)
+        if p is None or p.poll() is not None:
+            p = self.procs[path] = subprocess.Popen(["/bin/cat", os.path.join(path, HANDLE_FILE)],
+                                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            p.wait(PROBE_TIMEOUT)
+            return True  # an error (no such file, nfsmount) still means the server answered
+        except subprocess.TimeoutExpired:
+            return False
+
+    def check(self):
+        for m in list(self.mounts.values()):
+            if m.mode != "online":
+                self.fails.pop(m.path, None)
+                continue
+            if self.probe(m.path):
+                self.fails[m.path] = 0
+                continue
+            n = self.fails[m.path] = self.fails.get(m.path, 0) + 1
+            if n < HUNG_AFTER:
+                continue
+            if not reachable(m.d):
+                # the provider is away: a stuck download ends with rclone's timeouts once it is back, a restart
+                # cannot fix it, and every remount gives the folder a new identity (and may land on the fallback)
+                if n == HUNG_AFTER:
+                    C.log(f"{m.d['id']}: mount not answering and {C.host_of(m.d)} unreachable; keeping the mount")
+                continue
+            self.fails[m.path] = 0
+            C.log(f"{m.d['id']}: mount not answering for {n * PROBE_TIMEOUT}+ s; restarting its server")
+            C.notify(C.tr(f"{m.d['name']}: drive was frozen", f"{m.d['name']}: sürücü donmuştu"),
+                     C.tr("It stopped answering, so DrivePinner restarted it. It is back in a few seconds.",
+                          "Yanıt vermiyordu, DrivePinner yeniden başlattı. Birkaç saniye içinde geri gelir."), "warning")
+            kill_stale_servers(m.path, force=True)
+            force_unmount(m.path)
+
+    def run(self):
+        while True:
+            time.sleep(PROBE_EVERY)
+            try:
+                self.check()
+            except Exception as e:
+                C.log(f"hang guard: {e}")
 
 
 class DriveMount:
@@ -281,7 +372,7 @@ class DriveMount:
                 try:
                     # a big cache is scanned before the mount answers (225k objects: ~2 min), so wait long
                     C.rc("mount/mount", timeout=900, fs=self.d["remote"], mountPoint=self.path, mountType=mtype,
-                         vfsOpt=opts, mountOpt=mount_opt(s, self.d))
+                         vfsOpt=opts, mountOpt=mount_opt(s, self.d, mtype))
                     time.sleep(3)  # a FUSE mount can be accepted, then dropped seconds later
                     if is_mounted(self.path):
                         if mtype == "cmount" and s["fuseBackend"] == "smb":
@@ -457,6 +548,7 @@ class Service:
         self.waiting = {}     # stuck read -> first seen; the watchdog only reports, it never remounts
         self.reported = False
         self.safe_saves = {}  # leftover Office safe-save folder (path in the drive) -> first seen
+        self.junk = {}        # '._' / '~$' file written through a mount (path in the drive) -> first seen, DP-73
 
     def start_rclone(self):
         pw = secrets.token_hex(24)
@@ -491,6 +583,9 @@ class Service:
                 m = SAFE_SAVE_LOG.search(line)
                 if m:
                     self.safe_saves.setdefault(m.group(1), time.time())
+                m = JUNK_LOG.search(line)
+                if m:
+                    self.junk.setdefault(m.group(1), time.time())
 
     def sweep_safe_saves(self):
         # ponytail: the log line has no drive name; try the path under every mount (sweep is a no-op where it's absent)
@@ -502,6 +597,19 @@ class Service:
                 C.log(f"safe-save cleanup {rel}: {e}")
             if done or time.time() - seen > 3600:  # give up after an hour: a temp file stays open
                 self.safe_saves.pop(rel, None)
+
+    def sweep_junk_files(self):
+        if not self.junk:
+            return
+        opened = C.office_open_files() if any(os.path.basename(r).startswith("~$") for r in self.junk) else set()
+        for rel, seen in list(self.junk.items()):
+            try:
+                done = all([sweep_junk(os.path.join(m.path, rel), open_files=opened) for m in list(self.mounts.values())])
+            except OSError as e:
+                done = False
+                C.log(f"leftover cleanup {rel}: {e}")
+            if done or time.time() - seen > 86400:  # a document open for a day: the daily clean takes it later
+                self.junk.pop(rel, None)
 
     def remount_requests(self):
         """Retry/Remount from the web UI: one drive id per line in REMOUNT (the web UI never talks to a mount)."""
@@ -560,6 +668,7 @@ class Service:
             kill_stale_servers(C.mount_path(d), force=True)
             force_unmount(C.mount_path(d))
         self.start_rclone()
+        threading.Thread(target=HangGuard(self.mounts).run, daemon=True).start()
         self.sync_drives()
         self.write_state()
         drives_mtime = os.path.getmtime(C.DRIVES_FILE) if os.path.exists(C.DRIVES_FILE) else 0
@@ -584,11 +693,12 @@ class Service:
             self.write_state()
             self.restore_serves()
             self.sweep_safe_saves()
+            self.sweep_junk_files()
             self.watchdog()
 
     def watchdog(self):
-        """Report mount reads stuck on a download (the provider stopped answering). Never remounts: a remount gives
-        the folder a new identity and apps lose the folders they saved. The short rclone timeouts end the wait."""
+        """Report mount reads stuck on a download (the provider stopped answering). Never remounts while the mount
+        still answers; a mount that stops answering altogether is HangGuard's."""
         if time.time() - self.watch_at < WATCH_EVERY:
             return
         self.watch_at = now = time.time()

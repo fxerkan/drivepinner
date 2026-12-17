@@ -26,7 +26,7 @@ cache's LRU eviction and stays available offline (see service.py for the offline
                                             (written to the config dir, 0600; empty values "" "" remove it)
   drivepinner reset-account                 forget the web UI account and sessions (next visit: create one)
 """
-import json, os, re, shutil, signal, subprocess, sys, threading, time, unicodedata, urllib.request
+import datetime, json, os, re, shutil, signal, subprocess, sys, threading, time, unicodedata, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
@@ -138,23 +138,61 @@ def pin(d, rel):
         C.log(f"pinned: {key}")
 
 
-def evict(d, rel):
-    """Drop cached copies under rel now instead of waiting for CacheMaxAge; unsaved local edits stay."""
+def evict(d, rel, opened=None):
+    """Drop cached copies under rel now instead of waiting for `expire`. Offline files, unsaved local edits and files
+    that are open right now stay. Returns disk bytes freed."""
     root, meta, freed = C.cache_dir(d), C.meta_dir(d), 0
+    pins, ex, opened = C.lines(C.PINS), C.lines(C.EXCLUDES), C.rclone_open_files() if opened is None else opened
     top = os.path.join(root, rel)
     files = [os.path.join(dp, f) for dp, _, fs in os.walk(top) for f in fs] if os.path.isdir(top) else \
         [top] if os.path.isfile(top) else []  # os.walk() yields nothing for a single file
     for full in files:
         p = os.path.relpath(full, root)
         try:
+            if C.offline(C.key_of(d, p), pins, ex) or os.stat(full).st_ino in opened:
+                continue
             if json.load(open(os.path.join(meta, p))).get("Dirty"):
                 continue
         except (OSError, ValueError):
             pass
         for base in (root, meta):
             try:
-                freed += os.path.getsize(os.path.join(base, p)) if base == root else 0
+                # a partly downloaded file is sparse: its size says nothing about the space it takes
+                freed += min(os.path.getsize(full), C.disk_usage(full)) if base == root else 0
                 os.remove(os.path.join(base, p))
+            except OSError:
+                pass
+    return freed
+
+
+def expire(d, hours, now=None):
+    """Drop cached copies not opened for `hours` (the "Keep unused files" setting) unless they are offline. rclone's
+    own CacheMaxAge cannot tell offline files apart: it dropped 22k pinned files a week after their last use and the
+    daily warm downloaded them all again (DP-72). Unsaved local edits stay. Returns bytes freed.
+    ponytail: runs once a day with `daily`, so unused files can stay up to a day longer than the setting."""
+    root, meta, freed = C.cache_dir(d), C.meta_dir(d), 0
+    pins, ex, limit = C.lines(C.PINS), C.lines(C.EXCLUDES), (now or time.time()) - hours * 3600
+    for dp, _, fs in os.walk(meta):
+        for f in fs:
+            mp = os.path.join(dp, f)
+            rel = os.path.relpath(mp, meta)
+            if C.offline(C.key_of(d, rel), pins, ex):
+                continue
+            try:
+                m = json.load(open(mp))
+                at = datetime.datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", m["ATime"])).timestamp()
+            except (OSError, ValueError, KeyError):
+                continue
+            if m.get("Dirty") or at > limit:
+                continue
+            cf = os.path.join(root, rel)
+            try:
+                freed += os.path.getsize(cf)
+                os.remove(cf)
+            except OSError:
+                pass
+            try:
+                os.remove(mp)
             except OSError:
                 pass
     return freed
@@ -255,6 +293,19 @@ def clean():
         if online(d):
             subprocess.run([C.rclone_bin(), "delete", d["remote"], "--fast-list", "--max-age", "25h",
                             "--include", "._*", "--include", ".DS_Store", "-q"])
+            # Office owner files older than a day, except in folders where Office has a document open. DP-73
+            opened = C.office_open_files()
+            if opened is not None:
+                subprocess.run([C.rclone_bin(), "delete", d["remote"], "--fast-list", "--min-age", "24h",
+                                *owner_excludes(d, opened), "--include", "~$*", "-q"])
+
+
+def owner_excludes(d, opened):
+    """rclone filter args that keep ~$ owner files in every folder where Office has a document open."""
+    mount = os.path.realpath(C.mount_path(d))
+    busy = sorted({os.path.relpath(os.path.dirname(p), mount) for p in opened if p.startswith(mount + "/")})
+    esc = lambda r: re.sub(r"([\[\]*?{}\\])", r"\\\1", r)
+    return [a for r in busy for a in ("--exclude", "/" + ("" if r == "." else esc(r) + "/") + "~$*")]
 
 
 def unreadable_dirs(err):
@@ -336,6 +387,8 @@ def prune(dry=False):
 
 def daily():
     shutil.copy(C.PINS, C.PINS + ".bak") if os.path.exists(C.PINS) else None  # daily safety copy of the offline list
+    for d in C.drives():  # before warm: what it frees is never offline, so warm does not fetch it again
+        C.log(f"{d['id']}: {expire(d, C.settings()['cacheMaxAgeHours']) / 1e9:.2f} GB of unused files freed")
     warm(); clean(); prune()
     for key in C.lines(C.RECENT):
         d, rel = C.split_key(key)

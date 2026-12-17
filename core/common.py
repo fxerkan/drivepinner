@@ -625,3 +625,34 @@ def local_state(d, rel, size):
     if m.get("Size") != size:
         return "stale", disk
     return ("ok" if have >= size else "partial"), disk
+
+
+def rclone_open_files():
+    """Inodes of the files rclone holds open: a cached copy in use must not be deleted under an edit. DP-77
+    Inodes, not names: lsof escapes non-ASCII names without a UTF-8 locale. Empty when lsof is missing (Docker)."""
+    try:
+        out = subprocess.run(["lsof", "-c", "rclone", "-Fi"], capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return set()
+    return {int(l[1:]) for l in out.splitlines() if l[:1] == "i" and l[1:].isdigit()}
+
+
+def office_open_files():
+    """Paths that Word, Excel and PowerPoint hold open (an open document stays open while it is edited), NFC.
+    None when lsof fails: callers then keep every Office owner file. DP-73"""
+    import unicodedata
+    try:
+        out = subprocess.run(["lsof", "-c", "Microsoft", "-Fn"], capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return {unicodedata.normalize("NFC", l[1:]) for l in out.splitlines() if l.startswith("n/")}
+
+
+def owner_in_use(owner, open_files):
+    """Is the document of Office owner file ~$name open? Word drops 2 more characters of long names
+    (~$ + name[2:]), Excel keeps the whole name, so the document's name ends with the owner name minus "~$"."""
+    import unicodedata
+    if open_files is None:
+        return True
+    d, n = os.path.split(unicodedata.normalize("NFC", owner))
+    return any(os.path.dirname(p) == d and os.path.basename(p).endswith(n[2:]) for p in open_files)

@@ -39,6 +39,15 @@ klasörler dahil geri kalan her şey offline kalır. İstisnayı geri almak içi
 **Offline** sayfası bunları **Yalnız çevrimiçi istisnalar** başlığı altında, her birinin içinde bulunduğu offline
 klasörle birlikte listeler.
 
+### Açtığınız ama offline yapmadığınız dosyalar {#files-you-opened-but-did-not-make-offline}
+
+Offline olmayan bir dosyayı açmak, DrivePinner'ın önbelleğinde geçici bir kopya bırakır; çoğu zaman yalnız okunan kısmı.
+Gezgin bunu **Bu Mac'te** ya da **Kısmen indi · diskteki boyut** olarak gösterir. Bu kopyalar offline dosya değildir:
+Finder onları işaretlemez ve **Ayarlar**'daki süre kadar kullanılmazlarsa silinirler. Hemen silmek için dosyanın ya da
+klasörün yanındaki **Online-only yap**'a basın; birkaçı için **Seç**'i kullanın. Bulutta hiçbir şey değişmez; offline
+dosyalar, açık dosyalar ve yüklenmeyi bekleyen düzenlemeler kalır. **Bu Mac'te** filtresi yalnız bu dosyaları, ne kadar
+yer tuttuklarını ve durdukları klasörü gösterir.
+
 ### Birçok öğeyi birden değiştirin {#change-many-items-at-once}
 
 **Offline** sayfasında offline öğelerin ve istisnaların yanındaki kutuları işaretleyin (**Tümünü seç** tüm offline

@@ -39,6 +39,15 @@ folders added later, stays offline. Make it available offline again to undo the 
 
 The **Offline** page lists them under **Online-only exceptions**, with the offline folder each one is inside.
 
+### Files you opened but did not make offline
+
+Opening a file that is not offline leaves a temporary copy in DrivePinner's cache, often only the part that was read.
+Explorer shows it as **On this Mac** or **Partly downloaded · size on disk**. These copies are not offline files: Finder
+does not mark them, and they are removed after the number of days set in **Settings**. To remove them now, click
+**Online-only** next to the file or folder, or use **Select** and **Online-only** for several. Nothing changes in the
+cloud, and offline files, open files and edits waiting for upload are kept. Filter by **On this Mac** to see only these
+files, how much space they take and the folder they are in.
+
 ### Change many items at once
 
 Tick the boxes next to offline items and exceptions on the **Offline** page (**Select all** picks every offline

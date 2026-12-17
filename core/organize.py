@@ -2,7 +2,7 @@
 
 Nothing here touches a drive except apply()/undo(), which run only the suggestions the user ticked and confirmed.
 """
-import json, os, re, shutil, subprocess, tempfile, threading, time
+import hashlib, json, os, re, shutil, subprocess, tempfile, threading, time
 from collections import Counter, defaultdict
 
 import common as C
@@ -48,10 +48,12 @@ def _age_days(mtime, now):
 
 def build(drives_files, dupes, junk, now=None, cap=100):
     """Pure planner. drives_files: {did: [[path, size, mtime, hash], ...]}; dupes: ops.duplicates()['groups'];
-    junk: {did: [path, ...]}. Returns before-stats, insights and suggestions (nothing is changed)."""
+    junk: {did: [path, ...]}. Returns before-stats, insights and suggestions (nothing is changed). Only system junk is
+    ticked at the start: every other choice is the user's."""
     now = now or time.time()
     sugg, ins = [], []
     by_cat, total, nfiles, old = Counter(), 0, 0, [0, 0]
+    item = lambda did, f: {"key": C.key_of({"id": did}, f[0]), "size": max(0, f[1]), "mtime": f[2]}
     loose_total = 0
     for did, files in drives_files.items():
         tops = {p.split("/", 1)[0] for p, *_ in files if "/" in p}  # existing top-level folders
@@ -71,17 +73,17 @@ def build(drives_files, dupes, junk, now=None, cap=100):
                 under["/".join(parts[:i])]["/".join(parts[i:])] = size
             par = "/".join(parts[:-1])
             if cat and (not par or (len(parts) == 2 and parts[0].lower() in INBOX)):
-                loose[cat].append((path, size))
+                loose[cat].append((path, size, mtime))
         for cat, items in sorted(loose.items()):
             loose_total += len(items)
             if len(items) < MIN_SORT:
                 continue
             dest = next((t for t in sorted(tops) if t.lower() in CATS[cat][1] or t.lower() == cat.lower()), cat)
-            items = [(p, s) for p, s in items if p.rsplit("/", 1)[0] != dest]
+            items = [f for f in items if f[0].rsplit("/", 1)[0] != dest]
             if items:
                 sugg.append({"kind": "sort", "op": "move", "drive": did, "cat": cat, "dest": dest, "newFolder": dest not in tops,
-                             "keys": [C.key_of({"id": did}, p) for p, _ in items], "files": len(items),
-                             "bytes": sum(s for _, s in items), "saves": 0, "select": True})
+                             "items": [item(did, f) for f in items], "files": len(items),
+                             "bytes": sum(f[1] for f in items), "saves": 0, "select": False})
         for par, kids in folders.items():  # look-alike siblings: merge into the one holding most files
             groups = defaultdict(list)
             for k in kids:
@@ -98,31 +100,38 @@ def build(drives_files, dupes, junk, now=None, cap=100):
                     sugg.append({"kind": "merge", "op": "merge", "drive": did, "src": C.key_of({"id": did}, src),
                                  "dest": target, "keys": [C.key_of({"id": did}, src)], "files": len(under[src]),
                                  "bytes": sum(under[src].values()), "saves": 0, "conflicts": len(clash),
-                                 "select": not clash})
-        if junk.get(did):  # in batches of the safety limit, so each one can be applied
-            size_of = {p: max(0, s) for p, s, *_ in files}
-            paths = sorted(set(junk[did]))
-            for i in range(0, len(paths), cap):
-                part = paths[i:i + cap]
-                sz = sum(size_of.get(p, 0) for p in part)
-                sugg.append({"kind": "junk", "op": "delete", "drive": did, "keys": [C.key_of({"id": did}, p) for p in part],
-                             "files": len(part), "bytes": sz, "saves": sz, "select": True})
+                                 "select": False})
+        groups = defaultdict(list)   # (kind, folder) -> junk files; empty files per folder, so each title says where
+        wanted = set(junk.get(did) or ())
+        for f in files:
+            if f[0] in wanted:
+                kind = ops.junk_kind(f[0], f[1]) or "system"
+                groups[kind, "/".join(f[0].split("/")[:-1][:2]) if kind == "empty" else ""].append(f)
+        few = [k for k, fs in groups.items() if k[0] == "empty" and k[1] and len(fs) < 3]
+        if len(few) > 1:  # folders with one or two empty files share one suggestion
+            groups["empty", None] = [f for k in few for f in groups.pop(k)]
+        for (kind, folder), fs in sorted(groups.items(), key=lambda kv: (kv[0][0] != "system", kv[0][0] != "lock", -len(kv[1]))):
+            fs.sort(key=lambda f: f[0])
+            parts = -(-len(fs) // cap)  # batches of the safety limit, so each one can be applied
+            for n in range(parts):
+                part = fs[n * cap:(n + 1) * cap]
+                sz = sum(max(0, f[1]) for f in part)
+                sugg.append({"kind": "junk", "op": "delete", "drive": did, "junk": kind, "folder": folder, "part": n + 1,
+                             "parts": parts, "items": [item(did, f) for f in part], "files": len(part), "bytes": sz,
+                             "saves": sz, "select": kind == "system"})
     dup_waste = 0
     for g in dupes:
-        items = sorted(g["items"], key=lambda e: (e["path"].count("/"), len(e["path"]), e["mtime"]))
-        keep, extra = items[0], items[1:]
-        same_drive = len({e["drive"] for e in items}) == 1
         dup_waste += g["waste"]
-        sugg.append({"kind": "dup", "op": "delete", "drive": keep["drive"], "keep": keep["key"], "match": g["match"],
-                     "keys": [e["key"] for e in extra], "files": len(extra), "bytes": g["waste"], "saves": g["waste"],
-                     "select": g["match"] == "hash" and same_drive})
-    budget = cap  # preselect deletes (junk first, then the biggest duplicates) only up to the safety limit
-    for s in sorted((s for s in sugg if s["op"] == "delete"), key=lambda s: (s["kind"] != "junk", -s["saves"])):
+        sugg.append(dup_suggestion(g))
+    budget = cap  # tick deletes only up to the safety limit
+    for s in sugg:
         if s["select"]:
             s["select"] = s["files"] <= budget
             budget -= s["files"] if s["select"] else 0
-    for i, s in enumerate(sugg):
-        s["id"] = f"s{i}"
+    for s in sugg:
+        s.setdefault("keys", [e["key"] for e in s.get("items", [])])
+        # stable: a tick must never move to another suggestion when the plan is built again
+        s.setdefault("id", s["kind"][0] + hashlib.sha1("\n".join([s["kind"], s.get("dest", ""), *s["keys"]]).encode()).hexdigest()[:12])
     top = by_cat.most_common(3)
     if top:
         ins.append({"k": "topCats", "cats": [[c, b] for c, b in top]})
@@ -140,6 +149,28 @@ def build(drives_files, dupes, junk, now=None, cap=100):
     return {"before": before, "byCat": dict(by_cat), "insights": ins, "suggestions": sugg}
 
 
+def dup_suggestion(g):
+    """A duplicate group as a suggestion: the first copy stays unless the user picks another one."""
+    items = [{k: e.get(k) for k in ("key", "size", "mtime")} | {"files": e.get("files", 1)} for e in
+             sorted(g["items"], key=lambda e: (e["path"].count("/"), len(e["path"]), e["mtime"]))]
+    return {"id": g.get("id") or ops.group_id(e["key"] for e in items), "kind": "dup", "op": "delete",
+            "drive": g["items"][0]["drive"], "keep": items[0]["key"], "keys": [e["key"] for e in items[1:]], "items": items,
+            "match": g["match"], "hashType": g.get("hashType", ""), "isDir": bool(g.get("isDir")), "size": g["size"],
+            "hash": g["items"][0].get("hash", ""), "files": sum(e["files"] for e in items[1:]), "bytes": g["waste"], "saves": g["waste"], "select": False}
+
+
+def files_of(what, limit=200):
+    """Biggest files behind an insight: "old" (big and not changed for years) or a category name ("Videos", "Other")."""
+    now, out = time.time(), []
+    for d in C.drives(False):
+        for path, size, mtime, _ in (ops.load_index(d["id"]) or {"files": []})["files"]:
+            if (size >= OLD_LARGE[0] and _age_days(mtime, now) > OLD_LARGE[1]) if what == "old" else \
+                    (size > 0 and (category(path.rsplit("/", 1)[-1]) or "Other") == what):
+                out.append({"key": C.key_of(d, path), "size": size, "mtime": mtime})
+    out.sort(key=lambda e: -e["size"])
+    return {"what": what, "total": len(out), "bytes": sum(e["size"] for e in out), "items": out[:limit]}
+
+
 def plan():
     files, junk, scanned = {}, {}, {}
     for d in C.drives(False):
@@ -149,10 +180,10 @@ def plan():
         files[d["id"]] = idx["files"]
         scanned[d["id"]] = ops.index_info(d["id"])
         junk[d["id"]] = [j["path"] for j in ops.report(d["id"], limit=0)["junk"]]
-    p = build(files, ops.duplicates(limit=100000)["groups"], junk, cap=int(C.settings()["maxDelete"]))
+    dup = ops.duplicates(limit=100000)
+    p = build(files, dup["groups"], junk, cap=int(C.settings()["maxDelete"]))
+    p["tops"] = dup["tops"]
     ai = [s for s in PLAN.get("suggestions", {}).values() if s["kind"] == "ai"]
-    for i, s in enumerate(ai):  # keep AI ideas from the last run (re-checked at apply time)
-        s["id"] = f"a{i}"
     p["suggestions"] += ai
     p.update(at=int(time.time()), scanned=scanned, ai=ai_status(), undo=bool(C.read_json(UNDO_FILE, None)))
     PLAN.clear()
@@ -228,8 +259,8 @@ def ai_suggest(did):
                             "saves": 0, "why": str(m.get("why", ""))[:120], "select": False})
             keep = [s for s in PLAN.get("suggestions", {}).values() if s["kind"] != "ai" or s["drive"] != did]
             PLAN["suggestions"] = {s["id"]: s for s in keep}
-            for i, s in enumerate(got):
-                s["id"] = f"a{did}-{i}"
+            for s in got:
+                s["id"] = "a" + hashlib.sha1("\n".join([s["dest"], *s["keys"]]).encode()).hexdigest()[:12]
                 PLAN["suggestions"][s["id"]] = s
             j["result"] = {"suggestions": len(got)}
             ops.finish(j)
@@ -252,11 +283,83 @@ def _exists(d, rel):
         return False
 
 
-def apply(ids, confirm):
-    """Run the approved suggestions as one background job. `confirm` must equal the number of files they touch."""
-    chosen = [PLAN.get("suggestions", {}).get(i) for i in ids]
+def _rmdirs(d, rel):
+    """Remove a folder that is empty after a move. Some backends removed it already: that is not a failed move."""
+    try:
+        C.rc("operations/rmdirs", timeout=60, fs=d["remote"], remote=rel, leaveRoot=False)
+    except Exception:
+        pass
+
+
+def _move(d, src, dst):
+    """Move a file or a folder inside one drive (server side)."""
+    it = C.rc("operations/stat", timeout=60, fs=d["remote"], remote=src).get("item")
+    if it and it.get("IsDir"):
+        C.rc("sync/move", timeout=3600, srcFs=C.fs_of(d, src), dstFs=C.fs_of(d, dst), createEmptySrcDirs=True, deleteEmptySrcDirs=True)
+        _rmdirs(d, src)
+    else:
+        _mkdir(d, ops.parent(dst))
+        C.rc("operations/movefile", timeout=600, srcFs=d["remote"], srcRemote=src, dstFs=d["remote"], dstRemote=dst)
+
+
+def find(i):
+    """A suggestion of the current plan, or a duplicate group shown on the Analyze page."""
+    s = PLAN.get("suggestions", {}).get(i)
+    if s is None:
+        s = next((dup_suggestion(g) for g in ops.all_duplicates() if g["id"] == i), None)
+    return s
+
+
+def chosen_form(s, choice):
+    """The suggestion with the user's choices: which copy stays, files left out, another destination. The browser only
+    picks among the keys of the plan; it cannot add any."""
+    s, skip = dict(s), set(choice.get("skip") or ())
+    if s["kind"] == "dup":
+        keep = (choice.get("keep") or {}).get(s["id"], s["keep"])
+        gone = [e for e in s["items"] if e["key"] != keep]
+        if len(gone) != len(s["items"]) - 1:
+            raise C.UserError("orgNoPlan")
+        s.update(keep=keep, keys=[e["key"] for e in gone], files=sum(e["files"] for e in gone))
+        if choice.get("dup") == "move":
+            s["op"] = "setaside"
+    elif s["kind"] in ("junk", "sort"):
+        s["keys"] = [k for k in s["keys"] if k not in skip]
+        s["files"] = len(s["keys"]) if skip else s["files"]
+    if s["kind"] in ("sort", "ai") and s["id"] in (choice.get("dest") or {}):
+        dest = C.clean_rel(str(choice["dest"][s["id"]]))
+        if not dest:
+            raise C.UserError("orgNoPlan")
+        s["dest"] = dest
+    return s
+
+
+def blocked(s, key, gone):
+    """Why this file must stay ('' = go ahead). Asked at the provider right before the change: the scan may be days old."""
+    d, rel = C.split_key(key)
+    if s["kind"] == "dup":
+        kd, krel = C.split_key(s["keep"])
+        if any(s["keep"] == g or s["keep"].startswith(g + "/") for g in gone):
+            return "keepGone"
+        if ops.unsaved(d, rel) or ops.unsaved(kd, krel):
+            return "unsaved"
+        return "" if ops.same_content((kd, krel), (d, rel), s.get("isDir")) else "changed"
+    it = C.rc("operations/stat", timeout=60, fs=d["remote"], remote=rel).get("item")
+    if not it:
+        return "missing"
+    if s.get("junk") == "empty" and (it.get("Size") != 0 or ops.unsaved(d, rel)):
+        return "changed"
+    if s.get("junk") == "lock" and _age_days(it.get("ModTime", ""), time.time()) < 1:
+        return "inUse"  # the document may be open right now
+    return ""
+
+
+def apply(ids, confirm, choice=None):
+    """Run the approved suggestions as one background job. `confirm` must equal the number of files they touch.
+    choice: {"keep": {id: key}, "skip": [key], "dest": {id: folder}, "dup": "delete" | "move"}."""
+    chosen = [find(i) for i in ids]
     if not chosen or None in chosen:
         raise C.UserError("orgNoPlan")
+    chosen = [chosen_form(s, choice or {}) for s in chosen]
     touched = sum(s["files"] for s in chosen)
     if int(confirm or -1) != touched:
         raise C.UserError("selectionChanged")
@@ -264,52 +367,67 @@ def apply(ids, confirm):
     cap = int(C.settings()["maxDelete"])
     if dels > cap:
         raise C.OverLimit("deleteCap", files=dels, cap=cap)
-    ops.need_online(*{C.drive(s["drive"])["id"]: C.drive(s["drive"]) for s in chosen}.values())
+    used = {s["drive"] for s in chosen} | {k.split(":", 1)[0] for s in chosen for k in [*s["keys"], *([s["keep"]] if s.get("keep") else [])]}
+    ops.need_online(*[C.drive(i) for i in sorted(used)])
     j = ops.new_job("organize", f"{len(chosen)}", files=touched)
 
     def run():
-        undo, done, skipped, errs, gone, refresh = [], 0, 0, [], [], defaultdict(set)
+        undo, done, skipped, errs, gone, refresh = [], 0, [], [], [], defaultdict(set)
         for s in chosen:
             if j.get("_cancel"):
                 break
             d = C.drive(s["drive"])
             try:
-                if s["op"] == "delete":
+                if s["op"] in ("delete", "setaside"):
                     for k in s["keys"]:
-                        _, rel = C.split_key(k)
-                        C.rc("operations/deletefile", timeout=120, fs=d["remote"], remote=rel)
-                        gone.append(k); refresh[d["id"]].add(ops.parent(rel)); done += 1
+                        if j.get("_cancel"):
+                            break
+                        kd, rel = C.split_key(k)  # copies of one group can be on different drives
+                        n = next((e.get("files", 1) for e in s.get("items", []) if e["key"] == k), 1)
+                        try:
+                            why = blocked(s, k, gone)
+                            to = ops.join(ops.DUP_DIR, rel)
+                            if not why and s["op"] == "setaside" and _exists(kd, to):
+                                why = "exists"
+                            if why:
+                                skipped.append([k, why]); continue
+                            if s["op"] == "setaside":
+                                undo.append([kd["id"], to, rel]); refresh[kd["id"]].add("")
+                                _move(kd, rel, to)
+                            elif s.get("isDir"):
+                                C.rc("operations/purge", timeout=600, fs=kd["remote"], remote=rel)
+                            else:
+                                C.rc("operations/deletefile", timeout=120, fs=kd["remote"], remote=rel)
+                        except Exception as e:  # one file must not stop the others
+                            errs.append(f"{rel.rsplit('/', 1)[-1]}: {str(e)[:150]}"); continue
+                        gone.append(k); refresh[kd["id"]].add(ops.parent(rel)); done += n
+                        j["progress"] = {"done": done, "files": touched, "skipped": len(skipped)}
                 elif s["op"] == "move":
                     _mkdir(d, s["dest"])
                     for k in s["keys"]:
                         _, rel = C.split_key(k)
                         to = ops.join(s["dest"], rel.rsplit("/", 1)[-1])
                         if _exists(d, to):
-                            skipped += 1; continue
-                        is_dir = (C.rc("operations/stat", timeout=60, fs=d["remote"], remote=rel).get("item") or {}).get("IsDir")
-                        if is_dir:
-                            C.rc("sync/move", timeout=3600, srcFs=C.fs_of(d, rel), dstFs=C.fs_of(d, to),
-                                 createEmptySrcDirs=True, deleteEmptySrcDirs=True)
-                            C.rc("operations/rmdirs", timeout=60, fs=d["remote"], remote=rel, leaveRoot=False)
-                        else:
-                            C.rc("operations/movefile", timeout=600, srcFs=d["remote"], srcRemote=rel,
-                                 dstFs=d["remote"], dstRemote=to)
-                        undo.append([d["id"], to, rel]); gone.append(k)
+                            skipped.append([k, "exists"]); continue
+                        undo.append([d["id"], to, rel])
+                        _move(d, rel, to)
+                        gone.append(k)
                         refresh[d["id"]].update({ops.parent(rel), s["dest"]}); done += 1
+                        j["progress"] = {"done": done, "files": touched, "skipped": len(skipped)}
                 elif s["op"] == "merge":
                     _, src = C.split_key(s["src"])
                     idx = ops.load_index(d["id"]) or {"files": []}
                     have = {p for p, *_ in idx["files"] if p.startswith(s["dest"] + "/")}
                     inner = [p[len(src) + 1:] for p, *_ in idx["files"] if p.startswith(src + "/")]
                     inner = [r for r in inner if ops.join(s["dest"], r) not in have]  # existing names are left in place
+                    undo += [[d["id"], ops.join(s["dest"], r), ops.join(src, r)] for r in inner]  # first: a move can stop halfway
                     C.rc("sync/move", timeout=3600, srcFs=C.fs_of(d, src), dstFs=C.fs_of(d, s["dest"]),
                          createEmptySrcDirs=True, deleteEmptySrcDirs=True, _config={"IgnoreExisting": True})
-                    C.rc("operations/rmdirs", timeout=60, fs=d["remote"], remote=src, leaveRoot=False)
-                    undo += [[d["id"], ops.join(s["dest"], r), ops.join(src, r)] for r in inner]
+                    _rmdirs(d, src)
                     gone.append(s["src"]); refresh[d["id"]].update({ops.parent(src), s["dest"]}); done += s["files"]
             except Exception as e:
                 errs.append(f"{s['kind']}: {str(e)[:150]}")
-            j["progress"] = {"done": done, "files": touched, "skipped": skipped}
+            j["progress"] = {"done": done, "files": touched, "skipped": len(skipped), "errors": len(errs)}
         if undo:
             C.write_json(UNDO_FILE, {"at": int(time.time()), "moves": undo})
         for did, rels in refresh.items():
@@ -317,7 +435,8 @@ def apply(ids, confirm):
         ops._forget_deleted(gone)
         for s in chosen:
             PLAN.get("suggestions", {}).pop(s["id"], None)
-        j["result"] = {"done": done, "skipped": skipped, "errors": errs[:10], "undo": len(undo)}
+        j["result"] = {"done": done, "skipped": len(skipped), "why": skipped[:50], "errors": errs[:10], "undo": len(undo)}
+        ops.on_changed([C.key_of({"id": did}, r) for did, rels in refresh.items() for r in rels])
         ops.finish(j, "canceled" if j.get("_cancel") else "done", "; ".join(errs[:2]) if errs and not done else "")
     threading.Thread(target=run, daemon=True).start()
     return ops.public(j)
@@ -335,8 +454,7 @@ def undo():
         for did, now_at, back_to in rec["moves"]:
             d = C.drive(did)
             try:
-                _mkdir(d, ops.parent(back_to))
-                C.rc("operations/movefile", timeout=600, srcFs=d["remote"], srcRemote=now_at, dstFs=d["remote"], dstRemote=back_to)
+                _move(d, now_at, back_to)
                 refresh[did].update({ops.parent(now_at), ops.parent(back_to)}); done += 1
             except Exception as e:
                 errs.append(f"{now_at}: {str(e)[:120]}")
