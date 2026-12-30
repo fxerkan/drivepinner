@@ -91,7 +91,8 @@ plist selfcheck "<key>RunAtLoad</key><true/>" selfcheck 90
 mkdir -p "$HOME/.config/drivepinner"
 printf 'running\n' > "$HOME/.config/drivepinner/service.state"
 stop_agents ${ROLES/#/$P.}
-for r in $ROLES; do launchctl enable "gui/$UID_/$P.$r" 2>/dev/null || true; launchctl bootstrap "gui/$UID_" "$LA/$P.$r.plist"; done
+for r in $ROLES; do launchctl enable "gui/$UID_/$P.$r" 2>/dev/null || true; launchctl bootstrap "gui/$UID_" "$LA/$P.$r.plist" ||
+  launchctl print "gui/$UID_/$P.$r" >/dev/null; done  # the web watchdog may have loaded the service meanwhile
 
 # ---- CLI
 mkdir -p "$HOME/bin"
