@@ -54,7 +54,9 @@ let strings: [String: (en: String, tr: String)] = [
     "drives": ("Drive folders", "Sürücü klasörleri"),
     "allDrives": ("All drives", "Tüm sürücüler"),
     "issuesMenu": ("Issues", "Sorunlar"),
-    "quit": ("Quit DrivePinner menu icon", "DrivePinner menü simgesinden çık"),
+    "quit": ("Quit", "Çık"),
+    "stopService": ("Stop service", "Servisi durdur"),
+    "startService": ("Start service", "Servisi başlat"),
     "mode.online": ("online", "çevrimiçi"),
     "mode.offline": ("offline", "çevrimdışı"),
     "mode.error": ("error", "hata"),
@@ -149,6 +151,10 @@ final class Bar: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelega
         m.addItem(withTitle: L("drives"), action: nil, keyEquivalent: "").submenu = sub
         _ = add(m, L("issuesMenu"), #selector(menuIssues))
         m.addItem(.separator())
+        let stopped = ((try? String(contentsOfFile: confDir + "/service.state", encoding: .utf8)) ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines) == "stopped"
+        _ = add(m, L(stopped ? "startService" : "stopService"), #selector(menuService(_:))).representedObject = stopped ? "start" : "stop"
+        m.addItem(.separator())
         _ = add(m, L("quit"), #selector(menuQuit))
         item.menu = m
         item.button?.performClick(nil)
@@ -158,6 +164,15 @@ final class Bar: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelega
     @objc func menuIssues() { openPanel("#issues") }
     @objc func menuFolder(_ s: NSMenuItem) {
         if let p = s.representedObject as? String { NSWorkspace.shared.open(URL(fileURLWithPath: p)) }
+    }
+    // the CLI (core/svccontrol.py) does the work, so the menu, `drivepinner stop|start` and the web UI agree
+    @objc func menuService(_ s: NSMenuItem) {
+        guard let cmd = s.representedObject as? String, let exe = Bundle.main.executablePath else { return }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: exe)
+        p.arguments = [cmd]
+        try? p.run()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.tick() }
     }
     @objc func menuQuit() { NSApp.terminate(nil) }
 

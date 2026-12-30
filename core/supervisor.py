@@ -12,6 +12,7 @@ import os, signal, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
+import svccontrol
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable or "python3"
@@ -32,6 +33,7 @@ class Supervisor:
         self.stopping = False
         self.last_sync = 0
         self.daily_done = ""        # date of the last daily run
+        self.last_want = None       # last service.state seen (running | stopped)
 
     def start(self, name, args):
         n, at = self.backoff.get(name, (0, 0))
@@ -53,29 +55,56 @@ class Supervisor:
         return True
 
     def tick(self):
-        for name, script in (("service", "service.py"), ("web", "web.py")):
-            p = self.procs.get(name)
-            if p is None or p.poll() is not None:
-                if p is not None:
-                    say(f"{name} exited with {p.returncode}; restarting")
-                    self.procs.pop(name)
-                self.start(name, [os.path.join(HERE, script)])
-        try:
-            waiting = any(f.endswith(".req") for f in os.listdir(C.QUEUE))
-        except OSError:
-            waiting = False
-        if waiting:
-            self.job("queue", "queue")
-        now = time.time()
-        if now - self.last_sync >= SYNC_EVERY:
-            self.last_sync = now
-            self.job("sync-due", "sync-due")
-        s, lt = C.settings(), time.localtime()
-        today = time.strftime("%F", lt)
-        if (lt.tm_hour, lt.tm_min) == (s["dailyHour"], s["dailyMinute"]) and self.daily_done != today:
-            if self.job("daily", "daily"):
-                self.daily_done = today
-                say("daily job started")
+        want = svccontrol.wanted()
+        if want != self.last_want:
+            self.last_want = want
+            if want == svccontrol.RUNNING:
+                self.backoff.pop("service", None)  # an explicit start is immediate, not delayed by crash backoff
+        p = self.procs.get("service")
+        if want == svccontrol.STOPPED:
+            if p and p.poll() is None:
+                say("stopping service (requested)")
+                p.terminate()
+                try:
+                    p.wait(STOP_WAIT)
+                except subprocess.TimeoutExpired:
+                    say("service did not stop in time; killing it")
+                    p.kill()
+                    try:
+                        p.wait(5)
+                    except subprocess.TimeoutExpired:
+                        pass
+            if p is not None and p.poll() is not None:
+                self.procs.pop("service", None)
+                say("service stopped (requested)")
+        elif p is None or p.poll() is not None:
+            if p is not None:
+                say(f"service exited with {p.returncode}; restarting")
+                self.procs.pop("service")
+            self.start("service", [os.path.join(HERE, "service.py")])
+        wp = self.procs.get("web")
+        if wp is None or wp.poll() is not None:
+            if wp is not None:
+                say(f"web exited with {wp.returncode}; restarting")
+                self.procs.pop("web")
+            self.start("web", [os.path.join(HERE, "web.py")])
+        if want == svccontrol.RUNNING:
+            try:
+                waiting = any(f.endswith(".req") for f in os.listdir(C.QUEUE))
+            except OSError:
+                waiting = False
+            if waiting:
+                self.job("queue", "queue")
+            now = time.time()
+            if now - self.last_sync >= SYNC_EVERY:
+                self.last_sync = now
+                self.job("sync-due", "sync-due")
+            s, lt = C.settings(), time.localtime()
+            today = time.strftime("%F", lt)
+            if (lt.tm_hour, lt.tm_min) == (s["dailyHour"], s["dailyMinute"]) and self.daily_done != today:
+                if self.job("daily", "daily"):
+                    self.daily_done = today
+                    say("daily job started")
 
     def stop(self, *_):
         if self.stopping:

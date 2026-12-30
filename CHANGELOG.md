@@ -3,6 +3,18 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.13 — 2026-12-30
+
+### Added
+- **Start, stop and restart the service** from the menu bar icon (*Stop service* / *Start service*) and the CLI
+  (`drivepinner start | stop | restart`); `drivepinner status` without a path shows the service and the drives. A stopped
+  service stays stopped: the watchdog and the self-check no longer bring it back or report it as broken.
+
+### Fixed
+- **No more false "sign in again" alarms after the Mac wakes up.** Google (and OneDrive) briefly reject an expired access
+  key right after sleep; DrivePinner now lists this under *DrivePinner is working on it*, because the key renews by itself
+  and the sign-in stays valid. Only a sign-in that is really expired or revoked asks you to add the drive again.
+
 ## 0.9.12 — 2026-12-17
 
 ### Added

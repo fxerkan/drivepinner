@@ -29,6 +29,7 @@ import cli
 import ops
 import organize
 import serves
+import svccontrol
 import syncjobs
 import wizard
 
@@ -625,16 +626,7 @@ def enqueue(op, key):
 def restart_service():
     if ISOLATED:  # a test instance has no launchd job of its own: never kick the real service
         return False
-    if not C.MAC:  # Docker/Linux: stop the service; the supervisor starts it again (it unmounts cleanly on SIGTERM)
-        import signal
-        pid = (C.state().get("_service") or {}).get("pid")
-        try:
-            os.kill(int(pid), signal.SIGTERM)
-            return True
-        except (TypeError, ValueError, OSError):
-            return False
-    return subprocess.run(["launchctl", "kickstart", "-k", f"gui/{os.getuid()}/{SERVICE_LABEL}"],
-                          capture_output=True).returncode == 0
+    return svccontrol.restart_service()
 
 
 def group(items):
@@ -836,6 +828,7 @@ def collect():
     out = {"time": time.strftime("%H:%M:%S"), "rcOk": True}
     st, mt = C.state(), mounts_table()
     out["serviceRunning"] = bool(st.get("_service")) and time.time() - st["_service"].get("at", 0) < 120
+    out["serviceStopped"] = svccontrol.wanted() == svccontrol.STOPPED
     try:
         s = C.rc("core/stats", timeout=5)
         out["version"] = C.rc("core/version", timeout=5).get("version", "")
@@ -1774,6 +1767,8 @@ def watchdog():
                 C.log("web watchdog: Finder extension restarted")
             uid = os.getuid()
             for role in ("service", "queue", "daily", "sync", "menubar"):
+                if role == "service" and svccontrol.wanted() == svccontrol.STOPPED:
+                    continue
                 label, plist = f"{C.LABEL}.{role}", f"{C.HOME}/Library/LaunchAgents/{C.LABEL}.{role}.plist"
                 if os.path.exists(plist) and run("launchctl", "print", f"gui/{uid}/{label}").returncode:
                     run("launchctl", "bootstrap", f"gui/{uid}", plist)
@@ -2503,6 +2498,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/restart":
             ok = restart_service()
             return self._send(200 if ok else 500, {"ok": ok, "error": "" if ok else C.msg("serviceNotLoaded", label=SERVICE_LABEL)})
+        if path in ("/api/service/start", "/api/service/stop"):
+            ok = svccontrol.start_service() if path.endswith("/start") else svccontrol.stop_service()
+            return self._send(200 if ok else 500, {"ok": ok, "error": "" if ok else C.msg("serviceControlFailed")})
         if path.startswith("/api/wizard/"):
             if not self._admin():
                 return self._send(403, {"error": C.msg("localOnly")})

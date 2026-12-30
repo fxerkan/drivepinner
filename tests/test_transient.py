@@ -20,6 +20,9 @@ class Kinds(unittest.TestCase):
                  "HTTP error 429 (429 Too Many Requests)": "rateLimit",
                  "googleapi: Error 403: The user's Drive storage quota has been exceeded., storageQuotaExceeded": "storageFull",
                  "oauth2: cannot fetch token: 400 Bad Request Response: {\"error\": \"invalid_grant\"}": "auth",
+                 "googleapi: Error 401: Request had invalid authentication credentials. Expected OAuth 2 access "
+                 "token\nMore details:\nReason: authError, Message: Invalid Credentials": "authRetry",
+                 "WebDAV: 401 Unauthorized": "auth",
                  "googleapi: Error 403: Insufficient Permission, insufficientPermissions forbidden": "forbidden",
                  "dial tcp: lookup www.googleapis.com: no such host": "network",
                  "no connection to www.googleapis.com": "network",

@@ -874,7 +874,7 @@ en:{
  "banner.offline":"No connection to {provider} — showing files downloaded to this Mac (read-only).",
  "banner.error":"{name}: {error}","banner.service":"The DrivePinner service is not running — showing the last known state.",
  "banner.rc":"rclone is not responding — showing the last known state.",
- "hero.service":"DrivePinner service is not running","hero.serviceSub":"Start DrivePinner.app or run: launchctl kickstart gui/$UID/com.fxerkan.drivepinner.service",
+ "hero.service":"DrivePinner service is not running","hero.serviceSub":"Start it to mount your drives and keep offline items up to date.",
  "hero.rc":"rclone is not responding","hero.rcSub":"Showing the last known state.",
  "hero.error":"{n} drive(s) need attention","hero.offline":"{n} drive(s) offline","hero.offlineSub":"Downloaded files stay available (read-only) until the connection is back.",
  "hero.prep":"Preparing offline: {name}","hero.prepSub":"{done}{total} files ready","hero.queuedSuffix":" · {n} queued",
@@ -884,7 +884,7 @@ en:{
  "hero.ok":"Everything is up to date","hero.okSub":"Your changes are in sync with {n} cloud drive(s).","hero.noDrives":"No drives yet","hero.noDrivesSub":"Add an rclone remote on the Drives page.",
  "btn.activity":"See activity","btn.addDrive":"Add drive","btn.open":"Open","btn.all":"All","btn.add":"Add","btn.retry":"Retry","btn.remove":"Remove","btn.sure":"Sure?",
  "btn.save":"Save and apply","btn.cancel":"Cancel","btn.copy":"Copy","btn.close":"Close","btn.refresh":"Refresh","btn.clear":"Clear list","btn.rename":"Rename",
- "btn.makeOffline":"Make offline","btn.onlineOnly":"Online-only","btn.adding":"Adding…","btn.restart":"Restart service",
+ "btn.makeOffline":"Make offline","btn.onlineOnly":"Online-only","btn.adding":"Adding…","btn.restart":"Restart service","btn.stop":"Stop service","btn.start":"Start service",
  "kpi.speed":"Current speed","kpi.speedSub":"{n} transfers this session","kpi.cache":"Local cache","kpi.cacheSub":"{lim} limit · {n} files",
  "kpi.offline":"Offline items","kpi.offlineSub":"{size} on disk","kpi.uploads":"Upload queue","kpi.uploadsBusy":"Sending to the cloud","kpi.uploadsNone":"Nothing waiting",
  "kpi.issues":"Issues","kpi.issuesSome":"Review","kpi.issuesNone":"No issues","kpi.drives":"Drives","kpi.drivesSub":"{on} online · {off} offline",
@@ -950,7 +950,7 @@ en:{
  "es.offline":"Offline","es.inherited":"Offline (parent folder)","es.local":"On this Mac","es.partial":"Partly downloaded","es.stale":"Older version in cache","es.localDir":"{size} local","es.cloud":"In the cloud",
  "a.finder":"Show in Finder","a.web":"Open in {provider}","a.link":"Copy public link","a.pinToast":"“{name}” is being made available offline — follow the progress in Offline",
  "a.unpinToast":"“{name}” is online-only now","a.failAdd":"Could not add: {e}","a.failRemove":"Could not remove: {e}","a.failOpen":"Could not open: {e}","a.noWeb":"No web link for this item",
- "a.retryToast":"Downloading missing files of “{name}” again","a.failStart":"Could not start: {e}","a.linkTitle":"Public link","a.linkInfo":"Anyone with this link can open the item.",
+ "a.retryToast":"Downloading missing files of “{name}” again","a.failStart":"Could not start: {e}","a.failStop":"Could not stop: {e}","a.serviceStarted":"DrivePinner service started","a.serviceStopped":"DrivePinner service stopped","a.linkTitle":"Public link","a.linkInfo":"Anyone with this link can open the item.",
  "a.copied":"Copied","a.cleared":"List cleared","a.saved":"Saved — the service reconnects with the new settings","a.savedOnly":"Saved","a.failSave":"Could not save: {e}",
  "set.cache":"Cache and sync","set.cacheSub":"applied when the service reconnects","set.cacheMax":"Cache limit","set.cacheMaxD":"Maximum space on this Mac for cloud files. Offline items count too.",
  "set.cacheAge":"Keep unused files","set.cacheAgeD":"Files you opened (not offline) are removed after this time.","set.wb":"Upload delay","set.wbD":"A saved file is uploaded after waiting this long.",
@@ -982,7 +982,7 @@ en:{
  "acct.pw2":"Repeat password","acct.min":"At least {n} characters. Changing the password signs out every other device.","acct.createBtn":"Create account",
  "acct.changeBtn":"Change password","acct.created":"Account created.","acct.changed":"Password changed; other devices are signed out.",
  "acct.needUser":"Enter a username","acct.logout":"Sign out","set.os":"System",
- "set.system":"System","set.sysService":"Service","set.sysRunning":"running","set.sysStopped":"not running","set.sysRclone":"rclone","set.sysFinder":"Finder menu",
+ "set.system":"System","set.sysService":"Service","set.sysRunning":"running","set.sysStopped":"not running","set.sysStarting":"starting…","set.sysRclone":"rclone","set.sysFinder":"Finder menu",
  "set.sysFinderOn":"running","set.sysFinderOff":"stopped (restarted automatically)","set.sysMenubar":"Menu bar icon","set.sysMenubarOff":"not running — open DrivePinner.app",
  "set.sysCache":"Cache location","set.sysConfig":"Settings folder","set.sysLogs":"Logs","set.sysGui":"Advanced UI","set.sysGuiD":"rclone's own interface: run",
  "set.opts":"All rclone options the {name} connection uses now",
@@ -1127,6 +1127,7 @@ en:{
  "perr.provider":"The provider",
  "perr.rateLimit":"{provider} is limiting how many requests it accepts right now (rate limit). This is temporary; DrivePinner retries automatically.",
  "perr.storageFull":"Your {provider} storage is full. Free up space or upgrade the plan, then retry.",
+ "perr.authRetry":"{provider} rejected an expired access key (usually right after the Mac wakes from sleep). DrivePinner renews it automatically; the sign-in is still valid.",
  "perr.auth":"{provider} no longer accepts the sign-in (expired or revoked). Remove the drive and add it again to sign in.",
  "perr.forbidden":"{provider} refused access to this drive or folder.",
  "perr.network":"{provider} cannot be reached right now. Check the internet connection; DrivePinner retries automatically.",
@@ -1660,7 +1661,7 @@ tr:{
  "banner.offline":"{provider} bağlantısı yok — bu Mac'e indirilmiş dosyalar gösteriliyor (salt okunur).",
  "banner.error":"{name}: {error}","banner.service":"DrivePinner servisi çalışmıyor — son bilinen durum gösteriliyor.",
  "banner.rc":"rclone yanıt vermiyor — son bilinen durum gösteriliyor.",
- "hero.service":"DrivePinner servisi çalışmıyor","hero.serviceSub":"DrivePinner.app'i açın ya da şunu çalıştırın: launchctl kickstart gui/$UID/com.fxerkan.drivepinner.service",
+ "hero.service":"DrivePinner servisi çalışmıyor","hero.serviceSub":"Sürücüleri bağlamak ve offline öğeleri güncel tutmak için servisi başlatın.",
  "hero.rc":"rclone yanıt vermiyor","hero.rcSub":"Son bilinen durum gösteriliyor.",
  "hero.error":"{n} sürücüde sorun var","hero.offline":"{n} sürücü çevrimdışı","hero.offlineSub":"İndirilmiş dosyalar bağlantı gelene kadar açılabilir (salt okunur).",
  "hero.prep":"Offline hazırlanıyor: {name}","hero.prepSub":"{done}{total} dosya hazır","hero.queuedSuffix":" · {n} öğe sırada",
@@ -1670,7 +1671,7 @@ tr:{
  "hero.ok":"Her şey güncel","hero.okSub":"Değişiklikleriniz {n} bulut sürücüyle eşit.","hero.noDrives":"Henüz sürücü yok","hero.noDrivesSub":"Sürücüler sayfasından bir rclone remote'u ekleyin.",
  "btn.activity":"Etkinliği gör","btn.addDrive":"Sürücü ekle","btn.open":"Aç","btn.all":"Tümü","btn.add":"Ekle","btn.retry":"Tekrar dene","btn.remove":"Kaldır","btn.sure":"Emin misiniz?",
  "btn.save":"Kaydet ve uygula","btn.cancel":"Vazgeç","btn.copy":"Kopyala","btn.close":"Kapat","btn.refresh":"Yenile","btn.clear":"Listeyi temizle","btn.rename":"Yeniden adlandır",
- "btn.makeOffline":"Offline yap","btn.onlineOnly":"Online-only yap","btn.adding":"Ekleniyor…","btn.restart":"Servisi yeniden başlat",
+ "btn.makeOffline":"Offline yap","btn.onlineOnly":"Online-only yap","btn.adding":"Ekleniyor…","btn.restart":"Servisi yeniden başlat","btn.stop":"Servisi durdur","btn.start":"Servisi başlat",
  "kpi.speed":"Anlık hız","kpi.speedSub":"bu oturumda {n} aktarım","kpi.cache":"Yerel önbellek","kpi.cacheSub":"{lim} sınırı · {n} dosya",
  "kpi.offline":"Offline öğeler","kpi.offlineSub":"diskte {size}","kpi.uploads":"Yükleme kuyruğu","kpi.uploadsBusy":"Buluta gönderiliyor","kpi.uploadsNone":"Bekleyen yok",
  "kpi.issues":"Sorunlar","kpi.issuesSome":"İncele","kpi.issuesNone":"Sorun yok","kpi.drives":"Sürücüler","kpi.drivesSub":"{on} çevrimiçi · {off} çevrimdışı",
@@ -1736,7 +1737,7 @@ tr:{
  "es.offline":"Offline","es.inherited":"Offline (üst klasör)","es.local":"Bu Mac'te","es.partial":"Kısmen indi","es.stale":"Eski sürüm önbellekte","es.localDir":"{size} yerelde","es.cloud":"Bulutta",
  "a.finder":"Finder'da göster","a.web":"{provider}'da aç","a.link":"Herkese açık bağlantıyı kopyala","a.pinToast":"“{name}” offline yapılıyor — ilerlemeyi Offline'da izleyin",
  "a.unpinToast":"“{name}” online-only yapıldı","a.failAdd":"Eklenemedi: {e}","a.failRemove":"Kaldırılamadı: {e}","a.failOpen":"Açılamadı: {e}","a.noWeb":"Bu öğe için web bağlantısı yok",
- "a.retryToast":"“{name}” için eksikler yeniden indiriliyor","a.failStart":"Başlatılamadı: {e}","a.linkTitle":"Herkese açık bağlantı","a.linkInfo":"Bu bağlantıya sahip herkes öğeyi açabilir.",
+ "a.retryToast":"“{name}” için eksikler yeniden indiriliyor","a.failStart":"Başlatılamadı: {e}","a.failStop":"Durdurulamadı: {e}","a.serviceStarted":"DrivePinner servisi başlatıldı","a.serviceStopped":"DrivePinner servisi durduruldu","a.linkTitle":"Herkese açık bağlantı","a.linkInfo":"Bu bağlantıya sahip herkes öğeyi açabilir.",
  "a.copied":"Kopyalandı","a.cleared":"Liste temizlendi","a.saved":"Kaydedildi — servis yeni ayarlarla yeniden bağlanıyor","a.savedOnly":"Kaydedildi","a.failSave":"Kaydedilemedi: {e}",
  "set.cache":"Önbellek ve senkron","set.cacheSub":"servis yeniden bağlanınca uygulanır","set.cacheMax":"Önbellek sınırı","set.cacheMaxD":"Bu Mac'te bulut dosyaları için ayrılan en fazla yer. Offline öğeler de buna dahil.",
  "set.cacheAge":"Kullanılmayan dosyaları tut","set.cacheAgeD":"Offline olmayan, açıp kapattığınız dosyalar bu süre sonra yerden silinir.","set.wb":"Yükleme gecikmesi","set.wbD":"Kaydettiğiniz dosya bu kadar bekledikten sonra yüklenir.",
@@ -1768,7 +1769,7 @@ tr:{
  "acct.pw2":"Parola (tekrar)","acct.min":"En az {n} karakter. Parolayı değiştirmek diğer tüm cihazlarda oturumu kapatır.","acct.createBtn":"Hesabı oluştur",
  "acct.changeBtn":"Parolayı değiştir","acct.created":"Hesap oluşturuldu.","acct.changed":"Parola değiştirildi; diğer cihazlarda oturum kapatıldı.",
  "acct.needUser":"Bir kullanıcı adı girin","acct.logout":"Oturumu kapat","set.os":"Sistem",
- "set.system":"Sistem","set.sysService":"Servis","set.sysRunning":"çalışıyor","set.sysStopped":"çalışmıyor","set.sysRclone":"rclone","set.sysFinder":"Finder menüsü",
+ "set.system":"Sistem","set.sysService":"Servis","set.sysRunning":"çalışıyor","set.sysStopped":"çalışmıyor","set.sysStarting":"başlatılıyor…","set.sysRclone":"rclone","set.sysFinder":"Finder menüsü",
  "set.sysFinderOn":"çalışıyor","set.sysFinderOff":"durdu (otomatik yeniden başlatılıyor)","set.sysMenubar":"Menü çubuğu simgesi","set.sysMenubarOff":"kapalı — DrivePinner.app'i açın",
  "set.sysCache":"Önbellek konumu","set.sysConfig":"Ayar klasörü","set.sysLogs":"Kayıtlar","set.sysGui":"Gelişmiş arayüz","set.sysGuiD":"rclone'un kendi arayüzü: terminalde",
  "set.opts":"{name} bağlantısının şu an kullandığı tüm rclone seçenekleri",
@@ -1913,6 +1914,7 @@ tr:{
  "perr.provider":"Sağlayıcı",
  "perr.rateLimit":"{provider} şu an kabul ettiği istek sayısını sınırlıyor (hız sınırı). Bu geçicidir; DrivePinner kendiliğinden tekrar dener.",
  "perr.storageFull":"{provider} depolama alanınız dolu. Yer açın ya da planı yükseltin, sonra tekrar deneyin.",
+ "perr.authRetry":"{provider} süresi dolmuş bir erişim anahtarını reddetti (genelde Mac uykudan uyanınca). DrivePinner bunu kendiliğinden yeniler; oturum hâlâ geçerli.",
  "perr.auth":"{provider} oturumu artık kabul etmiyor (süresi doldu ya da iptal edildi). Oturum açmak için sürücüyü kaldırıp yeniden ekleyin.",
  "perr.forbidden":"{provider} bu sürücüye ya da klasöre erişimi reddetti.",
  "perr.network":"{provider} şu an erişilemiyor. İnternet bağlantısını kontrol edin; DrivePinner kendiliğinden tekrar dener.",
@@ -2305,7 +2307,7 @@ function rateHtml(d,plain){const s=retryIn(d);
 function heroState(d){
   const ds=d.drives||[], en=ds.filter(x=>x.enabled);
   if(!en.length)return{c:"info",i:I.drives,t:t("hero.noDrives"),s:t("hero.noDrivesSub"),btn:`<button class="btn primary" data-wizard>${I.plus}${t("btn.addDrive")}</button>`};
-  if(!d.serviceRunning)return{c:"err",i:I.off,t:t("hero.service"),s:t("hero.serviceSub")};
+  if(!d.serviceRunning)return{c:"err",i:I.off,t:t("hero.service"),s:t("hero.serviceSub"),btn:`<button class="btn primary" data-start>${t("btn.start")}</button>`};
   if(!d.rcOk)return{c:"warn",i:I.alert,t:t("hero.rc"),s:t("hero.rcSub")};
   const errd=en.filter(x=>x.mode==="error");
   if(errd.length)return{c:"err",i:I.alert,t:t("hero.error",{n:errd.length}),s:errd.map(x=>`${esc(x.name)}: ${esc(perr(x.error,x.errorKind,x.providerName).text)}`).join(" · "),btn:`<a class="btn" href="#drives">${t("nav.drives")}</a>`};
@@ -2967,7 +2969,7 @@ function vSettings(d){
   </section>
   ${vAccount()}
   <section class="card"><div class="sec-h"><h3>${t("set.system")}</h3></div><div class="kv">
-    <div>${t("set.sysService")}</div><div>${d.serviceRunning?t("set.sysRunning"):t("set.sysStopped")} · <button class="btn ghost" data-restart style="padding:0 6px;min-height:24px">${t("btn.restart")}</button></div>
+    <div>${t("set.sysService")}</div><div>${d.serviceRunning?t("set.sysRunning"):d.serviceStopped?t("set.sysStopped"):t("set.sysStarting")} · ${d.serviceRunning?`<button class="btn ghost" data-stop style="padding:0 6px;min-height:24px">${t("btn.stop")}</button> <button class="btn ghost" data-restart style="padding:0 6px;min-height:24px">${t("btn.restart")}</button>`:`<button class="btn ghost" data-start style="padding:0 6px;min-height:24px">${t("btn.start")}</button>`}</div>
     <div>${t("set.sysRclone")}</div><div><code>${esc(d.version||"—")}</code></div>
     ${ds.map(x=>`<div>${esc(x.name)}</div><div><code>${esc(x.remote)}</code> → <code>${esc(x.mount)}</code> · ${esc(t("mode."+x.mode))}${x.mountType?` (${esc(x.mountType)})`:""}</div>`).join("")}
     ${IS_MAC?`<div>${t("set.sysFinder")}</div><div>${d.extensionRunning?t("set.sysFinderOn"):t("set.sysFinderOff")}</div>
@@ -3691,12 +3693,12 @@ function healthHtml(x){
 function viewKey(){
   if(!S)return"";
   switch(view){
-    case"overview":return JSON.stringify([S.drives,S.rcOk,S.serviceRunning,S.speed,S.pins,S.uploads,S.transferring,S.completed,S.errors?.map(e=>e.alert),S.pendingRequests,actTab,confirmUnpin,S.settings?.cacheMaxSizeGB]);
+    case"overview":return JSON.stringify([S.drives,S.rcOk,S.serviceRunning,S.serviceStopped,S.speed,S.pins,S.uploads,S.transferring,S.completed,S.errors?.map(e=>e.alert),S.pendingRequests,actTab,confirmUnpin,S.settings?.cacheMaxSizeGB]);
     case"offline":return JSON.stringify([S.pins,S.excludes,[...offSel],bulkConfirm,S.drives?.map(d=>[d.mode,d.name]),confirmUnpin,S.settings?.cacheMaxAgeHours,offQ,[...openMissing],[...retrying],[...showIgn]]);
     case"activity":return JSON.stringify([S.speedHistory?.slice(-1),S.uploads,S.transferring,S.completed,actTab,actDrive,S.jobs,S.settings?.bwLimit,S.settings?.transfersPaused]);
     case"issues":return JSON.stringify(S.errors);
     case"drives":return JSON.stringify([S.drives?.map(d=>[d.id,d.name,d.mode,d.error,d.enabled,d.onlineOnly,d.mountType]),confirmRemove,remotesData,healthData,sj.jobs,sj.form&&{...sj.form,name:0},sj.del,sj.hist,sj.hide,sv.list,sv.lan,sv.key,sv.ro,sv.secret,sv.del,S.jobs?.filter(j=>j.kind==="sync").map(j=>[j.id,j.status,j.progress])]);
-    case"settings":return form?"editing":JSON.stringify([THEME,S.versions,S.settings,S.serviceRunning,S.version,S.extensionRunning,S.menubarRunning,S.drives?.map(d=>[d.mode,d.mountType]),lanData]);
+    case"settings":return form?"editing":JSON.stringify([THEME,S.versions,S.settings,S.serviceRunning,S.serviceStopped,S.version,S.extensionRunning,S.menubarRunning,S.drives?.map(d=>[d.mode,d.mountType]),lanData]);
     case"explorer":return JSON.stringify(ex.path?[drv(ex.path.split(":")[0])?.mode,selMode,[...sel],S.jobs?.filter(j=>j.status==="running").length]:[S.drives?.map(d=>[d.mode,d.quota,d.cache?.bytesUsed])]);
     case"stats":return view+statsDrive;
     case"organize":return JSON.stringify([org.data?.at,org.data?.suggestions?.length,[...org.sel],[...org.open],org.loading,S.drives?.map(d=>d.mode),S.jobs?.filter(j=>j.kind==="scan"||j.kind.startsWith("organize")).map(j=>[j.id,j.status,j.progress]),S.settings?.organizeAi]);
@@ -3935,6 +3937,8 @@ document.addEventListener("click",async ev=>{
       const r=await post("/api/restart").catch(()=>null);toast(r?t("a.saved"):t("a.savedOnly"));draw(true)}
     catch(e){toast(t("a.failSave",{e:e.message}));tb.disabled=false}return}
   if(D.restart!==undefined){try{await post("/api/restart");toast(t("a.saved"))}catch(e){toast(t("a.failStart",{e:e.message}))}return}
+  if(D.stop!==undefined){tb.disabled=true;try{await post("/api/service/stop");toast(t("a.serviceStopped"))}catch(e){toast(t("a.failStop",{e:e.message}));tb.disabled=false}setTimeout(tick,800);return}
+  if(D.start!==undefined){tb.disabled=true;try{await post("/api/service/start");toast(t("a.serviceStarted"))}catch(e){toast(t("a.failStart",{e:e.message}));tb.disabled=false}setTimeout(tick,800);return}
   if(D.bw!==undefined){try{const j=await post("/api/bwlimit",{rate:$("s-bw").value.trim()});toast(j.applied?t("set.bwOk"):t("set.bwSaved"))}catch(e){toast(t("a.failSave",{e:e.message}))}return}
   if(D.lanRotate!==undefined){try{await post("/api/lan/rotate");toast(t("set.lanRotated"));loadLan()}catch(e){toast(t("a.failSave",{e:e.message}))}return}
   if(D.dremove){const id=D.dremove;if(confirmRemove!==id){confirmRemove=id;draw(true);clearTimeout(window._cr);window._cr=setTimeout(()=>{confirmRemove=null;draw(true)},5000);return}
