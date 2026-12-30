@@ -82,7 +82,7 @@ to paste its address. Details, differences from the Mac version and security not
 ## CLI
 
 ```text
-drivepinner drives | pin <path> | unpin <path> | status <path> | list | warm | refresh
+drivepinner drives | start | stop | restart | pin <path> | unpin <path> | status [<path>] | list | warm | refresh
 drivepinner add-drive <remote:> [name] [mount] [--online-only] | remove-drive <id>
 drivepinner open|link <path> | selfcheck | gui
 ```

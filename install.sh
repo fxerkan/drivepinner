@@ -88,8 +88,10 @@ plist daily    "<key>LowPriorityIO</key><true/><key>StartCalendarInterval</key><
 plist sync     "<key>LowPriorityIO</key><true/><key>StartInterval</key><integer>300</integer>" sync-due   # scheduled sync jobs
 plist menubar  "<key>RunAtLoad</key><true/><key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict><key>LimitLoadToSessionType</key><string>Aqua</string><key>ProcessType</key><string>Interactive</string>" menubar
 plist selfcheck "<key>RunAtLoad</key><true/>" selfcheck 90
+mkdir -p "$HOME/.config/drivepinner"
+printf 'running\n' > "$HOME/.config/drivepinner/service.state"
 stop_agents ${ROLES/#/$P.}
-for r in $ROLES; do launchctl bootstrap "gui/$UID_" "$LA/$P.$r.plist"; done
+for r in $ROLES; do launchctl enable "gui/$UID_/$P.$r" 2>/dev/null || true; launchctl bootstrap "gui/$UID_" "$LA/$P.$r.plist"; done
 
 # ---- CLI
 mkdir -p "$HOME/bin"

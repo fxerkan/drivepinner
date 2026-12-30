@@ -4,9 +4,10 @@ Paths are absolute paths inside a drive folder (e.g. ~/GoogleDrive/Docs) or keys
 rclone has no real pinning: a pinned path is read once into the VFS cache and re-read daily, so it survives the
 cache's LRU eviction and stays available offline (see service.py for the offline view).
 
+  drivepinner start | stop | restart        start, stop or restart the DrivePinner service
   drivepinner pin <path>...                 add to offline list and download now
   drivepinner unpin <path>...               make online-only (inside an offline folder: an exception), drop cached copies
-  drivepinner status <path>...              cached files / total files
+  drivepinner status [<path>...]            service/drives (no path) or cached files / total files
   drivepinner list                          offline items
   drivepinner warm                          re-read offline items (unchanged cached files are not re-downloaded)
   drivepinner keep-recent <days> <path>...  download files modified within <days>
@@ -404,6 +405,18 @@ def drives_cmd():
               f"{d['mount']}{'' if d.get('enabled', True) else '  (disabled)'}  {s.get('error', '')}")
 
 
+def service_cmd():
+    import svccontrol
+    st = svccontrol.status()
+    state = "stopping" if st["wanted"] == "stopped" and st["running"] else "stopped" if st["wanted"] == "stopped" else \
+        "running" if st["running"] else "starting" if st["loaded"] else "not running"
+    if C.MAC and not C.CONTAINER and not svccontrol.ISOLATED:
+        print(f"service: {state}  (launchd: {'loaded' if st['loaded'] else 'not loaded'})")
+    else:
+        print(f"service: {state}")
+    drives_cmd()
+
+
 def add_drive(remote, name="", mount="", online_only=False):
     if not remote.endswith(":") and ":" not in remote:
         remote += ":"
@@ -487,15 +500,23 @@ def link_unified():
 def selfcheck(delay=0):
     time.sleep(delay)
     out, ok = [f"DrivePinner self-check {time.strftime('%F %T')}"], True
+    import svccontrol
+    stopped = not svccontrol.ISOLATED and svccontrol.wanted() == svccontrol.STOPPED
     st = C.state()
-    for d in C.drives():
-        s = st.get(d["id"], {})
-        good = s.get("mode") in ("online", "offline")
-        ok &= good
-        out.append(f"{'OK  ' if good else 'FAIL'} {d['name']}: {s.get('mode', 'not running')} {s.get('error', '')}".rstrip())
+    if stopped:
+        out.append("STOP service (stopped by the user)")
+    else:
+        for d in C.drives():
+            s = st.get(d["id"], {})
+            good = s.get("mode") in ("online", "offline")
+            ok &= good
+            out.append(f"{'OK  ' if good else 'FAIL'} {d['name']}: {s.get('mode', 'not running')} {s.get('error', '')}".rstrip())
     if C.MAC:  # Docker/Linux: core/supervisor.py runs and restarts the parts instead of launchd
         uid = os.getuid()
         for role in ("service", "web", "queue", "daily", "sync", "menubar"):
+            if role == "service" and stopped:
+                out.append("STOP agent service (stopped by the user)")
+                continue
             good = subprocess.run(["launchctl", "print", f"gui/{uid}/{C.LABEL}.{role}"], capture_output=True).returncode == 0
             ok &= good
             out.append(f"{'OK  ' if good else 'FAIL'} agent {role}")
@@ -549,7 +570,23 @@ def main(argv):
     elif cmd == "unpin":
         for d, rel in keys(args): unpin(d, rel)
     elif cmd == "status":
-        for d, rel in keys(args): status(d, rel)
+        if args:
+            for d, rel in keys(args): status(d, rel)
+        else:
+            service_cmd()
+    elif cmd in ("start", "stop", "restart"):
+        import svccontrol
+        if cmd == "restart" and svccontrol.wanted() == svccontrol.STOPPED:
+            ok = svccontrol.start_service()
+            cmd = "start"
+        else:
+            ok = {"start": svccontrol.start_service, "stop": svccontrol.stop_service,
+                  "restart": svccontrol.restart_service}[cmd]()
+        if not ok:
+            print(f"drivepinner: could not {cmd} the service" + (" (isolated instance)" if svccontrol.ISOLATED else ""),
+                  file=sys.stderr)
+            sys.exit(1)
+        print(f"DrivePinner service {'stopped' if cmd == 'stop' else 'started' if cmd == 'start' else 'restarted'}")
     elif cmd == "list":
         print("\n".join(C.lines(C.PINS)))
     elif cmd == "warm":

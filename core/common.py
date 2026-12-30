@@ -29,6 +29,7 @@ RCLONE_CACHE = f"{CACHE_ROOT}/rclone"          # rclone --cache-dir: vfs/<remote
 DRIVES_FILE = f"{CONF}/drives.json"
 SETTINGS_FILE = f"{CONF}/settings.json"
 STATE_FILE = f"{CONF}/state.json"               # written by the service: per-drive online/offline/error
+SERVICE_WANT_FILE = f"{CONF}/service.state"   # desired service state: "running" (default) or "stopped"
 PINS = f"{CONF}/pins.txt"                       # one key per line
 EXCLUDES = f"{CONF}/excludes.txt"               # online-only exceptions inside offline folders
 PENDING = f"{CONF}/pending.txt"                 # pins waiting for their first download
@@ -344,6 +345,7 @@ MSGS = {
     "orgNoUndo": ("nothing to undo", "geri alınacak bir şey yok"),
     "noThumb": ("no thumbnail", "küçük resim yok"),
     "serviceNotLoaded": ("{label} is not loaded", "{label} yüklü değil"),
+    "serviceControlFailed": ("could not change the service state", "servis durumu değiştirilemedi"),
     "interrupted": ("interrupted (web UI restarted)", "yarıda kaldı (panel yeniden başladı)"),
     "qrTooLong": ("text too long for a QR code", "metin QR kod için çok uzun"),
     # drives
@@ -443,8 +445,11 @@ _ERR_KINDS = (
     ("storageFull", r"storagequotaexceeded|storage quota|insufficient ?storage|quota.?limit.?reached|not enough (free )?space|no space left"),
     ("rateLimit", r"ratelimitexceeded|userratelimitexceeded|quota exceeded for quota metric|too many requests|\b429\b|"
                   r"rate.?limit|throttl|requests per minute"),
-    ("auth", r"invalid_grant|invalid_client|unauthori[sz]ed_client|invalidauthenticationtoken|\b401\b|unauthori[sz]ed|"
-             r"token (has )?expired|couldn't fetch token|empty token|oauth2: "),
+    ("auth", r"invalid_grant|invalid_client|unauthori[sz]ed_client|couldn't fetch token|empty token|oauth2: "),
+    # A stale access token (typically right after the Mac wakes): rclone renews it from the still-valid refresh
+    # token on the next call, so the sign-in itself is fine. A dead refresh token shows up as invalid_grant above.
+    ("authRetry", r"invalid authentication credentials|invalidauthenticationtoken"),
+    ("auth", r"\b401\b|unauthori[sz]ed|token (has )?expired"),
     ("forbidden", r"\b403\b|accessdenied|access denied|forbidden|permission denied"),
     ("network", r"no such host|dial tcp|i/o timeout|timeout|network is unreachable|connection refused|connection reset|"
                 r"tls handshake|no connection to"),
@@ -452,7 +457,7 @@ _ERR_KINDS = (
 
 
 def error_kind(text):
-    """'' for no error; otherwise storageFull | rateLimit | auth | forbidden | network | other."""
+    """'' for no error; otherwise storageFull | rateLimit | auth | authRetry | forbidden | network | other."""
     t = str(text or "").lower()
     if not t.strip():
         return ""
