@@ -18,6 +18,8 @@ All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker i
 - **No more false "sign in again" alarms after the Mac wakes up.** Google (and OneDrive) briefly reject an expired access
   key right after sleep; DrivePinner now lists this under *DrivePinner is working on it*, because the key renews by itself
   and the sign-in stays valid. Only a sign-in that is really expired or revoked asks you to add the drive again.
+- **Reinstalling or updating no longer stops halfway** when the web page's watchdog restarts the service while the
+  installer is replacing it. Before, the web page and the menu bar icon could stay off until the next login.
 
 ## 0.9.12 — 2026-12-17
 
