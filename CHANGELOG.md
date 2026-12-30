@@ -10,6 +10,10 @@ All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker i
   (`drivepinner start | stop | restart`); `drivepinner status` without a path shows the service and the drives. A stopped
   service stays stopped: the watchdog and the self-check no longer bring it back or report it as broken.
 
+- **Docker: DrivePinner can open inside a NAS desktop window** (FygoOS and similar). `DRIVEPINNER_FRAME=same-host` lets
+  pages of the same host name, on any port, show it in a frame. Off by default; other sites still cannot frame it.
+  Docker image only: nothing changes on the Mac.
+
 ### Fixed
 - **No more false "sign in again" alarms after the Mac wakes up.** Google (and OneDrive) briefly reject an expired access
   key right after sleep; DrivePinner now lists this under *DrivePinner is working on it*, because the key renews by itself

@@ -41,6 +41,9 @@ PROVIDER_DIR = os.path.join(HERE, "web", "providers")
 VERSION_FILE = os.path.join(os.path.dirname(HERE), "VERSION")   # repo root, or Contents/Resources in the app
 PORT = C.WEB_PORT
 ISOLATED = bool(os.environ.get("DRIVEPINNER_ROOT"))
+# Docker on a NAS desktop (FygoOS...) that opens apps in its own windows: "same-host" lets pages of this host name,
+# on any port, show DrivePinner in a frame. Off by default; no other site can ever frame it.
+FRAME_SAME_HOST = os.environ.get("DRIVEPINNER_FRAME", "").strip().lower() == "same-host"
 WEB_CACHE = f"{C.CACHE_ROOT}/web"
 DIRSIZE_FILE = f"{WEB_CACHE}/dirsizes.json"
 BROWSE_CACHE_FILE = f"{WEB_CACHE}/browse.json"
@@ -1980,6 +1983,14 @@ LOGIN_FILE = os.path.join(HERE, "web", "login.html")
 AUTH_PUBLIC = ("/api/auth/login", "/api/auth/setup", "/api/auth/state")
 
 
+def frame_ancestors(host):
+    """CSP frame-ancestors value for a request's Host header."""
+    name = re.sub(r":\d+$", "", host.strip().lower())
+    if not FRAME_SAME_HOST or not re.fullmatch(r"[a-z0-9.-]+|\[[0-9a-f:]+\]", name):
+        return "'none'"
+    return f"'self' http://{name}:* https://{name}:*"
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.0"
 
@@ -2028,7 +2039,8 @@ class Handler(BaseHTTPRequestHandler):
             .replace("__MINPW__", str(auth.MIN_PASSWORD)).replace("__VERSION__", version()).replace("__MSGS__", MSGS_JS)
         return self._send(401, page, "text/html; charset=utf-8",
                           {"Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-                                                      "script-src 'self' 'unsafe-inline'; frame-ancestors 'none'"})
+                                                      "script-src 'self' 'unsafe-inline'; frame-ancestors "
+                                                      + frame_ancestors(self.headers.get("Host", ""))})
 
     def _lan_token_ok(self):
         tok = lan_token()
@@ -2083,7 +2095,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Frame-Options", "DENY")
+        if not FRAME_SAME_HOST:  # X-Frame-Options cannot say "same host, any port"; the pages' CSP does
+            self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         for k, v in (extra or {}).items():
@@ -2224,7 +2237,8 @@ class Handler(BaseHTTPRequestHandler):
                 .replace("__AUTH__", json.dumps(self._auth_state()).replace("<", "\\u003c"))
             return self._send(200, page, "text/html; charset=utf-8",
                               {"Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-                                                          "script-src 'self' 'unsafe-inline'; frame-ancestors 'none'"})
+                                                          "script-src 'self' 'unsafe-inline'; frame-ancestors "
+                                                      + frame_ancestors(self.headers.get("Host", ""))})
         self.send_error(404)
 
     def _auth_state(self):

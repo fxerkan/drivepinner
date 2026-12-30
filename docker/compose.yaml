@@ -22,6 +22,7 @@ services:
       DRIVEPINNER_PASSWORD: ""        # optional; empty = the first visit asks you to create the account
       DRIVEPINNER_TOKEN: ""           # optional recovery/API token; empty = generated once into /config/drivepinner/web-token
       DRIVEPINNER_HOST: ""            # optional; host name shown in the container log (e.g. myserver.local)
+      DRIVEPINNER_FRAME: ""           # optional; same-host = a NAS desktop on this host name may open DrivePinner in its own window
       DRIVEPINNER_LANGUAGE: ""        # optional; en or tr (default: follows the web UI switch)
       DRIVEPINNER_GOOGLE_CLIENT_ID: ""      # optional; Google "Desktop app" OAuth client for new Google drives
       DRIVEPINNER_GOOGLE_CLIENT_SECRET: ""  # optional; empty = DrivePinner's built-in Google app, else rclone's shared one
@@ -76,6 +77,9 @@ x-casaos:
     - container: DRIVEPINNER_HOST
       description:
         en_US: Host name shown in the container log
+    - container: DRIVEPINNER_FRAME
+      description:
+        en_US: same-host lets a NAS desktop on this host name open DrivePinner in its own window (optional)
     - container: DRIVEPINNER_LANGUAGE
       description:
         en_US: en or tr for messages (optional)
