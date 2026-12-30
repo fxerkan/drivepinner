@@ -3,6 +3,13 @@
 All notable changes to DrivePinner. Versions follow the `VERSION` file; Docker images are tagged the same
 (`fxerkan/drivepinner:<version>`). Documentation: https://drivepinner.fxerkan.com/
 
+## 0.9.13 — 2026-12-30
+
+### Added
+- **Docker: DrivePinner can open inside a NAS desktop window** (FygoOS and similar). `DRIVEPINNER_FRAME=same-host` lets
+  pages of the same host name, on any port, show it in a frame. Off by default; other sites still cannot frame it.
+  Docker image only: nothing changes on the Mac.
+
 ## 0.9.12 — 2026-12-17
 
 ### Added
